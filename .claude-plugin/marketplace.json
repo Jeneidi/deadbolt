@@ -1,0 +1,14 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "deadbolt",
+  "owner": {
+    "name": "Mohammad Jeneidi"
+  },
+  "plugins": [
+    {
+      "name": "deadbolt",
+      "description": "Audit an owned website across secrets, code, dependencies, access control, data, live surfaces, and LLM injection.",
+      "source": "./"
+    }
+  ]
+}

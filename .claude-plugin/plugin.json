@@ -1,0 +1,8 @@
+{
+  "name": "deadbolt",
+  "version": "1.0.0",
+  "description": "Audit an owned website across secrets, code, dependencies, access control, data, live surfaces, and LLM injection.",
+  "author": {
+    "name": "Mohammad Jeneidi"
+  }
+}
