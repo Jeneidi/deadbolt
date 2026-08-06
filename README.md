@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <img src="assets/logo.svg" alt="Deadbolt" width="72" height="72">
+  </picture>
+</p>
+
 # Deadbolt
 
 Deadbolt audits an owned website across secrets, code, dependencies, access control, its data layer, live surfaces, and LLM prompt injection.
