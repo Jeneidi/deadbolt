@@ -24,6 +24,7 @@ usage() {
     '  --json-path PATH     request message field (default: message)' \
     '  --wordlist FILE      small ffuf wordlist, aggressive mode only' \
     '  --report FILE        output Markdown report' \
+    '  --setup [ARGS]       run setup.sh with the remaining arguments and exit' \
     '  --aggressive         allow explicitly gated live checks' \
     '  --help               show this help'
 }
@@ -38,6 +39,7 @@ while [ "$#" -gt 0 ]; do
     --json-path) JSON_PATH=$2; shift 2 ;;
     --wordlist) WORDLIST=$2; shift 2 ;;
     --report) REPORT=$2; shift 2 ;;
+    --setup) shift; exec sh "$SCRIPT_DIR/setup.sh" "$@" ;;
     --aggressive) AGGRESSIVE=1; shift ;;
     --help|-h) usage; exit 0 ;;
     *) printf 'Unknown option: %s\n' "$1" >&2; usage >&2; exit 2 ;;
@@ -49,6 +51,15 @@ if [ ! -d "$ROOT" ]; then
   exit 2
 fi
 ROOT=$(CDPATH= cd -- "$ROOT" && pwd)
+
+TOOL_JSON=$(python3 "$SCRIPT_DIR/tool_check.py") || exit 2
+TOOL_BRIEF=$(python3 "$SCRIPT_DIR/tool_check.py" --brief) || exit 2
+MISSING_TOOLS=$(printf '%s' "$TOOL_JSON" | python3 -c 'import json, sys; print(json.load(sys.stdin)["summary"]["missing"])') || exit 2
+printf 'Deadbolt dependency coverage\n%s\n' "$TOOL_BRIEF"
+if [ "$MISSING_TOOLS" -gt 0 ]; then
+  printf 'Continue with reduced coverage. Install supported missing tools with: sh %s/setup.sh --group all --yes\n' "$SCRIPT_DIR"
+fi
+
 if [ -z "$REPORT" ]; then
   REPORT="$ROOT/deadbolt-report-$(date +%Y%m%d-%H%M%S).md"
 fi
@@ -68,6 +79,7 @@ ROUTES="$WORK/routes.json"
   printf '**Repository:** `%s`\n\n' "$ROOT"
   if [ -n "$URL" ]; then printf '**Owned live URL:** `%s`\n\n' "$URL"; fi
   printf 'A zero exit from one command proves only the check named beside it. Secret-bearing output is never copied into this report.\n'
+  printf '\n## Dependency coverage\n\n```text\n%s\n```\n' "$TOOL_BRIEF"
 } > "$REPORT"
 
 section() {
@@ -243,6 +255,12 @@ else
   skip 'SkillSpector is not installed.'
 fi
 skip 'Static LLM boundary review and side-effect log inspection remain manual.'
+
+if test -f "$SCRIPT_DIR/merge_findings.py"; then
+  run_safe 'Consolidated SARIF findings' python3 "$SCRIPT_DIR/merge_findings.py" --input "$WORK" --output "$WORK/findings.json"
+else
+  skip 'SARIF consolidation helper is not available.'
+fi
 
 section 'Phase 7: Report gate'
 printf '%s\n' \
