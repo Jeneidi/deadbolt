@@ -70,8 +70,9 @@ def main():
 
     opener = urllib.request.build_opener(NoRedirect)
     status, headers, error = fetch(opener, args.url, args.origin, args.timeout)
-    if error:
-        print(json.dumps({"status": "INCOMPLETE", "url": args.url, "error": error}, indent=2))
+    if error or status is None or not 200 <= status < 300:
+        print(json.dumps({"status": "INCOMPLETE", "url": args.url, "http_status": status,
+                          "error": error or "did not receive a successful response"}, indent=2))
         raise SystemExit(2)
 
     findings = []

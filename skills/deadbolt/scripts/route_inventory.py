@@ -10,13 +10,6 @@ EXTENSIONS = {".js", ".jsx", ".ts", ".tsx", ".py"}
 SKIP = {".git", "node_modules", ".next", "dist", "build", ".venv", "venv"}
 
 
-def read(path):
-    try:
-        return path.read_text(encoding="utf-8", errors="ignore")
-    except OSError:
-        return ""
-
-
 def clean_segments(parts):
     output = []
     for part in parts:
@@ -109,7 +102,7 @@ def inventory(root):
             continue
         if any(part in SKIP for part in path.relative_to(root).parts):
             continue
-        text = read(path)
+        text = path.read_text(encoding="utf-8")
         next_routes(root, path, text, routes)
         framework_routes(root, path, text, routes)
         edge_routes(root, path, routes)
@@ -130,7 +123,10 @@ def main():
     root = Path(args.path).resolve()
     if not root.is_dir():
         parser.error("--path must be a directory")
-    data = {"root": str(root), "routes": inventory(root)}
+    try:
+        data = {"root": str(root), "routes": inventory(root)}
+    except (OSError, UnicodeError) as error:
+        parser.error(f"INCOMPLETE: cannot read route source: {error}")
     output = json.dumps(data, indent=2) + "\n"
     if args.output:
         Path(args.output).write_text(output, encoding="utf-8")

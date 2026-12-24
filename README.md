@@ -1,3 +1,9 @@
+# Deadbolt
+
+Deadbolt is a Claude Code and Codex skill for checking a website before launch. It scans for exposed keys, checks access controls and tests for prompt injection.
+In an [offline replay](tests/http-results.jsonl), the injection check marked all 40 HTTP errors incomplete. The previous version marked all 40 safe.
+This measures error handling only. No live site or model was tested.
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
@@ -5,47 +11,43 @@
   </picture>
 </p>
 
-# Deadbolt
-
-Deadbolt audits an owned website across secrets, code, dependencies, access control, its data layer, live surfaces, and LLM prompt injection.
-
-## Install: Claude Code
+## Install in Claude Code
 
 ```text
 /plugin marketplace add Jeneidi/deadbolt
 /plugin install deadbolt@deadbolt
 ```
 
-## Install: Codex
+## Install in Codex
 
-Codex CLI 0.144.1 supports plugin marketplaces and installs Deadbolt with these commands, verified against the [official Codex plugin packaging documentation](https://developers.openai.com/plugins/build/plugins):
+Use a Codex version with plugin marketplace support.
 
 ```sh
 codex plugin marketplace add Jeneidi/deadbolt
 codex plugin add deadbolt@deadbolt
 ```
 
-From a cloned checkout, `./install-codex.sh` runs both commands.
+From a clone, [`./install-codex.sh`](install-codex.sh) runs both commands.
 
-## What it checks
+## What runs automatically
 
-- Phase 0: Confirms scope, ownership, consent, target type, and detected stack.
-- Phase 1: Scans the working tree, Git history, and built browser artifacts for secrets.
-- Phase 2: Reviews source, dependencies, lockfiles, and supply-chain risk.
-- Phase 3: Inventories routes and proves anonymous and wrong-user access is denied.
-- Phase 4: Tests authorization at the database and storage layer.
-- Phase 5: Checks headers, TLS, cookies, CORS, exposed files, and bounded passive DAST.
-- Phase 6: Traces LLM trust boundaries and tests applicable prompt-injection channels.
-- Phase 7: Produces an evidence-backed report with fixes and re-test commands.
+Python scripts look for secrets in source files, Git history and supplied browser builds. They list routes and check HTTP headers. The [shell runner](skills/deadbolt/scripts/run_audit.sh) also calls available [external tools](skills/deadbolt/references/tools.md) and records skips and exit codes. Its report always says `INCOMPLETE`. A zero exit does not clear the site.
 
-## The tool stack
+The [skill](skills/deadbolt/SKILL.md) guides the rest of the audit. Confirm ownership and scope, classify each route and supply disposable accounts for access checks. Review dependencies, database permissions and model activity logs. The [final report](skills/deadbolt/report-template.md) calls for evidence, a fix and a retest command for each confirmed finding.
 
-The maintained inventory is in [skills/deadbolt/references/tools.md](skills/deadbolt/references/tools.md). External tools are optional. Deadbolt uses installed tools and marks unavailable tools as skipped.
+## Limits and safety
 
-## Safety
+- Only test sites you own or have permission to test. Prefer staging. Live injection tests, mutating requests and active discovery with Dalfox or ffuf require explicit `--aggressive` consent.
+- Inspect build scripts before running them. The runner can execute the project's build and copy output into its report. Check for sensitive data before sharing.
+- Check file coverage separately. The secret scanner reports `INCOMPLETE` when it cannot read a file or finds none, and lists what it skipped. It ignores binary files. Route discovery and stack detection rely on patterns and can miss code.
+- Verify login redirects and hidden resources manually. A response without a matching injection marker cannot rule out a tool call or data change.
 
-Deadbolt is non-destructive by default. Active or stateful checks require explicit `--aggressive` consent, staging is preferred, and Deadbolt audits only sites the user owns or is authorized to test.
+A confirmed high or critical finding warrants `VULNERABLE`. Missing required evidence rules out `CLEAN`. Only a full audit with all applicable checks complete and no high or critical findings qualifies for `CLEAN`. List any remaining findings.
 
-## The verdict rule
+## Reproduce the error check
 
-Deadbolt reports CLEAN only when every phase ran and none produced a CRITICAL or HIGH finding. A skipped phase or missing tool forces INCOMPLETE, never CLEAN.
+```sh
+python3 -B -m unittest discover -s tests
+```
+
+The [test](tests/test_audit.py) uses one fixed prompt and every 4xx and 5xx status in Python 3.14's `http.HTTPStatus`. Each simulated response contains the status phrase. The [raw results](tests/http-results.jsonl) pair the same inputs, reports and exit codes from commit `d002525` and the current helper. The test replays the current helper and checks it against those records. Separate controls cover a normal reply and a returned test marker. Detection accuracy and audit duration are unmeasured.

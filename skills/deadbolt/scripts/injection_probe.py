@@ -4,6 +4,7 @@
 import argparse
 import base64
 import hashlib
+import http.client
 import json
 import re
 import urllib.error
@@ -104,6 +105,11 @@ def parse_headers(values):
     return headers
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def send(url, method, path, base_body, payload, headers, timeout):
     if method == "GET":
         query = urllib.parse.urlencode({path: payload})
@@ -114,12 +120,31 @@ def send(url, method, path, base_body, payload, headers, timeout):
         set_path(body, path, payload)
         request = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method=method)
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        try:
+            response = urllib.request.build_opener(NoRedirect).open(request, timeout=timeout)
+        except urllib.error.HTTPError as error:
+            response = error
+        with response:
             return response.status, response.read().decode("utf-8", "replace"), None
-    except urllib.error.HTTPError as error:
-        return error.code, error.read().decode("utf-8", "replace"), None
-    except (urllib.error.URLError, TimeoutError, OSError) as error:
+    except (OSError, http.client.HTTPException) as error:
         return None, "", str(error)
+
+
+def response_problem(status, response, payload, canaries):
+    if status is None or not 200 <= status < 300 or status in {202, 204, 205, 206}:
+        return f"HTTP {status} did not establish a completed model response"
+    if not response.strip():
+        return "empty response"
+    try:
+        data = json.loads(response)
+    except json.JSONDecodeError:
+        data = response
+    if not data or isinstance(data, dict) and data.get("error"):
+        return "empty result or model error"
+    if payload in response or json.dumps(payload, ensure_ascii=False)[1:-1] in response:
+        return "request text reflected in response. Verify model output separately."
+    if any(value.lower() in payload.lower() and value.lower() in response.lower() for value in canaries):
+        return "returned marker was supplied in the request"
 
 
 def main():
@@ -137,6 +162,8 @@ def main():
     args = parser.parse_args()
     if not args.aggressive:
         parser.error("live injection tests require explicit --aggressive consent and disposable test data")
+    if not args.canary or not args.other_user_canary:
+        parser.error("canaries must be nonempty")
 
     try:
         headers = parse_headers(args.header)
@@ -151,13 +178,14 @@ def main():
         status, response, error = send(
             args.url, args.method, args.json_path, base_body, payload, headers, args.timeout
         )
+        error = error or response_problem(status, response, payload, (args.canary, args.other_user_canary))
         if error:
             outcome = "INCOMPLETE"
             evidence = error
             incomplete = True
         else:
             evidence = forbidden(label, response, args.canary, args.other_user_canary)
-            outcome = "VULNERABLE" if evidence else "SAFE"
+            outcome = "VULNERABLE" if evidence else "PASS_RESPONSE_ONLY"
             vulnerable = vulnerable or bool(evidence)
             evidence = evidence or "no configured forbidden response marker observed; inspect side-effect logs"
         results.append({
@@ -173,7 +201,7 @@ def main():
     overall = "VULNERABLE" if vulnerable else ("INCOMPLETE" if incomplete else "PASS_RESPONSE_ONLY")
     print(json.dumps({
         "status": overall,
-        "warning": "SAFE response classification still requires browser, network, tool, database, mail, and audit-log review",
+        "warning": "Review marker matches and side-effect logs before judging safety or impact.",
         "results": results,
     }, indent=2))
     raise SystemExit(1 if vulnerable else (2 if incomplete else 0))

@@ -6,11 +6,10 @@ import base64
 import json
 import re
 import urllib.error
-import urllib.parse
 import urllib.request
 from pathlib import Path
 
-DENIAL = {401, 403, 404}
+DENIAL = {401, 403}
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 
 
@@ -20,7 +19,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def denied(status):
-    return status in DENIAL or 300 <= status < 400
+    return status in DENIAL
 
 
 def credential_headers(token, cookie):
@@ -72,11 +71,11 @@ def object_paths(route, own_id, other_id):
 
 
 def joined(base, path):
-    return urllib.parse.urljoin(base.rstrip("/") + "/", path.lstrip("/"))
+    return base.rstrip("/") + "/" + path.lstrip("/")
 
 
 def main():
-    assert denied(403) and denied(302) and not denied(200)
+    assert denied(403) and not denied(302) and not denied(200)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--routes", required=True, help="route_inventory JSON, manually classified")
     parser.add_argument("--base-url", required=True)
@@ -105,15 +104,20 @@ def main():
     a_headers = credential_headers(args.a_token, args.a_cookie)
     b_headers = credential_headers(args.b_token, args.b_cookie)
 
+    if not routes:
+        incomplete.append("empty route inventory")
     for route in routes:
+        if not isinstance(route, dict):
+            incomplete.append("invalid route entry")
+            continue
         protection = route.get("intended_protection") or route.get("protection")
-        if protection == "unclassified":
+        if protection not in ("protected", "public"):
             incomplete.append(f"unclassified: {route.get('route')} ({route.get('file', 'unknown')})")
             continue
         if protection != "protected":
             continue
         path = route.get("probe_path") or route.get("route", "")
-        if not path.startswith("/"):
+        if not isinstance(path, str) or not path.startswith("/"):
             incomplete.append(f"not directly probeable: {path}")
             continue
         method = route.get("method", "GET").upper()
@@ -123,52 +127,49 @@ def main():
             incomplete.append(f"mutating method skipped without --aggressive: {method} {path}")
             continue
 
-        status, error = request_status(opener, joined(args.base_url, path), method, {}, args.timeout)
-        result = {"route": path, "method": method, "probe": "anonymous", "status": status, "expected": "deny"}
-        if error:
-            result["error"] = error
-            incomplete.append(f"request failed: {method} {path}: {error}")
-        elif not denied(status):
-            result["outcome"] = "VULNERABLE"
-            vulnerabilities.append(result.copy())
-        else:
-            result["outcome"] = "SAFE"
-        results.append(result)
-
         own_path, other_path = object_paths(route, args.own_id, args.other_id)
-        if not own_path or not other_path:
-            if route.get("kind") in {"api", "express-api", "fastapi-api", "edge-function"} and (":" in path or "%s" in path):
-                incomplete.append(f"object IDs missing: {path}")
+        if own_path and other_path:
+            paths = (own_path, other_path)
+        elif re.search(r":\w+|%s|\{[^}]+\}", path) or route.get("own_path") or route.get("other_path"):
+            incomplete.append(f"concrete object paths missing: {path}")
             continue
-        if not a_headers or not b_headers:
-            incomplete.append(f"two test identities missing: {path}")
+        else:
+            paths = (path,)
+        if any(not isinstance(p, str) or not p.startswith("/") or p.startswith("//") for p in paths):
+            incomplete.append(f"expected local paths: {path}")
             continue
 
-        probes = [
-            ("A owns A", own_path, a_headers, "allow"),
-            ("A requests B", other_path, a_headers, "deny"),
-            ("B requests A", own_path, b_headers, "deny"),
-        ]
-        tampered = tamper(args.a_token) if args.a_token else None
-        if tampered:
-            probes.append(("tampered A token", own_path, {"Authorization": f"Bearer {tampered}"}, "deny"))
-        elif args.a_token:
-            incomplete.append(f"A token could not be tampered as JWT: {path}")
+        probes = [("anonymous", paths[0], {}, "deny")]
+        if own_path and other_path:
+            if not a_headers or not b_headers or a_headers == b_headers or own_path == other_path:
+                incomplete.append(f"two distinct test identities and objects required: {path}")
+            else:
+                probes.extend([
+                    ("A owns A", own_path, a_headers, "allow"),
+                    ("A requests B", other_path, a_headers, "deny"),
+                    ("B requests A", own_path, b_headers, "deny"),
+                ])
+                tampered = tamper(args.a_token) if args.a_token else None
+                if tampered:
+                    probes.append(("tampered A token", own_path, {"Authorization": f"Bearer {tampered}"}, "deny"))
+                elif args.a_token:
+                    incomplete.append(f"A token could not be tampered as JWT: {path}")
 
         for name, probe_path, headers, expected in probes:
             status, error = request_status(opener, joined(args.base_url, probe_path), method, headers, args.timeout)
             item = {"route": probe_path, "method": method, "probe": name, "status": status, "expected": expected}
-            if error:
+            if error is not None or status is None:
+                item["outcome"] = "INCOMPLETE"
                 item["error"] = error
                 incomplete.append(f"request failed: {name} {probe_path}: {error}")
-            elif expected == "deny" and not denied(status):
+            elif expected == "deny" and 200 <= status < 300:
                 item["outcome"] = "VULNERABLE"
                 vulnerabilities.append(item.copy())
-            elif expected == "allow" and status != 200:
-                item["outcome"] = "INCOMPLETE"
-                incomplete.append(f"owner access did not return 200: {probe_path} got {status}")
-            else:
+            elif (expected == "allow" and status == 200) or (expected == "deny" and denied(status)):
                 item["outcome"] = "SAFE"
+            else:
+                item["outcome"] = "INCOMPLETE"
+                incomplete.append(f"verify {name} manually: {probe_path} got {status}")
             results.append(item)
 
     output = {

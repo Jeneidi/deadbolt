@@ -104,7 +104,7 @@ Dalfox can trigger a state-changing GET, WAF alerts, logs, or rate limits. ffuf 
 - HSTS applies on HTTPS. Record the actual `Strict-Transport-Security` value, not presence alone.
 - Session cookies need `Secure`, `HttpOnly`, and `SameSite=Lax` or `Strict`, plus narrow host and path scope.
 - Send an authenticated request with `Origin: https://evil.example`. Fail when the response reflects it together with `Access-Control-Allow-Credentials: true`.
-- Redirects can be a correct login denial. Do not follow them during authorization proof, because the final 200 login page hides the original status.
+- Verify that a redirect leads to the expected login page and that a 404 hides an existing object without revealing its existence. Until verified, both are INCOMPLETE. Do not follow them during authorization proof, because the final 200 login page hides the original status.
 
 ## AUTHZ PROOF RECIPE
 
@@ -122,8 +122,8 @@ set -eu
 url_a=$(printf "$OBJECT_ROUTE" "$OWN_ID")
 url_b=$(printf "$OBJECT_ROUTE" "$OTHER_ID")
 code() { curl -sS -o /dev/null -w '%{http_code}' "$@"; }
-deny() { c=$(code "$@"); case "$c" in 401|403|404|3??) ;; *) echo "FAIL expected denial, got $c"; exit 1;; esac; }
-allow() { c=$(code "$@"); [ "$c" = 200 ] || { echo "FAIL expected 200, got $c"; exit 1; }; }
+deny() { c=$(code "$@"); case "$c" in 401|403) ;; 2??) echo "FAIL expected denial, got $c"; exit 1;; *) echo "INCOMPLETE verify HTTP $c"; exit 2;; esac; }
+allow() { c=$(code "$@"); [ "$c" = 200 ] || { echo "INCOMPLETE expected 200, got $c"; exit 2; }; }
 deny "$BASE$PAGE"
 deny "$BASE$url_a"
 allow -H "Authorization: Bearer $A_TOKEN" "$BASE$url_a"

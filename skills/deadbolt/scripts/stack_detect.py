@@ -8,19 +8,14 @@ from pathlib import Path
 SKIP = {".git", "node_modules", ".next", "dist", "build", ".venv", "venv"}
 
 
-def read_text(path):
-    try:
-        return path.read_text(encoding="utf-8", errors="ignore")
-    except OSError:
-        return ""
-
-
 def package_names(root):
     path = root / "package.json"
     try:
-        data = json.loads(read_text(path))
-    except (ValueError, TypeError):
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
         return set()
+    if not isinstance(data, dict):
+        raise ValueError("package.json must contain an object")
     names = set()
     for key in ("dependencies", "devDependencies", "peerDependencies"):
         value = data.get(key, {})
@@ -30,8 +25,13 @@ def package_names(root):
 
 
 def python_names(root):
-    text = "\n".join(read_text(root / name) for name in ("requirements.txt", "pyproject.toml", "Pipfile"))
-    return text.lower()
+    manifests = []
+    for name in ("requirements.txt", "pyproject.toml", "Pipfile"):
+        try:
+            manifests.append((root / name).read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            continue
+    return "\n".join(manifests).lower()
 
 
 def source_hint(root, needles, limit=400):
@@ -44,7 +44,7 @@ def source_hint(root, needles, limit=400):
         if path.suffix.lower() not in {".js", ".jsx", ".ts", ".tsx", ".py", ".json", ".toml"}:
             continue
         checked += 1
-        text = read_text(path).lower()
+        text = path.read_text(encoding="utf-8").lower()
         if any(needle.lower() in text for needle in needles):
             return True
     return False
@@ -106,7 +106,6 @@ def demo():
 
 
 def main():
-    demo()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--path", default=".", help="repository root")
     parser.add_argument("--output", help="write JSON to this file")
@@ -114,7 +113,10 @@ def main():
     root = Path(args.path)
     if not root.is_dir():
         parser.error("--path must be a directory")
-    output = json.dumps(detect(root), indent=2) + "\n"
+    try:
+        output = json.dumps(detect(root), indent=2) + "\n"
+    except (OSError, ValueError) as error:
+        parser.error(f"INCOMPLETE: cannot inspect stack: {error}")
     if args.output:
         Path(args.output).write_text(output, encoding="utf-8")
     else:
