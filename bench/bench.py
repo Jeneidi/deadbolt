@@ -198,8 +198,18 @@ def run(args):
 
 # ---- scoring ---------------------------------------------------------------------------------------------
 
-def counts(data, name, arm):
-    """TP, FP, FN and trap hits from the benchmark's own matcher."""
+CLASSES = {
+    "Injection (SQL, NoSQL, command, code, template, XML)": {78, 77, 88, 89, 90, 91, 93, 94, 95, 113, 116, 117, 564, 611, 643, 776, 917, 943, 1236, 1321, 1336},
+    "Cross-site scripting": {79, 80, 83, 87},
+    "Files, outgoing requests, redirects, deserialization": {22, 23, 36, 73, 434, 441, 502, 601, 829, 918},
+    "Access control": {264, 269, 280, 284, 285, 306, 425, 552, 565, 602, 639, 807, 840, 841, 862, 863, 915},
+    "Login, sessions, request forgery": {287, 288, 290, 294, 304, 307, 345, 346, 347, 352, 384, 521, 613, 614, 620, 640, 799, 1004, 1275},
+    "Secrets and cryptography": {256, 257, 259, 261, 295, 310, 311, 312, 319, 321, 326, 327, 328, 330, 331, 335, 337, 338, 353, 522, 523, 759, 760, 798, 916},
+}
+
+
+def matched(data, name, arm):
+    """Match one app's findings to its labels with the benchmark's own matcher."""
     sys.path.insert(0, str(data / "rvb"))
     from parsers.base import NormalisedFinding, normalise_path
     from parsers.semgrep import SemgrepParser
@@ -219,10 +229,27 @@ def counts(data, name, arm):
         findings = SemgrepParser(arm, repo_slug=name).parse(str(files[0]))
         metrics = sorted((data / "rvb/scan-results" / name / arm).glob("*.metrics.json"))
         cost = (json.loads(metrics[0].read_text()).get("cost_usd") or 0) if metrics else 0
-    matches = match_findings(findings, truth)
+    return match_findings(findings, truth), cost
+
+
+def counts(data, name, arm):
+    matches, cost = matched(data, name, arm)
     tally = collections.Counter(m.classification for m in matches)
     traps = sum(m.classification == "FP" and m.ground_truth_id is not None for m in matches)
     return {"tp": tally["TP"], "fp": tally["FP"], "fn": tally["FN"], "traps_hit": traps, "traps": traps + tally["TN"], "cost": cost}
+
+
+def by_class(data, names, arm):
+    """Found and labelled weaknesses per class."""
+    table = {label: [0, 0] for label in [*CLASSES, "Data exposure, configuration, other"]}
+    for name in names:
+        for m in matched(data, name, arm)[0]:
+            if m.classification in ("TP", "FN"):
+                number = int(m.ground_truth_entry["primary_cwe"].split("-")[1])
+                label = next((k for k, v in CLASSES.items() if number in v), "Data exposure, configuration, other")
+                table[label][0] += m.classification == "TP"
+                table[label][1] += 1
+    return table
 
 
 def rates(rows):
@@ -266,6 +293,16 @@ def score(args):
                 low, high = interval(table[arms[0]], table[arm], names, key)
                 d[key] = [rates(table[arms[0]])[key] - rates(table[arm])[key], low, high]
             print(f"{arms[0]} minus {arm}: " + ", ".join(f"{k} {v[0]:+.3f} [{v[1]:+.3f}, {v[2]:+.3f}]" for k, v in d.items()))
+    if args.by_class:
+        result["found_by_class"] = {arm: by_class(args.data, names, arm) for arm in arms}
+        for label in result["found_by_class"][arms[0]]:
+            print(f"{label:54}", *(f"{a[:12]} {result['found_by_class'][a][label][0]}/{result['found_by_class'][a][label][1]}" for a in arms))
+    if args.people_and_generated:
+        for label, wanted in (("people", False), ("generated", True)):
+            result[label] = {}
+            for arm in arms:
+                result[label][arm] = t = rates([row for n, row in zip(names, table[arm]) if bool(GENERATED.match(n)) == wanted])
+                print(f"{label:10} {arm:34} F1 {t['f1']:.3f}  F3 {t['f3']:.3f}  precision {t['precision']:.3f}  recall {t['recall']:.3f}")
     if args.per_app:
         for i, name in enumerate(names):
             print(f"{name[:60]:60}", *(f"{a[:12]} {table[a][i]['tp']}/{table[a][i]['fp']}/{table[a][i]['fn']}" for a in arms))
@@ -287,6 +324,8 @@ def main():
     parser.add_argument("--again", action="store_true")
     parser.add_argument("--no-interval", action="store_true")
     parser.add_argument("--per-app", action="store_true")
+    parser.add_argument("--by-class", action="store_true")
+    parser.add_argument("--people-and-generated", action="store_true")
     parser.add_argument("--output")
     args = parser.parse_args()
     args.data = args.data.resolve()
