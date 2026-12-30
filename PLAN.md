@@ -37,3 +37,6 @@ After the test, a stronger model (`claude-sonnet-5-6`) reads a random sample of 
 One run. If the method changes after this, these apps are spent and a new test is drawn.
 
 Spend cap: $15 at list price for everything, development included.
+
+## Amendment during the first run, before any result was scored
+One app had finished when the run was stopped, because the second app (`realvuln-vulnnodeapp`) made 151 packs: it carries 6.5 MB of browser plugins under `public/plugins`. One rule was added: inside a folder of served files, `plugins`, `lib` and `libs` hold other people's scripts, so they are left out and listed. Only folder names and sizes were looked at. The rule changes the file list of that one app and of no other app in either part. The spend cap also became stricter, which changes no result.

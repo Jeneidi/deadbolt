@@ -70,11 +70,16 @@ class Review(unittest.TestCase):
     def test_what_is_left_out_is_listed(self):
         (self.root / "jquery.ui.js").write_text("/*! jQuery UI v1.2.3 */\nvar a;\n")
         (self.root / "widget.js").write_text("/*! Widget v1.2.3 | MIT */\nvar a;\n")
+        for folder in ("lib", "public/plugins/chart"):
+            (self.root / folder).mkdir(parents=True)
+            (self.root / folder / "a.js").write_text("var a;\n")
         (self.root / "huge.py").write_text("a = 1\n" * 80_000)
         report = self.run_with('{"done":true}')
         self.assertEqual(report["status"], "INCOMPLETE")
         self.assertEqual(report["coverage"]["not_read"][0][0], "huge.py")
         self.assertIn("widget.js", report["coverage"]["left_out"])
+        self.assertIn("public/plugins/", report["coverage"]["left_out"])
+        self.assertNotIn("lib/", report["coverage"]["left_out"])
         self.assertIn("jquery.ui.js", report["coverage"]["left_out"])
 
     def test_empty_folder_is_incomplete(self):

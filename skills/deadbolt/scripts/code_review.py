@@ -34,6 +34,7 @@ SKIP_DIRS = {
     ".git", "node_modules", "bower_components", "vendor", "vendors", "third_party", "dist", "build", ".next", ".nuxt", "out", "coverage",
     ".venv", "venv", "env", "site-packages", "__pycache__", "__tests__", "tests", "test", "e2e", "cypress", "migrations", "locale", "docs",
 }
+SERVED = {"public", "static", "assets", "wwwroot"}  # a "plugins" or "lib" folder in here holds other people's scripts
 SKIP_NAMES = re.compile(r"(\.min\.|\.bundle\.|\.d\.ts$|\.(spec|test|stories)\.|^tests?(_.*)?\.py$|_test\.(py|go)$|^conftest\.py$|-lock\.|^uv\.lock$|^(jquery|bootstrap|angular|react|vue|lodash)[.\w-]*\.js$)", re.I)
 SHARED = re.compile(r"(settings|config|auth|middleware|security|permission|guard|session|deps|dependenc|decorator|^app\.|^main\.|^server\.|^index\.[jt]s$|^urls\.py$|proxy)", re.I)
 THIRD_PARTY = re.compile(r"^\s*(/\*!|/\*\*?[\s*]*(@license|@preserve)|[^\n]*\bv?\d+\.\d+\.\d+[^\n]*\n(.*\n){0,8}[^\n]*(copyright|licen[sc]e))", re.I)
@@ -115,6 +116,8 @@ def collect(root):
 
     for folder, dirs, names in os.walk(root, onerror=failed):
         skipped = {d for d in dirs if d.lower() in SKIP_DIRS or d.endswith(".egg-info")}
+        if SERVED & {part.lower() for part in Path(folder).relative_to(root).parts}:
+            skipped |= {d for d in dirs if d.lower() in {"plugins", "lib", "libs"}}
         left_out += [clean(Path(folder, d).relative_to(root).as_posix()) + "/" for d in sorted(skipped - {".git"})]
         dirs[:] = sorted(set(dirs) - skipped)
         for name in sorted(names):
@@ -182,6 +185,9 @@ def shared_text(files, pack, limit):
         out.append(text)
         size += len(text)
     return "".join(out)
+
+
+WORST = {"haiku": (0.1, 0.01), "sonnet": (1.5, 0.3), "opus": (3.0, 0.8)}
 
 
 class Budget:
@@ -300,15 +306,18 @@ def group(findings):
     return kept
 
 
-def review(root, ask, *, max_usd=1.0, jobs=2, pack_chars=60_000, shared_chars=24_000, passes=1, judge=True, join=True, usd_per_mchar=0.1):
-    """Run every lens over every pack. `ask(system, prompt)` returns (text, cost)."""
+def review(root, ask, *, max_usd=1.0, jobs=2, pack_chars=60_000, shared_chars=24_000, passes=1, judge=True, join=True, worst=(0.1, 0.01)):
+    """Run every lens over every pack. `ask(system, prompt)` returns (text, cost).
+
+    `worst` is a pessimistic price of one call: dollars per million prompt characters, and dollars for the answer.
+    """
     files, unread, left_out = collect(root)
     packs = make_packs(files, pack_chars)
     budget = Budget(max_usd)
     problems = []
 
     def call(label, prompt, parse):
-        guess = len(prompt) / 1e6 * usd_per_mchar + 0.01
+        guess = len(prompt) / 1e6 * worst[0] + worst[1]
         for attempt in (1, 2):
             if not budget.reserve(guess):
                 problems.append(f"{label}: spend cap of ${max_usd:g} reached")
@@ -318,7 +327,8 @@ def review(root, ask, *, max_usd=1.0, jobs=2, pack_chars=60_000, shared_chars=24
                 text, cost = ask(SYSTEM, prompt)
                 return parse(text)
             except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as error:
-                cost = getattr(error, "cost", cost)
+                # A call that timed out was still paid for, so it is counted at the pessimistic price.
+                cost = guess if isinstance(error, subprocess.TimeoutExpired) else getattr(error, "cost", cost)
                 if attempt == 2:
                     problems.append(f"{label}: {clean(error, 160)}")
             finally:
@@ -432,7 +442,8 @@ def main():
         parser.error("--jobs and --max-usd must be positive")
     if not shutil.which("claude"):
         parser.error("INCOMPLETE: the claude command is not installed")
-    report = review(root, lambda system, prompt: ask_claude(args.model, system, prompt), max_usd=args.max_usd, jobs=args.jobs)
+    report = review(root, lambda system, prompt: ask_claude(args.model, system, prompt), max_usd=args.max_usd, jobs=args.jobs,
+                    worst=next((price for family, price in WORST.items() if family in args.model), (10.0, 2.5)))
     text = as_text(report) if args.text else json.dumps(report, indent=2) + "\n"
     if args.output:
         Path(args.output).write_text(text, encoding="utf-8")
