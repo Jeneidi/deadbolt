@@ -12,6 +12,8 @@ JSON_PATH=message
 WORDLIST=
 REPORT=
 AGGRESSIVE=0
+CODE_REVIEW=0
+MAX_USD=1
 
 usage() {
   printf '%s\n' \
@@ -24,6 +26,8 @@ usage() {
     '  --json-path PATH     request message field (default: message)' \
     '  --wordlist FILE      small ffuf wordlist, aggressive mode only' \
     '  --report FILE        output Markdown report' \
+    '  --code-review        send the source to the model behind the claude command for review' \
+    '  --max-usd N          spend cap for --code-review at list price (default: 1)' \
     '  --setup [ARGS]       run setup.sh with the remaining arguments and exit' \
     '  --aggressive         allow explicitly gated live checks' \
     '  --help               show this help'
@@ -39,6 +43,8 @@ while [ "$#" -gt 0 ]; do
     --json-path) JSON_PATH=$2; shift 2 ;;
     --wordlist) WORDLIST=$2; shift 2 ;;
     --report) REPORT=$2; shift 2 ;;
+    --code-review) CODE_REVIEW=1; shift ;;
+    --max-usd) MAX_USD=$2; shift 2 ;;
     --setup) shift; exec sh "$SCRIPT_DIR/setup.sh" "$@" ;;
     --aggressive) AGGRESSIVE=1; shift ;;
     --help|-h) usage; exit 0 ;;
@@ -161,6 +167,11 @@ else
 fi
 
 section 'Phase 2: Static analysis and dependencies'
+if [ "$CODE_REVIEW" -eq 1 ]; then
+  run_safe 'Code review of every source file' python3 "$SCRIPT_DIR/code_review.py" --path "$ROOT" --max-usd "$MAX_USD" --sarif "$WORK/code-review.sarif" --text
+else
+  skip 'The code review of every source file needs --code-review, because it sends the source to a model provider.'
+fi
 if command -v semgrep >/dev/null 2>&1; then
   run_sensitive 'Semgrep OWASP and secrets rules' sh -c 'cd "$1" && semgrep scan --config p/owasp-top-ten --config p/secrets --metrics=off --json .' sh "$ROOT"
 else
