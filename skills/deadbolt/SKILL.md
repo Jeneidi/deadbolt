@@ -38,11 +38,13 @@ Gate: working tree, all Git refs, and built browser artifacts were scanned. A mi
 ## Phase 2: Static analysis and dependencies
 
 1. Read [references/code-and-deps.md](references/code-and-deps.md).
-2. Run the smallest applicable default stack already installed: Semgrep, CodeQL when deep dataflow is justified, Bandit for Python, OSV-Scanner for known vulnerabilities, and GuardDog for malicious or typosquatted npm/PyPI packages. Use Trivy for repositories with IaC or container config.
-3. Review lockfiles, install scripts, mutable Git dependencies, package-name lookalikes, and unexpected registry sources. Known-CVE scanning alone cannot clear supply-chain risk.
-4. Confirm each reported path manually and attach file and line evidence.
+2. Run the code review that reads every source file: `python3 scripts/code_review.py --path REPO --max-usd 1 --output review.json`. It sends the source to the model behind the logged-in `claude` command, so say that first and get a yes. Exit 1 means findings, 2 means INCOMPLETE. Without that command or that yes, do the same review yourself: read every source file in parts of about 60,000 characters, once per lens in `LENSES`, then argue against each finding with `JUDGE`. Both texts are in the script.
+3. Report `findings` after checking each one against the code. List `notes` as hardening advice. Copy `not_read`, `left_out` and `problems` into the report: a file that was not read is not clear.
+4. Run the smallest applicable default stack already installed: Semgrep, CodeQL when deep dataflow is justified, Bandit for Python, OSV-Scanner for known vulnerabilities, and GuardDog for malicious or typosquatted npm/PyPI packages. Use Trivy for repositories with IaC or container config.
+5. Review lockfiles, install scripts, mutable Git dependencies, package-name lookalikes, and unexpected registry sources. Known-CVE scanning alone cannot clear supply-chain risk.
+6. Confirm each reported path manually and attach file and line evidence.
 
-Gate: applicable source languages and every dependency manifest and lockfile were covered, or the phase is INCOMPLETE.
+Gate: every source file was read, and applicable source languages and every dependency manifest and lockfile were covered, or the phase is INCOMPLETE.
 
 ## Phase 3: Access control
 
@@ -120,4 +122,4 @@ Scanner severity never overrides demonstrated impact.
 
 ## Deterministic runner
 
-Use `scripts/run_audit.sh --help`. It runs local phases in order, uses only installed optional tools, and writes one consolidated report. It cannot replace manual route classification, database access, side-effect log review, or impact triage; absent inputs remain INCOMPLETE.
+Use `scripts/run_audit.sh --help`. It runs local phases in order, uses only installed optional tools, and writes one consolidated report. Add `--code-review` to include the review of every source file. It cannot replace manual route classification, database access, side-effect log review, or impact triage; absent inputs remain INCOMPLETE.

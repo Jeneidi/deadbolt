@@ -11,7 +11,7 @@ Source of truth: `tools.md`, `code-and-deps.md`, `live-web.md`, `llm-injection.m
 | Secrets in built client bundles | Gitleaks, Trivy | `secret_scan.py --bundle` | COVERED BY TOOLS |
 | Dependency known CVEs | OSV-Scanner, Trivy, OWASP dep-scan | none | COVERED BY TOOLS |
 | Malicious and typosquatted packages | GuardDog | none | GAP: GuardDog is heuristic malware detection; no dedicated typosquat proof |
-| SAST dataflow | Semgrep, CodeQL, Bandit | none | COVERED BY TOOLS |
+| Source code weaknesses, file by file | Semgrep, CodeQL, Bandit | `code_review.py` | COVERED BY DEADBOLT: measured recall and false alarms are in `bench/README.md` of the repository; a model can miss flaws that span many files |
 | Framework misconfiguration | Nuclei | `stack_detect.py` | GAP: generic live misconfig checks do not establish framework settings |
 | IaC and cloud config | Trivy, Checkov, KICS, tfsec, Prowler, ScoutSuite | none | COVERED BY TOOLS: cloud scanners require an in-scope cloud account |
 | TLS and cipher analysis | testssl.sh, SSLyze | none | COVERED BY TOOLS |
