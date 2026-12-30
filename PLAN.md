@@ -32,7 +32,7 @@ The 95% interval of the F3 difference is above zero against `old`, against the b
 
 Parts removed one at a time, reported whatever they show: without the second reading, and without joining repeats. Both reuse the same model answers.
 
-After the test, a stronger model (`claude-sonnet-5-6`) reads a random sample of 100 Deadbolt findings that match no label, mixed with 50 that do match, without being told which is which. This shows how many "false alarms" are gaps in the labels.
+After the test, a stronger model (`claude-sonnet-5-6`) reads a random sample of 100 Deadbolt findings that match no label, mixed with 50 that do match, without being told which is which. Up to 50 places that the benchmark marks as safe although they look dangerous are mixed in too, to see whether this reader just says yes. This shows how many "false alarms" are gaps in the labels.
 
 One run. If the method changes after this, these apps are spent and a new test is drawn.
 
