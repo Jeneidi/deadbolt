@@ -94,24 +94,30 @@ def arm_readings(root, ask, **options):
 
 
 def arm_plain(root, ask, spend=0.0):
-    """The simplest rival: one prompt with the whole app, asked once and then again until `spend` is reached; answers are merged."""
+    """The simplest rival: one prompt with the whole app, asked once and then again until `spend` is reached; answers are merged.
+
+    An app too long for one prompt is cut into the same parts as in Deadbolt's wide reading, and a round asks about every part.
+    """
     files = code_review.collect(root)[0]
-    text = "".join(code_review.render(name, lines) for name, lines in files.items())
+    parts = ["".join(code_review.render(name, files[name], start, end) for name, start, end in pack) for pack in code_review.make_packs(files, 500_000)]
     found, cost, problems = [], 0.0, []
     while not found or cost < spend and len(found) < 60 and not problems:
-        prompt = f"<CODE 000000000000>\n{text}</CODE 000000000000>\n\n{code_review.WIDE}" + "\n" * len(found)
         rows = []
-        for attempt in (1, 2):
-            try:
-                answer, spent = ask(code_review.SYSTEM, prompt)
-                cost += spent
-                rows = code_review.read_objects(answer)
-                break
-            except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as error:
-                cost += getattr(error, "cost", 0)
-                rows = getattr(error, "rows", rows)
-                if attempt == 2:
-                    problems.append(str(error)[:200])
+        for text in parts:
+            prompt = f"<CODE 000000000000>\n{text}</CODE 000000000000>\n\n{code_review.WIDE}" + "\n" * len(found)
+            got = []
+            for attempt in (1, 2):
+                try:
+                    answer, spent = ask(code_review.SYSTEM, prompt)
+                    cost += spent
+                    got = code_review.read_objects(answer)
+                    break
+                except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as error:
+                    cost += getattr(error, "cost", 0)
+                    got = getattr(error, "rows", got)
+                    if attempt == 2:
+                        problems.append(str(error)[:200])
+            rows += got
         found.append((f"repeat {len(found) + 1}" if found else "wide", [f for f in (code_review.locate(r, files) for r in rows) if f]))
     return code_review.merge(found), cost, {"status": "INCOMPLETE" if problems else "COMPLETE", "coverage": {"problems": problems}, "rounds": len(found)}
 

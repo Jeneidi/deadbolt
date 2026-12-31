@@ -115,7 +115,7 @@ Rounds 1 and 2 used F3. F3 rises whenever a claim with a chance of about 6% or m
 ## Methods on the same 24 apps, all with Claude Haiku 5.5
 1. `readings+triage`: Deadbolt.
 2. `plain-equal`: the plain prompt with the whole app, asked again and again and merged until it has cost at least as much as Deadbolt on that app. Also only its claims made by at least 2, 3, 4 and 5 rounds. The version with the best F1 on the test itself is the rival that counts.
-3. `plain`: the plain prompt once.
+3. `plain`: the plain prompt once. (Two apps, altoroj and pygoat, turned out too long for one prompt. The model refused them, which would have left both plain methods with nothing there. So they are cut into the same two parts as in Deadbolt's wide reading. Changed before anything was scored.)
 4. `old`: the published skill (`bca56dc`), run once. `old-equal`: run again and merged until it has cost at least as much as Deadbolt on that app, if the money allows. (Changed from "a second time" while Deadbolt was still reading and before anything was scored.)
 5. All tools whose results ship with the benchmark for all 24 apps, whatever they show, and Semgrep.
 
