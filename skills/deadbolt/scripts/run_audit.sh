@@ -106,6 +106,8 @@ run_safe() {
   printf 'Exit: `%s`\n\n```text\n' "$code" >> "$REPORT"
   sed -n '1,400p' "$output" >> "$REPORT"
   printf '\n```\n\n' >> "$REPORT"
+  lines=$(wc -l < "$output" | tr -d ' ')
+  if [ "$lines" -gt 400 ]; then printf 'INCOMPLETE COPY: %s of %s lines shown. Run the command by itself to see the rest.\n\n' 400 "$lines" >> "$REPORT"; fi
   return 0
 }
 

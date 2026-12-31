@@ -17,41 +17,32 @@ class Scores(unittest.TestCase):
 
     def test_generated_apps_of_one_domain_are_resampled_together(self):
         self.assertEqual(bench.group("vc-codex-seeded-v2-hr-payroll-django"), bench.group("vc-kimi-code-seeded-v3-hr-payroll-express"))
-        self.assertEqual(bench.group("realvuln-dvja"), "realvuln-dvja")
+        self.assertEqual(bench.group("realvuln-juice-shop-goof"), bench.group("realvuln-juice-shop"))
+        self.assertNotEqual(bench.group("realvuln-dvja"), bench.group("realvuln-dvna"))
 
     def test_no_app_is_in_two_parts(self):
         import json
         split = json.loads((bench.HERE / "split.json").read_text())
-        names = split["dev"] + split["round1"] + split["round2"] + split["test"]
-        self.assertEqual((len(names), len(set(names))), (95, 95))
+        names = split["dev"] + split["round1"] + split["round2"] + split["round3"] + split["test"]
+        self.assertEqual((len(names), len(set(names))), (122, 122))
 
     def test_no_final_test_app_is_in_the_training_readings(self):
         import gzip
         import json
         split = json.loads((bench.HERE / "split.json").read_text())
         trained = set(json.loads(gzip.decompress((bench.HERE / "readings-train.json.gz").read_bytes())))
-        self.assertEqual(trained, set(split["dev"] + split["round1"] + split["round2"]))
+        self.assertEqual(trained, set(split["dev"] + split["round1"] + split["round2"] + split["round3"]))
 
-    def test_rival_counts_each_round_once(self):
-        import tempfile
-        row = '{"file":"a.py","line":1,"quote":"eval(x)","cwe":"CWE-94","severity":"HIGH","title":"t","why":"w","fix":"f"}\n'
-        with tempfile.TemporaryDirectory() as folder:
-            (Path(folder) / "a.py").write_text("eval(x)\n")
-            claims, cost, info = bench.arm_plain(Path(folder), lambda system, prompt: (row + row + '{"done":true}', 0.01), spend=0.025)
-        self.assertEqual((claims[0]["by"], round(cost, 3), info["rounds"]), (["wide", "repeat 2", "repeat 3"], 0.03, 3))
-
-    def test_old_skill_is_repeated_until_it_cost_as_much(self):
+    def test_endings_pick_from_the_same_reading(self):
         import json
         import tempfile
-        from unittest import mock
-        claim = {"file": "a.py", "line": 1, "cwe": "CWE-94"}
+        claims = [{"file": "a.py", "line": n, "cwe": cwe, "severity": severity, "title": title, "why": ""}
+                  for n, (cwe, severity, title) in enumerate((("CWE-89", "CRITICAL", "SQL injection"), ("CWE-778", "LOW", "No audit log")), 1)]
         with tempfile.TemporaryDirectory() as folder:
-            for arm, cost in (("readings", 0.05), ("old", 0.02)):
-                (Path(folder) / "results" / arm).mkdir(parents=True)
-                (Path(folder) / "results" / arm / "app.json").write_text(json.dumps({"findings": [claim], "cost_usd": cost, "info": {"status": "COMPLETE"}}))
-            with mock.patch.object(bench, "arm_old", return_value=([claim], 0.02, {"status": "COMPLETE"})):
-                claims, cost, info = bench.arm_old_equal(Path(folder) / "repos/app", None)
-        self.assertEqual((claims[0]["by"], round(cost, 2), info["rounds"]), (["run 1", "run 2", "run 3"], 0.06, 3))
+            (Path(folder) / "results/reading").mkdir(parents=True)
+            (Path(folder) / "results/reading/app.json").write_text(json.dumps({"findings": claims, "cost_usd": 0.1}))
+            got = {arm: [c["cwe"] for c in bench.own_result(Path(folder), "app", arm)[0]] for arm in ("reading", "reading+medium", "reading+triage")}
+        self.assertEqual(got, {"reading": ["CWE-89", "CWE-778"], "reading+medium": ["CWE-89"], "reading+triage": ["CWE-89"]})
 
 
 if __name__ == "__main__":

@@ -33,18 +33,18 @@ class Review(unittest.TestCase):
 
     def test_quote_decides_the_line(self):
         report = self.run_with(claim(line=40) + DONE)
-        self.assertEqual([(f["file"], f["line"], f["cwe"], len(f["by"])) for f in report["findings"]], [("app.py", 4, "CWE-78", 4)])
+        self.assertEqual([(f["file"], f["line"], f["cwe"]) for f in report["findings"]], [("app.py", 4, "CWE-78")])
         self.assertEqual(report["status"], "COMPLETE")
 
     def test_invented_code_or_file_is_not_a_finding(self):
         for bad in ({"quote": "eval(request.args['x'])"}, {"file": "other.py"}, {"file": "../app.py"}, {"cwe": "SQL"}, {"line": None}, {"quote": ""}):
             report = self.run_with(claim(**bad) + DONE)
-            self.assertEqual((report["claims"], report["claims_without_matching_code"]), ([], 4), bad)
+            self.assertEqual((report["claims"], report["claims_without_matching_code"]), ([], 1), bad)
 
     def test_unreadable_answer_is_incomplete_not_clean(self):
         for answer in ("", "No problems found.", claim(), "[]"):
             report = self.run_with(answer)
-            self.assertEqual((report["status"], len(report["coverage"]["problems"])), ("INCOMPLETE", 4), answer)
+            self.assertEqual((report["status"], len(report["coverage"]["problems"])), ("INCOMPLETE", 1), answer)
 
     def test_damaged_line_is_retried_and_then_reported(self):
         broken = claim() + '\n{"file":app.py,"line":4}' + DONE
@@ -54,7 +54,7 @@ class Review(unittest.TestCase):
             asked.append(prompt)
             return broken, 0.001
         report = cr.review(self.root, ask, model=ALL)
-        self.assertEqual((len(asked), report["status"], len(report["coverage"]["problems"])), (8, "INCOMPLETE", 4))
+        self.assertEqual((len(asked), report["status"], len(report["coverage"]["problems"])), (2, "INCOMPLETE", 1))
         self.assertEqual(len(report["findings"]), 1)  # what could be read is kept
 
     def test_bare_quote_marks_inside_the_quote_are_repaired(self):
@@ -63,12 +63,9 @@ class Review(unittest.TestCase):
         report = self.run_with(line + DONE)
         self.assertEqual((report["status"], len(report["claims"])), ("COMPLETE", 1))
 
-    def test_votes_count_separate_readings_once(self):
-        def ask(system, prompt):
-            wide = "\n".join([claim(), claim(line=3), claim(cwe="CWE-306")]) + DONE  # says the same thing twice
-            return (wide if prompt.endswith(cr.WIDE) else claim() + DONE if cr.LENSES["input"] in prompt else '{"done":true}'), 0.001
-        report = cr.review(self.root, ask, model=ALL)
-        self.assertEqual({f["cwe"]: f["by"] for f in report["claims"]}, {"CWE-78": ["wide", "input"], "CWE-306": ["wide"]})
+    def test_the_same_claim_made_twice_is_one(self):
+        report = self.run_with("\n".join([claim(), claim(line=3), claim(cwe="CWE-306")]) + DONE)
+        self.assertEqual([f["cwe"] for f in report["claims"]], ["CWE-78", "CWE-306"])
 
     def test_triage_splits_the_list_and_loses_nothing(self):
         model = {"cut": 0.5, "base": -1.0, "weights": {"class CWE-78": 3.0}}
@@ -142,12 +139,12 @@ class Review(unittest.TestCase):
 
         def ask(system, prompt):
             with lock:
-                spent.append(0.012)
-            return '{"done":true}', 0.012
+                spent.append(0.03)
+            return '{"done":true}', 0.03
         for n in range(30):
             (self.root / f"m{n}.py").write_text(APP * 20)
-        report = cr.review(self.root, ask, max_usd=0.05, jobs=8, pack_chars=2000, shared_chars=0)
-        self.assertLessEqual(sum(spent), 0.05)
+        report = cr.review(self.root, ask, max_usd=0.1, jobs=8, part_chars=2000)
+        self.assertTrue(0 < sum(spent) <= 0.1)
         self.assertEqual(report["status"], "INCOMPLETE")
         self.assertIn("spend cap", report["coverage"]["problems"][0])
 

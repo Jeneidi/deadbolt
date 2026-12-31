@@ -127,3 +127,48 @@ Parts removed, reported whatever they show: Deadbolt's readings without the tria
 Then a blind check by Claude Sonnet 5.6 as in round 2, now for both sides: findings without a label from Deadbolt and from the best version of `plain-equal`, the claims that the triage put on the second list, labelled findings, and safe places. As many as the money allows.
 
 One run. Spend cap for this round: $15 at list price, development included.
+
+## Round 3 result: the win rule was missed again
+On its 24 apps, now spent, Deadbolt reached F1 0.560. The plain prompt, repeated for the same money and cut to claims made by at least 4 rounds, reached 0.536. The difference is 0.024 (95% interval -0.012 to 0.053). `old-equal` was stopped after a few calls to save money, because the method changed.
+
+What the parts show (`bench/results-round3.json`):
+- The gain comes from the triage, not from the extra readings. The triage on the plain prompt's repeated claims does as well (0.554).
+- The triage on **one** plain reading did best of all: F1 0.598, against 0.512 for the same reading without it and 0.536 for the best repeated version, which cost six times as much. This was seen after scoring, so it needs a new test.
+- The triage trained without any app of the ten business domains gave nothing on one reading (0.511). Only 9 of its 79 training apps were generated, so it knew little about such apps.
+
+# Fourth round
+
+## The method
+One reading of the whole app with the plain prompt, then the triage. The three close readings are gone, which makes the review five times cheaper and the code shorter. The triage is trained again on 56,564 claims about the 176 apps outside the new test. Its own readings now cover all 95 spent apps. The cut of 0.25 stays.
+
+## What the spent apps say
+Each of the 95 apps is scored by a triage that saw neither the app nor its business domain (`train_triage.py --check`):
+
+| | F1 | F3 | Precision | Recall |
+|---|---|---|---|---|
+| One plain reading | 0.504 | 0.555 | 0.452 | 0.570 |
+| The same, only claims it calls MEDIUM or worse | 0.515 | 0.529 | 0.499 | 0.532 |
+| The same with the triage | 0.573 | 0.534 | 0.631 | 0.525 |
+
+The gain in F1 is 0.065 on the 54 apps written by people and 0.074 on the 41 generated ones. F3 falls, because the triage also drops some real holes. They stay on the second list.
+
+A rival tried on 14 of these apps: the plain prompt also asks the model for its own chance that a reviewer would accept each claim. Its best cut reached F1 0.489, the plain prompt 0.491 and the triage 0.537.
+
+## The new final test
+`bench/split.py` drew 27 apps that no round has used, by names and sizes: every unused app written by people with up to 2,000,000 characters (8, among them Juice Shop and WebGoat), and for each of 10 business domains one generated Python app and one in another language, up to 400,000 characters. One domain has only the first. The 11 bigger apps written by people and one zip file are left out for cost. Other tools' claims about all 27 are left out of the training too.
+
+## Methods on the same 27 apps
+1. `reading+triage`: Deadbolt.
+2. `reading`: the plain prompt. It is the same answer without the triage, so it costs the same and only the triage makes a difference.
+3. `reading+medium`: the plain prompt, only claims it calls MEDIUM or worse. The best free filter on the spent apps.
+4. `old`: the published skill (`bca56dc`) with the same model, run once. It cost more than one reading in every round, so it has no handicap in money.
+5. All tools whose results ship with the benchmark for all 27 apps, whatever they show, and Semgrep if it has them.
+
+## What counts as a win
+Primary measure: F1 of the findings list, as in round 3. The 95% interval of the difference is above zero against each of `reading`, `reading+medium` and `old`. It resamples 17 groups: 10 business domains, 7 apps or families of apps written by people (the two Juice Shops count as one).
+
+Reported whatever it shows: F3, recall and precision, apps by people and generated apps apart, and `reading+domain`, where each generated app is scored by a triage that never saw its business domain.
+
+Then the blind check by Claude Sonnet 5.6: findings without a label, claims without a label on the second list, labelled findings and safe places, as many as the money allows.
+
+One run. The $15 cap covers rounds 3 and 4 together. About $10.9 is spent when this is written.

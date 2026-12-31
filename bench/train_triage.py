@@ -2,12 +2,12 @@
 """Train the triage of the code review: how likely is it that a person who checks a claim will accept it?
 
   train_triage.py --data bench/data            write skills/deadbolt/scripts/triage.json
-  train_triage.py --data bench/data --strict   write bench/triage-strict.json, trained without the business domains of the final test
+  train_triage.py --data bench/data --domains  write bench/triage-by-domain.json.gz: for each business domain of the final test one trained without it
   train_triage.py --data bench/data --check    score our own readings on apps, and domains, that the triage was not trained on
 
 Examples come from apps outside the final test. Two sources:
 - claims of the language models whose results ship with RealVuln. The vendor's own scanners and rule-based scanners are left out.
-- readings-train.json.gz: Deadbolt's own readings of the development, round 1 and round 2 apps.
+- readings-train.json.gz: Deadbolt's own readings of the 95 apps of earlier rounds.
 A claim is right if the benchmark's matcher accepts it for a labelled weakness. The model is a logistic regression over the
 signs in code_review.signs(). Standard library only; takes a few minutes.
 """
@@ -24,7 +24,7 @@ import bench
 import code_review
 
 NOT_USED = re.compile(r"kolega|semgrep|snyk|sonar|rowan|tracehunt|-(low|medium|xhigh|max|ultra|orig)$")
-CUT = 0.25  # a claim is listed as a finding from this chance on; chosen on the training apps for a good F1 with little loss of F3
+CUT = 0.25  # a claim is listed as a finding from this chance on; F1 on the training apps hardly changes between 0.2 and 0.35
 MIN_APPS = 10  # a sign must occur in this many apps, so names of one app or business domain cannot carry weight
 OWN = 10.0  # weight of one of our own claims against one of another tool
 RIDGE = 33.0
@@ -109,42 +109,46 @@ def check(data, rows, readings):
         listed |= {n: code_review.triage([dict(c) for c in readings[n]], model) for n in names if bench.group(n) in hidden}
     NormalisedFinding, normalise_path, _, matcher = bench.tools(data)
 
-    def total(pick):
-        out = []
-        for name in names:
-            truth = matcher.load_ground_truth(str(data / "rvb/ground-truth" / name / "ground-truth.json"))
-            found = [NormalisedFinding(normalise_path(c["file"]), c["cwe"], c["line"], None, None, None, None, "") for c in pick(name)]
-            tally = collections.Counter(m.classification for m in matcher.match_findings(found, truth))
-            out.append({"tp": tally["TP"], "fp": tally["FP"], "fn": tally["FN"]})
-        return bench.rates(out)
+    def tally(name, claims):
+        truth = matcher.load_ground_truth(str(data / "rvb/ground-truth" / name / "ground-truth.json"))
+        found = [NormalisedFinding(normalise_path(c["file"]), c["cwe"], c["line"], None, None, None, None, "") for c in claims]
+        kinds = collections.Counter(m.classification for m in matcher.match_findings(found, truth))
+        return {"tp": kinds["TP"], "fp": kinds["FP"], "fn": kinds["FN"]}
 
+    plain = {n: tally(n, readings[n]) for n in names}
     kinds = {f"triage from {cut}": (lambda n, cut=cut: [c for c in listed[n] if c["chance"] >= cut]) for cut in (0.15, 0.2, 0.25, 0.3, 0.35, 0.4)}
-    kinds |= {f"seen by {k} or more readings": (lambda n, k=k: [c for c in readings[n] if len(c["by"]) >= k]) for k in (1, 2, 3)}
+    kinds = {"no triage": lambda n: readings[n], "MEDIUM or worse": lambda n: [c for c in readings[n] if c["severity"] != "LOW"], **kinds}
+    sets = {"all": names, "people": [n for n in names if not bench.GENERATED.match(n)], "generated": [n for n in names if bench.GENERATED.match(n)]}
     for label, pick in kinds.items():
-        t = total(pick)
-        print(f"{label:28} F1 {t['f1']:.3f}  F3 {t['f3']:.3f}  precision {t['precision']:.3f}  recall {t['recall']:.3f}")
+        got = {n: tally(n, pick(n)) for n in names}
+        for kind, some in sets.items():
+            t = bench.rates([got[n] for n in some])
+            low, high = bench.interval([got[n] for n in some], [plain[n] for n in some], some, "f1", 2000)
+            print(f"{label:16} {kind:9} {len(some)} apps  F1 {t['f1']:.3f}  F3 {t['f3']:.3f}  precision {t['precision']:.3f}  recall {t['recall']:.3f}  F1 gain [{low:+.3f}, {high:+.3f}]")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data", type=Path, default=bench.HERE / "data")
-    parser.add_argument("--strict", action="store_true")
+    parser.add_argument("--domains", action="store_true")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     data = args.data.resolve()
     test = json.loads((bench.HERE / "split.json").read_text())["test"]
     known = json.loads((data / "rvb/benchmark-manifest.json").read_text())["repos"]
-    hidden = {bench.group(n) for n in test}
-    names = sorted(n for n in known if n not in test and not (args.strict and bench.group(n) in hidden))
+    names = sorted(n for n in known if n not in test)
     readings = json.loads(gzip.decompress((bench.HERE / "readings-train.json.gz").read_bytes()))
     rows = examples(data, names, readings)
     print(f"{len(names)} apps, {len(rows)} claims, {sum(r[2] for r in rows)} of them right")
     if args.check:
         return check(data, rows, readings)
+    if args.domains:
+        models = {domain: fit([row for row in rows if bench.group(row[0]) != domain]) for domain in sorted({bench.group(n) for n in test if bench.GENERATED.match(n)})}
+        (bench.HERE / "triage-by-domain.json.gz").write_bytes(gzip.compress(json.dumps(models, sort_keys=True).encode(), 9, mtime=0))
+        return print(f"triage-by-domain.json.gz: {len(models)} domains")
     model = fit(rows)
-    target = bench.HERE / "triage-strict.json" if args.strict else Path(code_review.__file__).with_name("triage.json")
-    target.write_text(json.dumps(model, indent=0, sort_keys=True) + "\n")
-    print(f"{target.name}: {len(model['weights'])} weights")
+    Path(code_review.__file__).with_name("triage.json").write_text(json.dumps(model, indent=0, sort_keys=True) + "\n")
+    print(f"triage.json: {len(model['weights'])} weights")
 
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@
 
   split.py bench/data/repos > new.json && mv new.json bench/split.json
 
-The earlier parts (dev, round1, round2) are kept as they stand in split.json. The code that drew them is this file at commit 9002651.
+The earlier parts (dev, round1, round2, round3) are kept as they stand in split.json. The code that drew them is this file at commits 9002651 and ee948d8.
 """
 
 import hashlib
@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "skills/deadbolt/scripts"))
 import code_review  # noqa: E402
 
-SEED = "deadbolt-2026-12-31"
+SEED = "deadbolt-round-4"
 GENERATED = re.compile(r"^vc-(.+)-seeded-(v\d)-([a-z]+-[a-z]+)-(.+)$")
 
 
@@ -29,9 +29,9 @@ def size(root):
 
 
 def draw(repos, used):
-    """Every unused app written by people up to 700,000 characters. For each business domain one generated Python app and one in another language, up to 400,000."""
+    """Every unused app written by people up to 2,000,000 characters. For each business domain one generated Python app and one in another language, up to 400,000."""
     sizes = {p.name: size(p) for p in sorted(repos.iterdir()) if p.name not in used}
-    test = [n for n, count in sizes.items() if not GENERATED.match(n) and 0 < count <= 700_000]
+    test = [n for n, count in sizes.items() if not GENERATED.match(n) and 0 < count <= 2_000_000]
     fits = sorted((n for n, count in sizes.items() if GENERATED.match(n) and count <= 400_000), key=rank)
     for domain in sorted({GENERATED.match(n)[3] for n in fits}):
         here = [n for n in fits if GENERATED.match(n)[3] == domain]
@@ -41,5 +41,5 @@ def draw(repos, used):
 
 if __name__ == "__main__":
     old = json.loads((HERE / "split.json").read_text())
-    earlier = {part: old[part] for part in ("dev", "round1", "round2")}
+    earlier = {part: old[part] for part in ("dev", "round1", "round2", "round3")}
     print(json.dumps({"seed": SEED, **earlier, "test": draw(Path(sys.argv[1]), set(sum(earlier.values(), [])))}, indent=1))

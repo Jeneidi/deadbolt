@@ -2,14 +2,15 @@
 """Run and score review methods on the RealVuln apps (labels and scorer: kolega-ai/Real-Vuln-Benchmark, Apache-2.0).
 
   bench.py fetch                         download the benchmark and the apps at their pinned commits
-  bench.py run   --part test --arm readings
-  bench.py score --part test --arms readings+triage,plain-equal,plain-equal+2,semgrep
-  bench.py unpack                        put the saved claims of the final test in place, so scoring needs no model
+  bench.py unpack                        put the saved claims in place, so scoring needs no model
+  bench.py score --part test --arms reading+triage,reading,reading+medium,old
+  bench.py run   --part test --arm reading
 
-`readings` is what the model said in Deadbolt's readings, before the triage. In `score`, an arm can carry an ending:
-  +2       only claims that at least 2 readings made
-  +triage  the triage that ships with Deadbolt, so `readings+triage` is Deadbolt
-  +strict  a triage trained without any app of the business domains in the final test
+`reading` is what the model says when it reads the whole app once, which is also the plain prompt. In `score`, an arm can carry an ending:
+  +triage  the triage that ships with Deadbolt, so `reading+triage` is Deadbolt
+  +domain  a triage trained without any app of the same business domain
+  +medium  claims that the model itself calls MEDIUM or worse
+  +3       claims that at least 3 rounds made (only for the saved `plain-equal` of round 3)
 
 Nothing from an app is ever executed. Files are read as text only.
 """
@@ -88,44 +89,9 @@ class Recorder:
         return text, cost
 
 
-def arm_readings(root, ask, **options):
-    report = code_review.review(root, ask, max_usd=5, jobs=2, **options)
+def arm_reading(root, ask):
+    report = code_review.review(root, ask, max_usd=5, jobs=2)
     return report["claims"], report["cost_usd"], {k: report[k] for k in ("status", "coverage", "claims_without_matching_code")}
-
-
-def arm_plain(root, ask, spend=0.0):
-    """The simplest rival: one prompt with the whole app, asked once and then again until `spend` is reached; answers are merged.
-
-    An app too long for one prompt is cut into the same parts as in Deadbolt's wide reading, and a round asks about every part.
-    """
-    files = code_review.collect(root)[0]
-    parts = ["".join(code_review.render(name, files[name], start, end) for name, start, end in pack) for pack in code_review.make_packs(files, 500_000)]
-    found, cost, problems = [], 0.0, []
-    while not found or cost < spend and len(found) < 60 and not problems:
-        rows = []
-        for text in parts:
-            prompt = f"<CODE 000000000000>\n{text}</CODE 000000000000>\n\n{code_review.WIDE}" + "\n" * len(found)
-            got = []
-            for attempt in (1, 2):
-                try:
-                    answer, spent = ask(code_review.SYSTEM, prompt)
-                    cost += spent
-                    got = code_review.read_objects(answer)
-                    break
-                except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as error:
-                    cost += getattr(error, "cost", 0)
-                    got = getattr(error, "rows", got)
-                    if attempt == 2:
-                        problems.append(str(error)[:200])
-            rows += got
-        found.append((f"repeat {len(found) + 1}" if found else "wide", [f for f in (code_review.locate(r, files) for r in rows) if f]))
-    return code_review.merge(found), cost, {"status": "INCOMPLETE" if problems else "COMPLETE", "coverage": {"problems": problems}, "rounds": len(found)}
-
-
-def arm_plain_equal(root, ask):
-    """The simplest rival at equal cost: whole rounds until it has spent at least what Deadbolt spent on this app."""
-    saved = json.loads((root.parent.parent / "results/readings" / f"{root.name}.json").read_text())
-    return arm_plain(root, ask, spend=saved["cost_usd"])
 
 
 ANSWER = """When finished, your last message must hold only the findings, one JSON object per line:
@@ -147,7 +113,7 @@ def agent(root, prompt, extra=()):
         if cwe and str(row.get("line", "")).isdigit():
             name = str(row.get("file", "")).removeprefix(str(root) + "/").removeprefix("./")
             found.append({"file": name, "line": int(row["line"]), "cwe": cwe[0], "severity": str(row.get("severity", "MEDIUM")), "title": str(row.get("title", ""))[:120]})
-    return code_review.merge([("agent", found)]), float(data["total_cost_usd"]), {"status": "COMPLETE", "turns": data.get("num_turns")}
+    return code_review.merge(found), float(data["total_cost_usd"]), {"status": "COMPLETE", "turns": data.get("num_turns")}
 
 
 def retry(work):
@@ -159,7 +125,7 @@ def retry(work):
                 return [], 0.0, {"status": "FAILED", "coverage": {"problems": [repr(error)[:200]]}}
 
 
-def arm_old(root, ask, again=0):
+def arm_old(root, ask):
     """The skill as published at bca56dc, limited to its code phases, driven by the same model."""
     with tempfile.TemporaryDirectory(prefix="deadbolt-old-") as folder:
         archive = subprocess.run(["git", "-C", str(HERE.parent), "archive", "bca56dc", "skills/deadbolt"], capture_output=True, check=True).stdout
@@ -173,35 +139,12 @@ def arm_old(root, ask, again=0):
             "/deadbolt\nRun the deadbolt audit described below on the repository in the current folder. I own it. Default mode, no aggressive checks.\n"
             f"Only the source is available: no live URL, no build, no database. Do the code review parts of phases 1 to 6. The skill folder is {skill}. "
             "Its helper scripts already ran and their output is below. Do not write files.\n\n"
-            + (skill / "SKILL.md").read_text() + "\n\n# Helper output\n" + "\n\n".join(reports) + "\n\n" + ANSWER + "\n" * again
+            + (skill / "SKILL.md").read_text() + "\n\n# Helper output\n" + "\n\n".join(reports) + "\n\n" + ANSWER
         )
         return retry(lambda: agent(root, prompt, ("--add-dir", str(skill))))
 
 
-def arm_old_equal(root, ask):
-    """The old skill at equal cost: whole runs, starting with the one of `old`, until they have cost at least what Deadbolt spent on this app."""
-    results = root.parent.parent / "results"
-    spend = json.loads((results / "readings" / f"{root.name}.json").read_text())["cost_usd"]
-    first = json.loads((results / "old" / f"{root.name}.json").read_text())
-    rounds, info = [(first["findings"], first["cost_usd"])], {"status": first["info"]["status"]}
-    while sum(cost for _, cost in rounds) < spend and len(rounds) < 60 and info["status"] == "COMPLETE":
-        findings, cost, info = arm_old(root, ask, again=len(rounds))
-        rounds.append((findings, cost))
-    merged = code_review.merge([(f"run {number}", findings) for number, (findings, _) in enumerate(rounds, 1)])
-    return merged, sum(cost for _, cost in rounds), {**info, "rounds": len(rounds)}
-
-
-def arm_agent(root, ask):
-    """The benchmark's own published prompt for a file-reading agent, with the shorter answer format."""
-    base = root.parent.parent / "rvb/llm-bench"
-    families = json.loads((root.parent.parent / "rvb/config/cwe-families.json").read_text())["families"]
-    language = json.loads((root.parent.parent / "rvb/benchmark-manifest.json").read_text())["repos"][root.name]["language"]
-    text = (base / f"prompts/system-prompt{'' if language == 'python' else '-tsjs'}.md").read_text().split("## Output Format")[0]
-    text = text.replace("{cwe_families}", "\n".join(f"- {f['label']}: {', '.join(f['cwes'])}" for f in families.values()))
-    return retry(lambda: agent(root, text + "\n\n" + ANSWER))
-
-
-ARMS = {"readings": arm_readings, "plain": arm_plain, "plain-equal": arm_plain_equal, "old": arm_old, "old-equal": arm_old_equal, "agent": arm_agent}
+ARMS = {"reading": arm_reading, "old": arm_old}
 
 
 def run(args):
@@ -210,14 +153,12 @@ def run(args):
     recorder = Recorder(args.data / "answers")
     out = args.data / "results" / args.arm
     out.mkdir(parents=True, exist_ok=True)
-    options = json.loads(args.options)
-    method = ARMS[args.method or args.arm]
     for name in names:
         path = out / f"{name}.json"
         if path.exists() and not args.again:
             continue
         began = time.time()
-        findings, cost, info = method(args.data / "repos" / name, recorder.ask, **options)
+        findings, cost, info = ARMS[args.arm](args.data / "repos" / name, recorder.ask)
         path.write_text(json.dumps({"findings": findings, "cost_usd": cost, "info": info}))
         print(f"{name}: {len(findings)} findings, ${cost:.4f}, {time.time() - began:.0f}s", info.get("status", ""), (info.get("coverage") or {}).get("problems", ""), flush=True)
 
@@ -225,8 +166,10 @@ def run(args):
 # ---- scoring ---------------------------------------------------------------------------------------------
 
 @functools.lru_cache
-def weights(ending):
-    return json.loads((HERE / "triage-strict.json" if ending == "strict" else Path(code_review.__file__).with_name("triage.json")).read_text())
+def weights(domain=None):
+    """The triage that ships with Deadbolt, or for a generated app the one trained without its business domain."""
+    by_domain = json.loads(gzip.decompress((HERE / "triage-by-domain.json.gz").read_bytes())) if domain else {}
+    return by_domain.get(domain) or json.loads(Path(code_review.__file__).with_name("triage.json").read_text())
 
 
 def own_result(data, name, arm):
@@ -237,9 +180,11 @@ def own_result(data, name, arm):
         return None
     saved = json.loads(path.read_text())
     claims = saved["findings"]
-    if ending in ("triage", "strict"):
-        model = weights(ending)
+    if ending in ("triage", "domain"):
+        model = weights(group(name) if ending == "domain" else None)
         claims = [c for c in code_review.triage(claims, model) if c["chance"] >= model["cut"]]
+    elif ending == "medium":
+        claims = [c for c in claims if c["severity"] != "LOW"]
     elif ending:
         claims = [c for c in claims if len(c["by"]) >= int(ending)]
     return claims, saved["cost_usd"]
@@ -299,8 +244,9 @@ def rates(rows):
 
 
 def group(name):
+    """Apps that are not independent: generated ones of one business domain, and the two copies of Juice Shop."""
     match = GENERATED.match(name)
-    return match[1] if match else name
+    return match[1] if match else name.removeprefix("realvuln-").replace("juice-shop-goof", "juice-shop")
 
 
 def interval(a, b, names, key, draws=10_000):
@@ -351,8 +297,8 @@ def score(args):
 
 
 def unpack(args):
-    """Copy the saved claims of the final test into the results folder, one file per app and method."""
-    for arm, apps in json.loads(gzip.decompress((HERE / "saved-test.json.gz").read_bytes())).items():
+    """Copy the saved claims of the last two tests into the results folder, one file per app and method."""
+    for arm, apps in json.loads(gzip.decompress((HERE / "saved-claims.json.gz").read_bytes())).items():
         (args.data / "results" / arm).mkdir(parents=True, exist_ok=True)
         for name, saved in apps.items():
             path = args.data / "results" / arm / f"{name}.json"
@@ -364,11 +310,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("action", choices=("fetch", "run", "score", "unpack"))
     parser.add_argument("--data", type=Path, default=HERE / "data", help="download folder (default: bench/data)")
-    parser.add_argument("--part", choices=("dev", "round1", "round2", "test"), default="dev")
-    parser.add_argument("--arm", default="readings")
-    parser.add_argument("--method", help="method to use when --arm is only a label")
-    parser.add_argument("--options", default="{}", help="JSON options for the method")
-    parser.add_argument("--arms", default="readings+triage")
+    parser.add_argument("--part", choices=("dev", "round1", "round2", "round3", "test"), default="test")
+    parser.add_argument("--arm", choices=ARMS, default="reading")
+    parser.add_argument("--arms", default="reading+triage")
     parser.add_argument("--only", help="apps whose name contains this")
     parser.add_argument("--again", action="store_true")
     parser.add_argument("--no-interval", action="store_true")
