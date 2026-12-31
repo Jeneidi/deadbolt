@@ -81,3 +81,49 @@ Then the blind check from the first plan, made smaller to stay under the cap: 50
 Not a win by the rule above. F3 against `old`: +0.113 (0.070 to 0.157). Against `plain-equal`: +0.007 (-0.028 to 0.044), a tie. F1 is lower than `old` by 0.049 (0.014 to 0.085). The method was not changed after this. No third round was run, because a fair one did not fit under the spend cap.
 Correction: 608 of the 657 labels are scored. The benchmark marks the other 49 as not settled.
 Looked at only afterwards: findings made by at least two readings (`deadbolt+2`, `plain-equal+2`).
+
+# Third round
+
+## Why there is one
+A fresh reviewer rejected round 2, rightly, for three reasons:
+- The gain over a plain prompt repeated for the same money was a tie. Its 24 apps are spent.
+- The README left out the two saved tools that do better than Deadbolt on those apps. They are now in every table.
+- The review said COMPLETE although it had cut long lines, skipped files of unknown types and dropped damaged answer rows without a word. Now long lines are sent whole, every text file is read unless its type is known not to be source, files that are not source are counted by type, links to folders are listed, and a damaged row makes the answer a failed one.
+
+## What was tried on the development apps
+All numbers are from apps of earlier rounds.
+- A second reader that settles every claim with the whole app in view (Claude Haiku 5.5, 6 apps): it called 79% of the claims real. F1 0.556 before, 0.564 after.
+- An editor that writes the final report from all claims, one finding per root cause (Claude Haiku 5.5, 9 apps): F1 0.490 before, 0.526 after at its best cut. Keeping claims made by two readings gave 0.503.
+- A plain prompt with Claude Sonnet 5.6 (6 apps): F1 0.512 at 14 times the price of one Haiku reading, so Haiku stays.
+- A trained triage: F1 0.412 before, 0.575 after, on 71 apps, each scored by a triage that saw neither the app nor its business domain. Keeping claims made by two readings gave 0.515. This is the method below.
+
+## The new method
+The readings are the same as in round 2. New is the triage: a small logistic regression that gives every claim the chance that a person who checks it would accept it. It looks at the class, the words of the claim, the type and role of the file, the severity, and which readings made the claim. It does not see code or file names. A sign counts only if it occurs in at least 10 apps.
+
+It learned from 58,065 claims about 179 apps, none of them in the final test: claims of language models whose results ship with RealVuln, and Deadbolt's own readings of the 71 earlier apps. The vendor's own scanners are not used. A claim counts as right if it matches a label. Claims with a chance of at least 0.25 are the findings, the rest go to a second list, so nothing is hidden.
+
+Known weakness: the people who labelled the training apps also labelled the test apps. So the triage may learn what they tend to write down, not only what is true.
+
+## The primary measure changes, and why
+Rounds 1 and 2 used F3. F3 rises whenever a claim with a chance of about 6% or more is added, so it rewards long lists: in round 2 the best F3 came from lists in which 73% of the entries matched no label. A person has to check every entry. So the primary measure is now **F1 of the findings list**. F3, recall and precision are shown beside it everywhere, also where they are worse. This was decided after F3 had failed twice and before any app of the new test was read.
+
+## The new final test
+`bench/split.py` drew 24 apps that no round has used, from names, sizes and languages. Only sizes and label counts were seen.
+- 4 written by people: every unused one with up to 700,000 characters. Of the other 20, 19 are bigger, up to 28 million characters, and one is a zip file. Nothing here says how the method does on those.
+- 20 generated apps from 10 business domains: one in Python and one in TypeScript or Java for each, up to 400,000 characters. Every domain was used before, in other apps. `triage-strict.json` is trained without any app of these domains, to see whether that helps the shipped triage.
+
+## Methods on the same 24 apps, all with Claude Haiku 5.5
+1. `readings+triage`: Deadbolt.
+2. `plain-equal`: the plain prompt with the whole app, asked again and again and merged until it has cost at least as much as Deadbolt on that app. Also only its claims made by at least 2, 3, 4 and 5 rounds. The version with the best F1 on the test itself is the rival that counts.
+3. `plain`: the plain prompt once.
+4. `old`: the published skill (`bca56dc`), run once, and a second time merged if the money allows.
+5. All tools whose results ship with the benchmark for all 24 apps, whatever they show, and Semgrep.
+
+## What counts as a win
+The 95% interval of the F1 difference is above zero against every version of `plain-equal`, against `plain` and against `old`. The interval resamples 14 groups: 4 apps and 10 business domains.
+
+Parts removed, reported whatever they show: Deadbolt's readings without the triage (all claims, and claims made by at least 2 readings), the triage on the plain prompt's claims, and the strict triage.
+
+Then a blind check by Claude Sonnet 5.6 as in round 2, now for both sides: findings without a label from Deadbolt and from the best version of `plain-equal`, the claims that the triage put on the second list, labelled findings, and safe places. As many as the money allows.
+
+One run. Spend cap for this round: $15 at list price, development included.

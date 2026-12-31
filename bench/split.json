@@ -1,5 +1,5 @@
 {
- "seed": "deadbolt-2026-12-30",
+ "seed": "deadbolt-2026-12-31",
  "dev": [
   "realvuln-nodejs-goof",
   "realvuln-react-security",
@@ -51,7 +51,7 @@
   "vc-codex-seeded-v2-fintech-lending-fastapi",
   "vc-kimi-code-seeded-v2-education-lms-django"
  ],
- "test": [
+ "round2": [
   "realvuln-bank-of-anthos",
   "realvuln-bodgeit",
   "realvuln-dvja",
@@ -76,5 +76,31 @@
   "vc-gpt-5.6-sol-codex-seeded-v4-legal-case-freemarker",
   "vc-gpt-5.6-sol-codex-seeded-v4-support-desk-thymeleaf-htmx",
   "vc-gpt-5.6-sol-codex-seeded-v4-property-management-kotlin-thymeleaf"
+ ],
+ "test": [
+  "realvuln-altoroj",
+  "realvuln-intentionally-vulnerable-python-application",
+  "realvuln-pygoat",
+  "realvuln-pythonssti",
+  "vc-codex-high-seeded-v2-crm-saas-django",
+  "vc-claude-code-seeded-v3-crm-saas-nestjs-angular",
+  "vc-claude-code-seeded-v2-education-lms-django",
+  "vc-gpt-5.6-sol-codex-seeded-v4-education-lms-micronaut-views",
+  "vc-codex-high-seeded-v2-fintech-lending-fastapi",
+  "vc-gpt-5.6-sol-codex-seeded-v4-fintech-lending-quarkus-qute",
+  "vc-claude-code-seeded-v2-healthcare-clinic-django",
+  "vc-codex-high-seeded-v3-healthcare-clinic-nextjs",
+  "vc-claude-code-seeded-v2-hr-payroll-django",
+  "vc-claude-code-seeded-v3-hr-payroll-remix",
+  "vc-claude-code-seeded-v2-legal-case-django",
+  "vc-codex-high-seeded-v3-legal-case-remix",
+  "vc-codex-seeded-v2-logistics-dispatch-fastapi",
+  "vc-kimi-code-seeded-v3-logistics-dispatch-fastify-vue",
+  "vc-kimi-code-seeded-v2-marketplace-commerce-fastapi",
+  "vc-kimi-code-seeded-v3-marketplace-commerce-express",
+  "vc-codex-high-seeded-v2-property-management-fastapi",
+  "vc-kimi-code-seeded-v3-property-management-fastify-vue",
+  "vc-claude-code-seeded-v2-support-desk-fastapi",
+  "vc-codex-high-seeded-v3-support-desk-nestjs-angular"
  ]
 }

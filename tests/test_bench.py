@@ -22,8 +22,23 @@ class Scores(unittest.TestCase):
     def test_no_app_is_in_two_parts(self):
         import json
         split = json.loads((bench.HERE / "split.json").read_text())
-        names = split["dev"] + split["round1"] + split["test"]
-        self.assertEqual((len(names), len(set(names))), (71, 71))
+        names = split["dev"] + split["round1"] + split["round2"] + split["test"]
+        self.assertEqual((len(names), len(set(names))), (95, 95))
+
+    def test_no_final_test_app_is_in_the_training_readings(self):
+        import gzip
+        import json
+        split = json.loads((bench.HERE / "split.json").read_text())
+        trained = set(json.loads(gzip.decompress((bench.HERE / "readings-train.json.gz").read_bytes())))
+        self.assertEqual(trained, set(split["dev"] + split["round1"] + split["round2"]))
+
+    def test_rival_counts_each_round_once(self):
+        import tempfile
+        row = '{"file":"a.py","line":1,"quote":"eval(x)","cwe":"CWE-94","severity":"HIGH","title":"t","why":"w","fix":"f"}\n'
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "a.py").write_text("eval(x)\n")
+            claims, cost, info = bench.arm_plain(Path(folder), lambda system, prompt: (row + row + '{"done":true}', 0.01), spend=0.025)
+        self.assertEqual((claims[0]["by"], round(cost, 3), info["rounds"]), (["wide", "repeat 2", "repeat 3"], 0.03, 3))
 
 
 if __name__ == "__main__":

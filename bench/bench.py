@@ -2,17 +2,22 @@
 """Run and score review methods on the RealVuln apps (labels and scorer: kolega-ai/Real-Vuln-Benchmark, Apache-2.0).
 
   bench.py fetch                         download the benchmark and the apps at their pinned commits
-  bench.py run   --part dev --arm deadbolt
-  bench.py score --part dev --arms deadbolt,plain,semgrep
-  bench.py unpack                        put the saved findings of the final test in place, so scoring needs no model
+  bench.py run   --part test --arm readings
+  bench.py score --part test --arms readings+triage,plain-equal,plain-equal+2,semgrep
+  bench.py unpack                        put the saved claims of the final test in place, so scoring needs no model
 
-In `score`, an arm followed by +2 keeps only findings that at least 2 readings made.
+`readings` is what the model said in Deadbolt's readings, before the triage. In `score`, an arm can carry an ending:
+  +2       only claims that at least 2 readings made
+  +triage  the triage that ships with Deadbolt, so `readings+triage` is Deadbolt
+  +strict  a triage trained without any app of the business domains in the final test
 
 Nothing from an app is ever executed. Files are read as text only.
 """
 
 import argparse
 import collections
+import functools
+import gzip
 import hashlib
 import json
 import os
@@ -83,37 +88,37 @@ class Recorder:
         return text, cost
 
 
-def arm_deadbolt(root, ask, **options):
+def arm_readings(root, ask, **options):
     report = code_review.review(root, ask, max_usd=5, jobs=2, **options)
-    return report["findings"], report["cost_usd"], {k: report[k] for k in ("status", "coverage", "claims_without_matching_code")} | {"notes": report["notes"]}
+    return report["claims"], report["cost_usd"], {k: report[k] for k in ("status", "coverage", "claims_without_matching_code")}
 
 
-def arm_plain(root, ask, rounds=1, spend=0.0):
-    """The simplest rival: one prompt with the whole app, asked `rounds` times and then until `spend` is reached; answers are merged."""
-    files, _, _ = code_review.collect(root)
+def arm_plain(root, ask, spend=0.0):
+    """The simplest rival: one prompt with the whole app, asked once and then again until `spend` is reached; answers are merged."""
+    files = code_review.collect(root)[0]
     text = "".join(code_review.render(name, lines) for name, lines in files.items())
     found, cost, problems = [], 0.0, []
-    turn = 0
-    while turn < rounds or cost < spend and turn < 40 and not problems:
-        prompt = f"<CODE 000000000000>\n{text}</CODE 000000000000>\n\n{code_review.WIDE}" + "\n" * turn
-        turn += 1
+    while not found or cost < spend and len(found) < 60 and not problems:
+        prompt = f"<CODE 000000000000>\n{text}</CODE 000000000000>\n\n{code_review.WIDE}" + "\n" * len(found)
+        rows = []
         for attempt in (1, 2):
             try:
                 answer, spent = ask(code_review.SYSTEM, prompt)
                 cost += spent
-                found += [f for f in (code_review.locate(r, files) for r in code_review.read_objects(answer)) if f]
+                rows = code_review.read_objects(answer)
                 break
             except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as error:
                 cost += getattr(error, "cost", 0)
-                prompt += "\n"
+                rows = getattr(error, "rows", rows)
                 if attempt == 2:
                     problems.append(str(error)[:200])
-    return code_review.dedupe(found), cost, {"status": "INCOMPLETE" if problems else "COMPLETE", "coverage": {"problems": problems, "rounds": turn}}
+        found.append((f"repeat {len(found) + 1}" if found else "wide", [f for f in (code_review.locate(r, files) for r in rows) if f]))
+    return code_review.merge(found), cost, {"status": "INCOMPLETE" if problems else "COMPLETE", "coverage": {"problems": problems}, "rounds": len(found)}
 
 
 def arm_plain_equal(root, ask):
     """The simplest rival at equal cost: whole rounds until it has spent at least what Deadbolt spent on this app."""
-    saved = json.loads((root.parent.parent / "results/deadbolt" / f"{root.name}.json").read_text())
+    saved = json.loads((root.parent.parent / "results/readings" / f"{root.name}.json").read_text())
     return arm_plain(root, ask, spend=saved["cost_usd"])
 
 
@@ -135,8 +140,8 @@ def agent(root, prompt, extra=()):
         cwe = re.search(r"CWE-\d+", str(row.get("cwe", "")).upper())
         if cwe and str(row.get("line", "")).isdigit():
             name = str(row.get("file", "")).removeprefix(str(root) + "/").removeprefix("./")
-            found.append({"file": name, "line": int(row["line"]), "cwe": cwe[0], "title": str(row.get("title", ""))[:120]})
-    return code_review.dedupe(found), float(data["total_cost_usd"]), {"status": "COMPLETE", "turns": data.get("num_turns")}
+            found.append({"file": name, "line": int(row["line"]), "cwe": cwe[0], "severity": str(row.get("severity", "MEDIUM")), "title": str(row.get("title", ""))[:120]})
+    return code_review.merge([("agent", found)]), float(data["total_cost_usd"]), {"status": "COMPLETE", "turns": data.get("num_turns")}
 
 
 def retry(work):
@@ -148,7 +153,7 @@ def retry(work):
                 return [], 0.0, {"status": "FAILED", "coverage": {"problems": [repr(error)[:200]]}}
 
 
-def arm_old(root, ask):
+def arm_old(root, ask, again=0):
     """The skill as published at bca56dc, limited to its code phases, driven by the same model."""
     with tempfile.TemporaryDirectory(prefix="deadbolt-old-") as folder:
         archive = subprocess.run(["git", "-C", str(HERE.parent), "archive", "bca56dc", "skills/deadbolt"], capture_output=True, check=True).stdout
@@ -162,7 +167,7 @@ def arm_old(root, ask):
             "/deadbolt\nRun the deadbolt audit described below on the repository in the current folder. I own it. Default mode, no aggressive checks.\n"
             f"Only the source is available: no live URL, no build, no database. Do the code review parts of phases 1 to 6. The skill folder is {skill}. "
             "Its helper scripts already ran and their output is below. Do not write files.\n\n"
-            + (skill / "SKILL.md").read_text() + "\n\n# Helper output\n" + "\n\n".join(reports) + "\n\n" + ANSWER
+            + (skill / "SKILL.md").read_text() + "\n\n# Helper output\n" + "\n\n".join(reports) + "\n\n" + ANSWER + "\n" * again
         )
         return retry(lambda: agent(root, prompt, ("--add-dir", str(skill))))
 
@@ -177,7 +182,7 @@ def arm_agent(root, ask):
     return retry(lambda: agent(root, text + "\n\n" + ANSWER))
 
 
-ARMS = {"deadbolt": arm_deadbolt, "plain": arm_plain, "plain-equal": arm_plain_equal, "old": arm_old, "agent": arm_agent}
+ARMS = {"readings": arm_readings, "plain": arm_plain, "plain-equal": arm_plain_equal, "old": arm_old, "agent": arm_agent}
 
 
 def run(args):
@@ -200,31 +205,44 @@ def run(args):
 
 # ---- scoring ---------------------------------------------------------------------------------------------
 
-CLASSES = {
-    "Injection (SQL, NoSQL, command, code, template, XML)": {78, 77, 88, 89, 90, 91, 93, 94, 95, 113, 116, 117, 564, 611, 643, 776, 917, 943, 1236, 1321, 1336},
-    "Cross-site scripting": {79, 80, 83, 87},
-    "Files, outgoing requests, redirects, deserialization": {22, 23, 36, 73, 434, 441, 502, 601, 829, 918},
-    "Access control": {264, 269, 280, 284, 285, 306, 425, 552, 565, 602, 639, 807, 840, 841, 862, 863, 915},
-    "Login, sessions, request forgery": {287, 288, 290, 294, 304, 307, 345, 346, 347, 352, 384, 521, 613, 614, 620, 640, 799, 1004, 1275},
-    "Secrets and cryptography": {256, 257, 259, 261, 295, 310, 311, 312, 319, 321, 326, 327, 328, 330, 331, 335, 337, 338, 353, 522, 523, 759, 760, 798, 916},
-}
+@functools.lru_cache
+def weights(ending):
+    return json.loads((HERE / "triage-strict.json" if ending == "strict" else Path(code_review.__file__).with_name("triage.json")).read_text())
+
+
+def own_result(data, name, arm):
+    """What a method run here reports for one app, or None if the arm is a tool whose results ship with the benchmark."""
+    method, _, ending = arm.partition("+")
+    path = data / "results" / method / f"{name}.json"
+    if not path.exists():
+        return None
+    saved = json.loads(path.read_text())
+    claims = saved["findings"]
+    if ending in ("triage", "strict"):
+        model = weights(ending)
+        claims = [c for c in code_review.triage(claims, model) if c["chance"] >= model["cut"]]
+    elif ending:
+        claims = [c for c in claims if len(c["by"]) >= int(ending)]
+    return claims, saved["cost_usd"]
+
+
+def tools(data):
+    """The benchmark's own reader of labels and matcher."""
+    sys.path.insert(0, str(data / "rvb"))
+    from parsers.base import NormalisedFinding, normalise_path
+    from parsers.semgrep import SemgrepParser
+    from scorer import matcher
+    return NormalisedFinding, normalise_path, SemgrepParser, matcher
 
 
 def matched(data, name, arm):
     """Match one app's findings to its labels with the benchmark's own matcher."""
-    sys.path.insert(0, str(data / "rvb"))
-    from parsers.base import NormalisedFinding, normalise_path
-    from parsers.semgrep import SemgrepParser
-    from scorer.matcher import load_ground_truth, match_findings
-
-    truth = load_ground_truth(str(data / "rvb/ground-truth" / name / "ground-truth.json"))
-    arm, _, votes = arm.partition("+")
-    own = data / "results" / arm / f"{name}.json"
-    cost = 0.0
-    if own.exists():
-        saved = json.loads(own.read_text())
-        cost = saved["cost_usd"]
-        findings = [NormalisedFinding(normalise_path(f["file"]), f["cwe"], f["line"], None, None, None, f.get("title"), arm) for f in saved["findings"] if f["votes"] >= int(votes or 1)]
+    NormalisedFinding, normalise_path, SemgrepParser, matcher = tools(data)
+    truth = matcher.load_ground_truth(str(data / "rvb/ground-truth" / name / "ground-truth.json"))
+    own = own_result(data, name, arm)
+    if own:
+        claims, cost = own
+        findings = [NormalisedFinding(normalise_path(f["file"]), f["cwe"], f["line"], None, None, None, f.get("title"), arm) for f in claims]
     else:
         files = sorted(p for p in (data / "rvb/scan-results" / name / arm).glob("*.json") if not p.name.endswith("metrics.json"))
         if not files:
@@ -232,7 +250,7 @@ def matched(data, name, arm):
         findings = SemgrepParser(arm, repo_slug=name).parse(str(files[0]))
         metrics = sorted((data / "rvb/scan-results" / name / arm).glob("*.metrics.json"))
         cost = (json.loads(metrics[0].read_text()).get("cost_usd") or 0) if metrics else 0
-    return match_findings(findings, truth), cost
+    return matcher.match_findings(findings, truth), cost
 
 
 def counts(data, name, arm):
@@ -244,12 +262,11 @@ def counts(data, name, arm):
 
 def by_class(data, names, arm):
     """Found and labelled weaknesses per class."""
-    table = {label: [0, 0] for label in [*CLASSES, "Data exposure, configuration, other"]}
+    table = {label: [0, 0] for label in [*code_review.FAMILIES, code_review.OTHER]}
     for name in names:
         for m in matched(data, name, arm)[0]:
             if m.classification in ("TP", "FN"):
-                number = int(m.ground_truth_entry["primary_cwe"].split("-")[1])
-                label = next((k for k, v in CLASSES.items() if number in v), "Data exposure, configuration, other")
+                label = code_review.family(m.ground_truth_entry["primary_cwe"])
                 table[label][0] += m.classification == "TP"
                 table[label][1] += 1
     return table
@@ -288,7 +305,7 @@ def score(args):
     result = {"part": args.part, "apps": len(names), "groups": len({group(n) for n in names}), "arms": {}, "differences": {}}
     for arm, rows in table.items():
         result["arms"][arm] = t = rates(rows)
-        print(f"{arm:34} F1 {t['f1']:.3f}  F3 {t['f3']:.3f}  precision {t['precision']:.3f}  recall {t['recall']:.3f}  TP {t['tp']} FP {t['fp']} FN {t['fn']}  traps {t['traps_hit']}/{t['traps']}  ${t['cost']:.2f}")
+        print(f"{arm:34} F1 {t['f1']:.3f}  F3 {t['f3']:.3f}  precision {t['precision']:.3f}  recall {t['recall']:.3f}  TP {t['tp']} FP {t['fp']} FN {t['fn']}  traps {t['traps_hit']}/{t['traps']}  {'$%.2f' % t['cost'] if t['cost'] else 'cost not stated'}")
     if not args.no_interval:
         for arm in arms[1:]:
             result["differences"][f"{arms[0]} - {arm}"] = d = {}
@@ -315,8 +332,8 @@ def score(args):
 
 
 def unpack(args):
-    """Copy bench/saved-final.json into the results folder, one file per app and method."""
-    for arm, apps in json.loads((HERE / "saved-final.json").read_text()).items():
+    """Copy the saved claims of the final test into the results folder, one file per app and method."""
+    for arm, apps in json.loads(gzip.decompress((HERE / "saved-test.json.gz").read_bytes())).items():
         (args.data / "results" / arm).mkdir(parents=True, exist_ok=True)
         for name, saved in apps.items():
             path = args.data / "results" / arm / f"{name}.json"
@@ -328,11 +345,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("action", choices=("fetch", "run", "score", "unpack"))
     parser.add_argument("--data", type=Path, default=HERE / "data", help="download folder (default: bench/data)")
-    parser.add_argument("--part", choices=("dev", "round1", "test"), default="dev")
-    parser.add_argument("--arm", default="deadbolt")
+    parser.add_argument("--part", choices=("dev", "round1", "round2", "test"), default="dev")
+    parser.add_argument("--arm", default="readings")
     parser.add_argument("--method", help="method to use when --arm is only a label")
     parser.add_argument("--options", default="{}", help="JSON options for the method")
-    parser.add_argument("--arms", default="deadbolt")
+    parser.add_argument("--arms", default="readings+triage")
     parser.add_argument("--only", help="apps whose name contains this")
     parser.add_argument("--again", action="store_true")
     parser.add_argument("--no-interval", action="store_true")

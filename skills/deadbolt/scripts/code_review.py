@@ -4,18 +4,22 @@
 Two kinds of reading look at the same code. The wide reading sees the whole app at once.
 The close reading cuts the app into packs that together hold every source file and reads
 each pack three times, each time for one group of weaknesses. They miss different things.
-A finding survives only when the code it quotes is really in the file. A finding that more
-than one reading made on its own is marked confirmed and listed first. Anything unread,
-failed or over budget is listed and makes the result INCOMPLETE.
+A claim survives only when the code it quotes is really in the file. Then the triage model
+(triage.json, trained on claims that people had checked) gives each claim the chance that a
+reviewer would accept it. Likely claims are the findings, the rest go to a second list.
+Source that was not read, a failed or damaged answer and a reached spend cap are listed and
+make the result INCOMPLETE. Files that are not source are counted by type.
 
-Exit 1: findings (the status can still be INCOMPLETE). Exit 2: INCOMPLETE and no findings. Exit 0: all read, no findings.
+Exit 1: something to look at (the status can still be INCOMPLETE). Exit 2: INCOMPLETE and nothing found. Exit 0: all source read, nothing found.
 
 The code is sent to the model behind the logged-in `claude` command.
 """
 
 import argparse
+import collections
 import concurrent.futures
 import json
+import math
 import os
 import re
 import secrets
@@ -26,13 +30,14 @@ import tempfile
 import threading
 from pathlib import Path
 
-CODE = {
-    ".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".vue", ".svelte", ".php", ".rb", ".go", ".java", ".kt", ".cs",
-    ".html", ".htm", ".jsp", ".jspf", ".cshtml", ".aspx", ".ftl", ".ejs", ".hbs", ".pug", ".jinja", ".jinja2", ".j2", ".twig", ".erb", ".dust", ".mustache", ".njk", ".liquid", ".sql", ".graphql", ".prisma",
+# Every text file is read unless its type is known not to be source. Types and names that are not read are counted in the report.
+NOT_SOURCE = {
+    ".md", ".rst", ".txt", ".adoc", ".pdf", ".csv", ".tsv", ".log", ".json", ".xml", ".xsd", ".lock", ".map", ".snap", ".po", ".pot", ".mo", ".iml",
+    ".css", ".scss", ".sass", ".less", ".svg", ".png", ".jpg", ".jpeg", ".gif", ".ico", ".webp", ".bmp", ".xcf", ".psd", ".ttf", ".otf", ".eot", ".woff", ".woff2",
+    ".mp3", ".mp4", ".webm", ".wav", ".zip", ".gz", ".tgz", ".tar", ".jar", ".war", ".class", ".pyc", ".db", ".sqlite", ".sqlite3", ".swp",
 }
-CONFIG = re.compile(
-    r"^(\.env(\..+)?|Dockerfile.*|docker-compose.*\.ya?ml|.*\.(ini|cfg|toml|conf|properties)|(web|struts|.*security.*|.*context.*|.*mapper)\.xml|(config|settings|application|vercel|netlify|firebase).*\.(json|ya?ml))$", re.I
-)
+NOT_SOURCE_NAMES = re.compile(r"^(licen[sc]e|copying|notice|readme|changelog|authors|contributors|codeowners|mvnw|gradlew|\.DS_Store|\..*ignore|\.editorconfig|\.gitattributes|\.gitkeep|\.keep|\.pylintrc|\.flake8|\.coveragerc|\.babelrc|\.js(hint|cs)rc|\.(eslint|prettier|stylelint)rc|\.python-version|\.nvmrc)$", re.I)
+CONFIG = re.compile(r"^((web|struts|.*security.*|.*context.*|.*mapper)\.xml|(config|settings|application|vercel|netlify|firebase).*\.json)$", re.I)  # read although the type is above
 SKIP_DIRS = {
     ".git", "node_modules", "bower_components", "vendor", "vendors", "third_party", "dist", "build", ".next", ".nuxt", "out", "coverage",
     ".venv", "venv", "env", "site-packages", "__pycache__", "__tests__", "tests", "test", "e2e", "cypress", "migrations", "locale", "docs",
@@ -42,6 +47,7 @@ SKIP_NAMES = re.compile(r"(\.min\.|\.bundle\.|\.d\.ts$|\.(spec|test|stories)\.|^
 SHARED = re.compile(r"(settings|config|auth|middleware|security|permission|guard|session|deps|dependenc|decorator|^app\.|^main\.|^server\.|^index\.[jt]s$|^urls\.py$|proxy)", re.I)
 THIRD_PARTY = re.compile(r"^\s*(/\*!|/\*\*?[\s*]*(@license|@preserve)|[^\n]*\bv?\d+\.\d+\.\d+[^\n]*\n(.*\n){0,8}[^\n]*(copyright|licen[sc]e))", re.I)
 MAX_FILE = 400_000
+ENCODED = re.compile(r"[A-Za-z0-9+/=_-]{1000,}")  # one unbroken run this long is data, not code
 SEVERITIES = ("CRITICAL", "HIGH", "MEDIUM", "LOW")
 
 SYSTEM = """You are a careful application security reviewer. The owner asked for this review of their own code.
@@ -74,9 +80,19 @@ Answer with one JSON object per line and nothing else:
 {"file":"path as shown","line":123,"quote":"exact text of that line without its number","cwe":"CWE-89","severity":"CRITICAL|HIGH|MEDIUM|LOW","title":"short name","why":"who can do what, one sentence","fix":"one sentence"}
 End with the line {"done":true}. If there is nothing to report, answer only {"done":true}."""
 
-# General hardening advice. Only one in fourteen of these matched a labelled weakness when a single reading named it, so
-# single ones go to the notes, like single findings of low severity.
-ADVICE = {"CWE-613", "CWE-598", "CWE-521", "CWE-319", "CWE-1021", "CWE-693", "CWE-117", "CWE-778", "CWE-1275", "CWE-922", "CWE-400", "CWE-770"}
+FAMILIES = {
+    "Injection (SQL, NoSQL, command, code, template, XML)": {78, 77, 88, 89, 90, 91, 93, 94, 95, 113, 116, 117, 564, 611, 643, 776, 917, 943, 1236, 1321, 1336},
+    "Cross-site scripting": {79, 80, 83, 87},
+    "Files, outgoing requests, redirects, deserialization": {22, 23, 36, 73, 434, 441, 502, 601, 829, 918},
+    "Access control": {264, 269, 280, 284, 285, 306, 425, 552, 565, 602, 639, 807, 840, 841, 862, 863, 915},
+    "Login, sessions, request forgery": {287, 288, 290, 294, 304, 307, 345, 346, 347, 352, 384, 521, 613, 614, 620, 640, 799, 1004, 1275},
+    "Secrets and cryptography": {256, 257, 259, 261, 295, 310, 311, 312, 319, 321, 326, 327, 328, 330, 331, 335, 337, 338, 353, 522, 523, 759, 760, 798, 916},
+}
+OTHER = "Data exposure, configuration, other"
+
+
+def family(cwe):
+    return next((name for name, numbers in FAMILIES.items() if int(cwe[4:]) in numbers), OTHER)
 
 
 def clean(value, limit=400):
@@ -92,21 +108,25 @@ def is_library(path):
 
 
 def collect(root):
-    """Return ({relative path: lines}, [(path, reason)], [library, test and build files or folders left out]) for everything under root."""
-    files, unread, left_out = {}, [], []
+    """Return ({relative path: lines}, [(path, reason)] of source not read, [library, test and build files or folders left out], {type: count} of other files)."""
+    files, unread, left_out, other = {}, [], [], collections.Counter()
 
     def failed(error):
         unread.append((clean(os.path.relpath(error.filename, root)), f"unreadable folder: {error.strerror}"))
 
     for folder, dirs, names in os.walk(root, onerror=failed):
+        inside = Path(folder).relative_to(root)
         skipped = {d for d in dirs if d.lower() in SKIP_DIRS or d.endswith(".egg-info")}
-        if SERVED & {part.lower() for part in Path(folder).relative_to(root).parts}:
+        if SERVED & {part.lower() for part in inside.parts}:
             skipped |= {d for d in dirs if d.lower() in {"plugins", "lib", "libs"}}
-        left_out += [clean(Path(folder, d).relative_to(root).as_posix()) + "/" for d in sorted(skipped - {".git"})]
+        left_out += [clean((inside / d).as_posix()) + "/" for d in sorted(skipped - {".git"})]
         dirs[:] = sorted(set(dirs) - skipped)
+        unread += [(clean((inside / d).as_posix()) + "/", "symbolic link to a folder") for d in dirs if Path(folder, d).is_symlink()]
         for name in sorted(names):
             path = Path(folder, name)
-            if path.suffix.lower() not in CODE and not CONFIG.match(name):
+            kind = path.suffix.lower() or name
+            if not CONFIG.match(name) and (kind in NOT_SOURCE or NOT_SOURCE_NAMES.match(name)):
+                other[clean(kind)] += 1
                 continue
             rel = path.relative_to(root).as_posix()
             if SKIP_NAMES.search(name):
@@ -115,9 +135,15 @@ def collect(root):
             if path.is_symlink():
                 unread.append((clean(rel), "symbolic link"))
                 continue
+            if not path.is_file():
+                unread.append((clean(rel), "not a regular file"))
+                continue
             try:
-                bundled = path.suffix.lower() in {".js", ".mjs", ".cjs"} and is_library(path)
-                if bundled:
+                with path.open("rb") as handle:
+                    if b"\0" in handle.read(8000):
+                        other[f"{clean(kind)} (binary)"] += 1
+                        continue
+                if kind in {".js", ".mjs", ".cjs"} and is_library(path):
                     left_out.append(clean(rel))
                     continue
                 if path.stat().st_size > MAX_FILE:
@@ -128,12 +154,13 @@ def collect(root):
                 unread.append((clean(rel), f"unreadable: {error.strerror}"))
                 continue
             if text.strip():
-                files[rel] = text.splitlines()
-    return files, unread, left_out
+                files[rel] = [ENCODED.sub(lambda run: f"{run[0][:60]}[{len(run[0]) - 60} more characters of encoded data]", line) for line in text.splitlines()]
+                left_out += [f"{clean(rel)}:{number} (encoded data, start shown)" for number, line in enumerate(text.splitlines(), 1) if ENCODED.search(line)]
+    return files, unread, left_out, dict(sorted(other.items()))
 
 
 def render(name, lines, start=0, end=None):
-    body = "\n".join(f"{number}: {line[:2000]}" for number, line in enumerate(lines[start:end], start + 1))
+    body = "\n".join(f"{number}: {line}" for number, line in enumerate(lines[start:end], start + 1))
     return f"=== {name} ===\n{body}\n"
 
 
@@ -145,7 +172,7 @@ def make_packs(files, limit):
         while start < len(lines):
             end, length = start, 0
             while end < len(lines) and (end == start or length + len(lines[end]) + 7 <= limit):
-                length += min(len(lines[end]), 2000) + 7
+                length += len(lines[end]) + 7
                 end += 1
             if current and size + length > limit:
                 packs.append(current)
@@ -217,23 +244,43 @@ class ModelError(RuntimeError):
         self.cost = cost
 
 
+class BadAnswer(ValueError):
+    """An answer that is cut off or has a damaged line. `rows` holds what could be read."""
+
+    def __init__(self, message, rows):
+        super().__init__(message)
+        self.rows = rows
+
+
+def read_line(line):
+    """One JSON object. The usual damage, a bare double quote inside the quoted code, is repaired."""
+    try:
+        return json.loads(line, strict=False)
+    except ValueError:
+        fixed = re.sub(r'("quote"\s*:\s*")(.*)("\s*,\s*"cwe")', lambda m: m[1] + re.sub(r'(?<!\\)"', r'\"', m[2]) + m[3], line)
+        return json.loads(fixed, strict=False)
+
+
 def read_objects(text):
-    """Parse one JSON object per line. The closing {"done":true} proves the answer was not cut off."""
-    rows, done = [], False
+    """Parse one JSON object per line. A damaged line or a missing closing {"done":true} is a failed answer, never a shorter one."""
+    rows, done, damaged = [], False, 0
     for line in text.splitlines():
         line = line.strip().rstrip(",")
         if not line.startswith("{"):
             continue
         try:
-            row = json.loads(line)
+            row = read_line(line)
         except ValueError:
+            damaged += 1
             continue
         if row.get("done") is True:
             done = True
         else:
             rows.append(row)
+    if damaged:
+        raise BadAnswer(f"{damaged} unreadable lines in the answer", rows)
     if not done:
-        raise ValueError("answer has no closing line")
+        raise BadAnswer("answer has no closing line", rows)
     return rows
 
 
@@ -263,35 +310,81 @@ def locate(row, files):
     }
 
 
-def dedupe(findings):
-    """One finding per weakness class per spot. `votes` counts the readings that made it."""
+def merge(readings):
+    """Join the claims of several readings, given as [(name of the reading, claims)]: same file, same class, at most 3 lines apart.
+
+    `by` names the readings that made the claim. One reading counts once, however often it repeats itself.
+    """
     kept = []
-    for item in findings:
-        item = {"votes": 1, **item}
-        for other in kept:
-            if other["file"] == item["file"] and other["cwe"] == item["cwe"] and abs(other["line"] - item["line"]) <= 3:
-                other["votes"] += item["votes"]
-                break
-        else:
-            kept.append(item)
+    for reading, claims in readings:
+        for item in claims:
+            for other in kept:
+                if other["file"] == item["file"] and other["cwe"] == item["cwe"] and abs(other["line"] - item["line"]) <= 3:
+                    if reading not in other["by"]:
+                        other["by"].append(reading)
+                    break
+            else:
+                kept.append({**item, "by": [reading]})
     return kept
 
 
-def review(root, ask, *, max_usd=1.0, jobs=2, pack_chars=60_000, shared_chars=24_000, wide_chars=500_000, close=True, wide=True, worst=(0.1, 0.01)):
+# ---- triage ----------------------------------------------------------------------------------------------
+
+# Parts of a path that tell what a file is for. Other names are not used: they would teach the triage single apps.
+ROLES = ("admin", "api", "auth", "client", "component", "config", "controller", "db", "docker", "form", "middleware", "model", "page", "route", "script",
+         "seed", "server", "service", "setting", "template", "test", "util", "view")
+
+
+def words(text):
+    return re.findall(r"[a-z]{2,}", re.sub(r"([a-z])([A-Z])", r"\1 \2", text).lower())
+
+
+def signs(claim, claims=None):
+    """What the triage looks at: the class, the words of the claim, the kind of file and, for our own readings, who else saw it.
+
+    No line of code and no file name is used. `claims` are all merged claims of the app; without them only the claim itself is described.
+    """
+    path = claim["file"].lower()
+    out = {"class " + claim["cwe"], "family " + family(claim["cwe"])} | {"word " + w for w in words(claim["title"] + " " + claim.get("why", ""))}
+    place = {"type " + path.rpartition(".")[2].rpartition("/")[2]} | {"path " + role for role in ROLES if role in path}
+    if claims is not None:
+        near = [c for c in claims if c is not claim and c["file"] == claim["file"] and abs(c["line"] - claim["line"]) <= 3]
+        alike = max((len(c["by"]) for c in near if family(c["cwe"]) == family(claim["cwe"])), default=0)
+        close = sum(name != "wide" for name in claim["by"])
+        out |= {"own reading", f"same class {min(6, sum(c['cwe'] == claim['cwe'] for c in claims))}"}
+        place |= {f"wide {int('wide' in claim['by'])} close {min(close, 3)}", f"near {min(len(near), 4)}", f"near alike {min(alike, 3)}", "severity " + claim["severity"]}
+    return out | place | {f"{claim['cwe']} and {sign}" for sign in place}
+
+
+def triage(claims, model):
+    """Give each claim its chance, and keep one claim per line and family of weakness: the likeliest."""
+    for claim in claims:
+        score = model["base"] + sum(model["weights"].get(sign, 0.0) for sign in signs(claim, claims))
+        claim["chance"] = round(1 / (1 + math.exp(-score)), 3)
+    kept = {}
+    for claim in sorted(claims, key=lambda c: (-c["chance"], c["file"], c["line"], c["cwe"])):
+        first = kept.setdefault((claim["file"], claim["line"], family(claim["cwe"])), claim)
+        if first is not claim:
+            first.setdefault("also", []).append(f"{claim['cwe']} {claim['title']}")
+    return list(kept.values())
+
+
+def review(root, ask, *, max_usd=1.0, jobs=2, pack_chars=60_000, shared_chars=24_000, wide_chars=500_000, close=True, wide=True, worst=(0.1, 0.01), model=None):
     """Run the wide reading and the close reading. `ask(system, prompt)` returns (text, cost).
 
     `worst` is a pessimistic price of one call: dollars per million prompt characters, and dollars for the answer.
     """
-    files, unread, left_out = collect(root)
+    model = model or json.loads(Path(__file__).with_name("triage.json").read_text(encoding="utf-8"))
+    files, unread, left_out, other = collect(root)
     budget = Budget(max_usd)
     problems = []
 
     def call(label, prompt, parse):
-        guess = len(prompt) / 1e6 * worst[0] + worst[1]
+        guess, saved = len(prompt) / 1e6 * worst[0] + worst[1], None
         for attempt in (1, 2):
             if not budget.reserve(guess):
                 problems.append(f"{label}: spend cap of ${max_usd:g} reached")
-                return None
+                return saved
             cost = 0.0
             try:
                 text, cost = ask(SYSTEM, prompt)
@@ -299,11 +392,12 @@ def review(root, ask, *, max_usd=1.0, jobs=2, pack_chars=60_000, shared_chars=24
             except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as error:
                 # A call that timed out was still paid for, so it is counted at the pessimistic price.
                 cost = guess if isinstance(error, subprocess.TimeoutExpired) else getattr(error, "cost", cost)
+                saved = getattr(error, "rows", None) or saved
                 if attempt == 2:
                     problems.append(f"{label}: {clean(error, 160)}")
             finally:
                 budget.settle(guess, cost)
-        return None
+        return saved
 
     def body(pack):
         mark = secrets.token_hex(6)
@@ -319,36 +413,35 @@ def review(root, ask, *, max_usd=1.0, jobs=2, pack_chars=60_000, shared_chars=24
         mark = secrets.token_hex(6)
         return f"<CODE {mark}>\n{''.join(render(name, files[name], start, end) for name, start, end in pack)}</CODE {mark}>\n\n"
 
-    tasks = []  # (label, pack, prompt)
+    tasks = []  # (label, name of the reading, pack, prompt)
     if wide:
-        tasks += [(f"wide reading, part {n}", pack, code(pack) + WIDE) for n, pack in enumerate(make_packs(files, wide_chars), 1)]
+        tasks += [(f"wide reading, part {n}", "wide", pack, code(pack) + WIDE) for n, pack in enumerate(make_packs(files, wide_chars), 1)]
     if close:
         for number, pack in enumerate(make_packs(files, pack_chars), 1):
             text = body(pack)
-            tasks += [(f"pack {number}, {lens}", pack, f"{text}{looks_for}\n\n{FIND}") for lens, looks_for in LENSES.items()]
+            tasks += [(f"pack {number}, {lens}", lens, pack, f"{text}{looks_for}\n\n{FIND}") for lens, looks_for in LENSES.items()]
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
-        answers = list(pool.map(lambda task: call(task[0], task[2], read_objects), tasks))
+        answers = list(pool.map(lambda task: call(task[0], task[3], read_objects), tasks))
 
     dropped, found = 0, []
-    for (_, pack, _), rows in zip(tasks, answers):
+    for (_, reading, pack, _), rows in zip(tasks, answers):
         inside = {name for name, _, _ in pack}
         items = [item for item in (locate(row, files) for row in rows or []) if item and item["file"] in inside]
         dropped += len(rows or []) - len(items)
-        found += [{**item, "votes": 1} for item in dedupe(items)]  # one reading has one vote, however often it repeats itself
-    found = sorted(({**item, "confirmed": item["votes"] > 1} for item in dedupe(found)),
-                   key=lambda f: (not f["confirmed"], SEVERITIES.index(f["severity"]), f["file"], f["line"]))
-    minor = [not f["confirmed"] and (f["cwe"] in ADVICE or f["severity"] == "LOW") for f in found]
-    findings = [f for f, small in zip(found, minor) if not small]
-    notes = [f for f, small in zip(found, minor) if small]
+        found.append((reading, items))
+    claims = merge(found)
+    listed = triage(claims, model)
     if not files:
         problems.append("no source files found")
     return {
         "status": "INCOMPLETE" if problems or unread else "COMPLETE",
-        "coverage": {"files_read": len(files), "lines_read": sum(map(len, files.values())), "readings": len(tasks), "not_read": unread, "left_out": left_out, "problems": problems},
+        "coverage": {"files_read": len(files), "lines_read": sum(map(len, files.values())), "readings": len(tasks), "not_read": unread, "left_out": left_out,
+                     "not_source": other, "problems": problems},
         "cost_usd": round(budget.spent, 5),
         "claims_without_matching_code": dropped,
-        "findings": findings,
-        "notes": notes,
+        "findings": [item for item in listed if item["chance"] >= model["cut"]],
+        "less_likely": [item for item in listed if item["chance"] < model["cut"]],
+        "claims": claims,
     }
 
 
@@ -356,20 +449,22 @@ def sarif(report):
     """The shape merge_findings.py reads."""
     level = {"CRITICAL": "error", "HIGH": "error", "MEDIUM": "warning", "LOW": "note"}
     return {"version": "2.1.0", "runs": [{"tool": {"driver": {"name": "deadbolt-code-review"}}, "results": [{
-        "ruleId": f["cwe"], "level": level[f["severity"]], "message": {"text": f"{f['title']}. {f['why']}"}, "properties": {"severity": f["severity"]},
+        "ruleId": f["cwe"], "level": level[f["severity"]], "message": {"text": f"{f['title']}. {f['why']}"}, "properties": {"severity": f["severity"], "chance": f["chance"]},
         "locations": [{"physicalLocation": {"artifactLocation": {"uri": f["file"]}, "region": {"startLine": f["line"]}}}],
     } for f in report["findings"]]}]}
 
 
 def as_text(report):
     cover = report["coverage"]
-    sure = sum(f["confirmed"] for f in report["findings"])
-    lines = [f"{report['status']}: {len(report['findings'])} findings, {sure} of them made by more than one reading, {len(report['notes'])} hardening notes, "
+    lines = [f"{report['status']}: {len(report['findings'])} findings, {len(report['less_likely'])} less likely ones, "
              f"{cover['files_read']} files and {cover['lines_read']} lines read, ${report['cost_usd']:.3f} at list price"]
     for item in report["findings"]:
-        lines.append(f"[{item['severity']}{', confirmed' if item['confirmed'] else ', check by hand'}] {item['cwe']} {item['file']}:{item['line']} {item['title']}. {item['why']} Fix: {item['fix']}")
-    lines += [f"[NOTE] {item['cwe']} {item['file']}:{item['line']} {item['title']}" for item in report["notes"]]
+        also = f" Also reported here: {'; '.join(item['also'])}." if item.get("also") else ""
+        lines.append(f"[{item['chance']:.0%} {item['severity']}] {item['cwe']} {item['file']}:{item['line']} {item['title']}. {item['why']} Fix: {item['fix']}{also}")
+    lines += [f"[{item['chance']:.0%} LESS LIKELY] {item['cwe']} {item['file']}:{item['line']} {item['title']}" for item in report["less_likely"]]
     lines += [f"NOT READ {name}: {reason}" for name, reason in cover["not_read"]] + [f"PROBLEM {text}" for text in cover["problems"]]
+    if cover["not_source"]:
+        lines.append("Not source, not read: " + ", ".join(f"{count} {kind}" for kind, count in cover["not_source"].items()))
     if cover["left_out"]:
         lines.append("Left out as library, test or build output: " + ", ".join(cover["left_out"]))
     return "\n".join(clean(line, 4000) for line in lines) + "\n"
@@ -402,7 +497,7 @@ def main():
     if args.sarif:
         Path(args.sarif).write_text(json.dumps(sarif(report)), encoding="utf-8")
     print(f"{report['status']}: {len(report['findings'])} findings, {report['coverage']['files_read']} files read, ${report['cost_usd']:.3f}", file=sys.stderr)
-    raise SystemExit(1 if report["findings"] else (2 if report["status"] == "INCOMPLETE" else 0))
+    raise SystemExit(1 if report["claims"] else (2 if report["status"] == "INCOMPLETE" else 0))
 
 
 if __name__ == "__main__":
