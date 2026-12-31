@@ -9,8 +9,8 @@
 `reading` is what the model says when it reads the whole app once, which is also the plain prompt. In `score`, an arm can carry an ending:
   +triage  the triage that ships with Deadbolt, so `reading+triage` is Deadbolt
   +domain  a triage trained without any app of the same business domain
-  +medium  claims that the model itself calls MEDIUM or worse
-  +3       claims that at least 3 rounds made (only for the saved `plain-equal` of round 3)
+  +medium  claims that the model itself calls MEDIUM or worse, without those in tests, migrations and docs, which Deadbolt lists apart too
+  +2       claims that at least 2 rounds made (only for `old-equal`)
 
 Nothing from an app is ever executed. Files are read as text only.
 """
@@ -125,7 +125,7 @@ def retry(work):
                 return [], 0.0, {"status": "FAILED", "coverage": {"problems": [repr(error)[:200]]}}
 
 
-def arm_old(root, ask):
+def arm_old(root, ask, again=0):
     """The skill as published at bca56dc, limited to its code phases, driven by the same model."""
     with tempfile.TemporaryDirectory(prefix="deadbolt-old-") as folder:
         archive = subprocess.run(["git", "-C", str(HERE.parent), "archive", "bca56dc", "skills/deadbolt"], capture_output=True, check=True).stdout
@@ -139,12 +139,31 @@ def arm_old(root, ask):
             "/deadbolt\nRun the deadbolt audit described below on the repository in the current folder. I own it. Default mode, no aggressive checks.\n"
             f"Only the source is available: no live URL, no build, no database. Do the code review parts of phases 1 to 6. The skill folder is {skill}. "
             "Its helper scripts already ran and their output is below. Do not write files.\n\n"
-            + (skill / "SKILL.md").read_text() + "\n\n# Helper output\n" + "\n\n".join(reports) + "\n\n" + ANSWER
+            + (skill / "SKILL.md").read_text() + "\n\n# Helper output\n" + "\n\n".join(reports) + "\n\n" + ANSWER + "\n" * again
         )
         return retry(lambda: agent(root, prompt, ("--add-dir", str(skill))))
 
 
-ARMS = {"reading": arm_reading, "old": arm_old}
+def arm_old_equal(root, ask):
+    """The old skill for the same money: run again and joined, starting with the run of `old`, until it has cost at least what Deadbolt spent on this app."""
+    results = root.parent.parent / "results"
+    spend = json.loads((results / "reading" / f"{root.name}.json").read_text())["cost_usd"]
+    first = json.loads((results / "old" / f"{root.name}.json").read_text())
+    rounds, info = [(first["findings"], first["cost_usd"])], first["info"]
+    while sum(cost for _, cost in rounds) < spend and len(rounds) < 40 and info["status"] == "COMPLETE":
+        findings, cost, info = arm_old(root, ask, again=len(rounds))
+        rounds.append((findings, cost))
+    joined = []
+    for number, (findings, _) in enumerate(rounds, 1):
+        for item in findings:
+            same = next((o for o in joined if o["file"] == item["file"] and o["cwe"] == item["cwe"] and abs(o["line"] - item["line"]) <= 3), None)
+            if same is None:
+                joined.append(same := {**item, "by": []})
+            same["by"] = sorted({*same["by"], number})
+    return joined, sum(cost for _, cost in rounds), {**info, "rounds": len(rounds)}
+
+
+ARMS = {"reading": arm_reading, "old": arm_old, "old-equal": arm_old_equal}
 
 
 def run(args):
@@ -182,9 +201,9 @@ def own_result(data, name, arm):
     claims = saved["findings"]
     if ending in ("triage", "domain"):
         model = weights(group(name) if ending == "domain" else None)
-        claims = [c for c in code_review.triage(claims, model) if c["chance"] >= model["cut"]]
+        claims = [c for c in code_review.triage(claims, model) if c["chance"] >= model["cut"] and not code_review.in_support(c)]
     elif ending == "medium":
-        claims = [c for c in claims if c["severity"] != "LOW"]
+        claims = [c for c in claims if c["severity"] != "LOW" and not code_review.in_support(c)]
     elif ending:
         claims = [c for c in claims if len(c["by"]) >= int(ending)]
     return claims, saved["cost_usd"]
@@ -312,7 +331,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("action", choices=("fetch", "run", "score", "unpack"))
     parser.add_argument("--data", type=Path, default=HERE / "data", help="download folder (default: bench/data)")
-    parser.add_argument("--part", choices=("dev", "round1", "round2", "round3", "test"), default="test")
+    parser.add_argument("--part", choices=("dev", "round1", "round2", "round3", "round4", "test"), default="test")
     parser.add_argument("--arm", choices=ARMS, default="reading")
     parser.add_argument("--arms", default="reading+triage")
     parser.add_argument("--only", help="apps whose name contains this")

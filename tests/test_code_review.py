@@ -102,8 +102,7 @@ class Review(unittest.TestCase):
         (self.root / "key.py").write_text("k = '" + "A" * 5000 + "'; os.system(input())\n")
         report = self.run_with('{"done":true}')
         self.assertEqual((report["coverage"]["files_read"], report["status"]), (7, "COMPLETE"))
-        self.assertEqual(report["coverage"]["not_source"], {".bin (binary)": 1, ".json": 1, "LICENSE": 1})
-        self.assertIn("key.py:1 (encoded data, start shown)", report["coverage"]["left_out"])
+        self.assertEqual(report["coverage"]["not_source"], {".bin (binary)": 1, ".json": 1, "LICENSE": 1, "encoded data after its start, key.py:1": 1})
         self.assertIn("os.system(input())", cr.collect(self.root)[0]["key.py"][0])
         (self.root / "linked").symlink_to(self.root.parent)
         report = self.run_with('{"done":true}')
@@ -115,20 +114,63 @@ class Review(unittest.TestCase):
         seen = [(name, i) for pack in cr.make_packs(files, 1000) for name, start, end in pack for i in range(start, end)]
         self.assertEqual(sorted(seen), sorted((name, i) for name, lines in files.items() for i in range(len(lines))))
 
-    def test_what_is_left_out_is_listed(self):
-        (self.root / "jquery.ui.js").write_text("/*! jQuery UI v1.2.3 */\nvar a;\n")
-        (self.root / "widget.js").write_text("/*! Widget v1.2.3 | MIT */\nvar a;\n")
-        for folder in ("lib", "public/plugins/chart"):
-            (self.root / folder).mkdir(parents=True)
-            (self.root / folder / "a.js").write_text("var a;\n")
-        (self.root / "huge.py").write_text("a = 1\n" * 80_000)
+    def test_own_code_is_read_whatever_it_is_called(self):
+        """Names and licence banners that also occur in libraries. Skipping any of these once gave COMPLETE with nothing found."""
+        shop = "const { exec } = require('child_process');\napp.get('/ping', (req, res) => exec('ping ' + req.query.host));\n"
+        names = ["bootstrap.js", "react-server.js", "angular.config.js", "bootstrapdb.js", "server.min.js", "app.bundle.js", "types.d.ts", "conftest.py", "test_login.py",
+                 *(f"{folder}/all.js" for folder in ("config/env", "env", "build", "out", "dist", "coverage", "test", "tests", "docs", "migrations", "src/vendor", "public/plugins", "static/lib"))]
+        for name in names:
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(shop)
+        (self.root / "server.js").write_text("/** @license MIT, My Shop 1.0.0 */\n" + shop)
+        (self.root / "react.js").write_text("/*! React shop 1.0.0 | MIT licence */\n" + shop)
+        (self.root / "wide.js").write_text(shop, encoding="utf-16")
+        seen = []
+
+        def ask(system, prompt):
+            seen.append(prompt)
+            return '{"done":true}', 0.001
+        report = cr.review(self.root, ask, model=ALL)
+        self.assertEqual((report["status"], report["coverage"]["left_out"]), ("COMPLETE", []))
+        for name in [*names, "server.js", "react.js", "wide.js", "app.py"]:
+            self.assertIn(f"=== {name} ===", seen[0])
+        self.assertEqual(seen[0].count("req.query.host"), len(names) + 3)
+
+    def test_source_that_was_not_read_is_never_complete(self):
+        packed = "var a=1;" * 2000 + "\n"
+        for name, content in (("main.js", packed.encode()), ("huge.py", b"a = 1\n" * 80_000), ("odd.js", b"exec(host)\0\n")):
+            path = self.root / name
+            path.write_bytes(content)
+            report = self.run_with('{"done":true}')
+            self.assertEqual((report["status"], [n for n, _ in report["coverage"]["not_read"]]), ("INCOMPLETE", [name]))
+            path.unlink()
+
+    def test_only_installed_or_generated_code_is_left_out_and_it_is_listed(self):
+        packed = "var a=1;" * 2000 + "\n"
+        for name, content in {
+            "node_modules/x/index.js": "x", "venv/pyvenv.cfg": "home = /usr", "venv/bin/activate_this.py": "x", "vendor/autoload.php": "<?php", "coverage/lcov.info": "x",
+            "coverage/prettify.js": "x", "public/app.min.js": packed, "public/jquery.js": "/*! jQuery JavaScript Library v3.7.1 */\n" + "var a;\n" * 4000,
+        }.items():
+            (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / name).write_text(content)
         report = self.run_with('{"done":true}')
-        self.assertEqual(report["status"], "INCOMPLETE")
-        self.assertEqual(report["coverage"]["not_read"][0][0], "huge.py")
-        self.assertIn("widget.js", report["coverage"]["left_out"])
-        self.assertIn("public/plugins/", report["coverage"]["left_out"])
-        self.assertNotIn("lib/", report["coverage"]["left_out"])
-        self.assertIn("jquery.ui.js", report["coverage"]["left_out"])
+        self.assertEqual((report["status"], report["coverage"]["files_read"]), ("COMPLETE", 1))
+        self.assertEqual(report["coverage"]["left_out"], ["coverage/", "node_modules/", "vendor/", "venv/", "public/app.min.js", "public/jquery.js"])
+        self.assertIn("6 installed or generated", cr.as_text(report).splitlines()[0])
+
+    def test_claims_about_tests_get_their_own_list(self):
+        (self.root / "tests").mkdir()
+        (self.root / "tests/server.py").write_text(APP)
+        seen = []
+
+        def ask(system, prompt):
+            seen.append(prompt)
+            return claim() + "\n" + claim(file="tests/server.py") + DONE, 0.001
+        report = cr.review(self.root, ask, model=ALL)
+        self.assertEqual([[f["file"] for f in report[key]] for key in ("findings", "less_likely", "in_support_files")], [["app.py"], [], ["tests/server.py"]])
+        self.assertIn("IN TESTS, MIGRATIONS OR DOCS] CWE-78 tests/server.py:4", cr.as_text(report))
+        self.assertLess(seen[0].index("=== app.py"), seen[0].index("=== tests/server.py"))
 
     def test_empty_folder_is_incomplete(self):
         (self.root / "app.py").unlink()

@@ -6,10 +6,14 @@ that together hold every source file.
 A claim survives only when the code it quotes is really in the file. Then the triage model
 (triage.json, trained on claims that people had checked) gives each claim the chance that a
 reviewer would accept it. Likely claims are the findings, the rest go to a second list.
+Claims about tests, migrations and docs go to a third.
 Source that was not read, a failed or damaged answer and a reached spend cap are listed and
-make the result INCOMPLETE. Files that are not source are counted by type.
+make the result INCOMPLETE. Only installed or generated code is left out without that: dependency folders such as
+node_modules, minified files that say so in their name, and unchanged copies of well-known libraries. These are
+listed too. Files that are not source are counted by type.
 
-Exit 1: something to look at (the status can still be INCOMPLETE). Exit 2: INCOMPLETE and nothing found. Exit 0: all source read, nothing found.
+Exit 1: something to look at (the status can still be INCOMPLETE). Exit 2: INCOMPLETE and nothing found.
+Exit 0: all source read except installed or generated code, nothing found.
 
 The code is sent to the model behind the logged-in `claude` command.
 """
@@ -36,14 +40,20 @@ NOT_SOURCE = {
     ".mp3", ".mp4", ".webm", ".wav", ".zip", ".gz", ".tgz", ".tar", ".jar", ".war", ".class", ".pyc", ".db", ".sqlite", ".sqlite3", ".swp",
 }
 NOT_SOURCE_NAMES = re.compile(r"^(licen[sc]e|copying|notice|readme|changelog|authors|contributors|codeowners|mvnw|gradlew|\.DS_Store|\..*ignore|\.editorconfig|\.gitattributes|\.gitkeep|\.keep|\.pylintrc|\.flake8|\.coveragerc|\.babelrc|\.js(hint|cs)rc|\.(eslint|prettier|stylelint)rc|\.python-version|\.nvmrc)$", re.I)
-CONFIG = re.compile(r"^((web|struts|.*security.*|.*context.*|.*mapper)\.xml|(config|settings|application|vercel|netlify|firebase).*\.json)$", re.I)  # read although the type is above
-SKIP_DIRS = {
-    ".git", "node_modules", "bower_components", "vendor", "vendors", "third_party", "dist", "build", ".next", ".nuxt", "out", "coverage",
-    ".venv", "venv", "env", "site-packages", "__pycache__", "__tests__", "tests", "test", "e2e", "cypress", "migrations", "locale", "docs",
+CONFIG = re.compile(r"^((web|struts|.*security.*|.*context.*|.*mapper)\.xml|(vercel|netlify|firebase).*\.json|.*(config|setting|application|secret|credential|account|key|database|env).*\.json)$", re.I)  # read although the type is above
+CODE = {".py", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".vue", ".svelte", ".java", ".kt", ".jsp", ".cs", ".go", ".rb", ".php", ".rs", ".sh", ".sql", ".html"}
+SCRIPTS = {".js", ".mjs", ".cjs"}
+# A file or folder is left out only for a certain sign that it was installed or generated. Everything else is read or reported as not read.
+SKIP_DIRS = {".git", "node_modules", "bower_components", "site-packages", "__pycache__", ".next", ".nuxt"}
+# A folder with one of these names is left out only if it also holds the file that the tool which made it leaves there.
+MARKED_DIRS = {
+    **dict.fromkeys(("venv", ".venv", "env", "virtualenv"), ("pyvenv.cfg",)),
+    **dict.fromkeys(("vendor", "vendors", "third_party"), ("autoload.php", "modules.txt")),
+    "coverage": ("lcov.info", "lcov-report", "coverage-final.json"),
 }
-SERVED = {"public", "static", "assets", "wwwroot"}  # a "plugins" or "lib" folder in here holds other people's scripts
-SKIP_NAMES = re.compile(r"(\.min\.|\.bundle\.|\.d\.ts$|\.(spec|test|stories)\.|^tests?(_.*)?\.py$|_test\.(py|go)$|^conftest\.py$|-lock\.|^uv\.lock$|^(jquery|bootstrap|angular|react|vue|lodash)[.\w-]*\.js$)", re.I)
-THIRD_PARTY = re.compile(r"^\s*(/\*!|/\*\*?[\s*]*(@license|@preserve)|[^\n]*\bv?\d+\.\d+\.\d+[^\n]*\n(.*\n){0,8}[^\n]*(copyright|licen[sc]e))", re.I)
+LOCK_FILE = re.compile(r"^(package-lock|npm-shrinkwrap|pnpm-lock)\.(json|yaml)$", re.I)
+PACKED = re.compile(r"\.(min|bundle)\.", re.I)
+LIBRARY = re.compile(r"^(jquery|bootstrap|angular|react|vue|lodash|underscore|backbone|ember|moment|d3|three|chart|popper|select2|datatables|tinymce|ckeditor|codemirror|swagger-ui|require|modernizr|knockout|handlebars|mustache|axios|socket\.io)\b", re.I)
 MAX_FILE = 400_000
 ENCODED = re.compile(r"[A-Za-z0-9+/=_-]{1000,}")  # one unbroken run this long is data, not code
 SEVERITIES = ("CRITICAL", "HIGH", "MEDIUM", "LOW")
@@ -80,15 +90,40 @@ def clean(value, limit=400):
     return "".join(c if c.isprintable() else " " for c in str(value))[:limit].strip()
 
 
-def is_library(path):
-    """A licence banner at the top or bundled code (very long lines) marks a script as not written here."""
-    with path.open(encoding="utf-8", errors="replace") as handle:
-        head = handle.read(20_000)
-    return bool(THIRD_PARTY.match(head[:1500])) or len(head) > 5000 and len(head) / (head.count("\n") + 1) > 300
+def is_packed(text):
+    """Minified or bundled: very long lines on average."""
+    return len(text) / (text.count("\n") + 1) > 300
+
+
+def is_library(name, text):
+    """A copy of a well-known library: long, named after it, and its banner gives the same name and a version."""
+    known = LIBRARY.match(name)
+    return bool(known) and len(text) > 20_000 and bool(re.search(re.escape(known[1]) + r"[^\n]{0,80}\bv?\d+\.\d+", text[:1500], re.I))
+
+
+def installed(folder):
+    """Folders of dependencies and of generated output, by name and, where the name alone is not enough, by what is in them."""
+    name = folder.name.lower()
+    return name in SKIP_DIRS or name.endswith(".egg-info") or any((folder / mark).exists() for mark in MARKED_DIRS.get(name, ()))
+
+
+# Files that do not run in the live app. They are read, and claims about them get a list of their own.
+SUPPORT = re.compile(r"(^|/)(tests?|__tests__|e2e|cypress|specs?|docs|migrations|mocks?|fixtures)/|[._-](spec|test|cy|stories)\.|(^|/)tests?(_[^/]*)?\.py$|Tests?\.(java|kt|cs)$", re.I)
+
+
+def in_support(claim):
+    return bool(SUPPORT.search(claim["file"]))
+
+
+def own_files(root, enter=()):
+    """Every file outside installed and generated folders. Folders named in `enter` are searched anyway."""
+    for folder, dirs, names in os.walk(root):
+        dirs[:] = sorted(d for d in dirs if d in enter or not installed(Path(folder, d)))
+        yield from (path for path in (Path(folder, name) for name in sorted(names)) if path.is_file())
 
 
 def collect(root):
-    """Return ({relative path: lines}, [(path, reason)] of source not read, [library, test and build files or folders left out], {type: count} of other files)."""
+    """Return ({relative path: lines}, [(path, reason)] of source not read, [installed or generated files and folders left out], {type: count} of other files)."""
     files, unread, left_out, other = {}, [], [], collections.Counter()
 
     def failed(error):
@@ -96,22 +131,17 @@ def collect(root):
 
     for folder, dirs, names in os.walk(root, onerror=failed):
         inside = Path(folder).relative_to(root)
-        skipped = {d for d in dirs if d.lower() in SKIP_DIRS or d.endswith(".egg-info")}
-        if SERVED & {part.lower() for part in inside.parts}:
-            skipped |= {d for d in dirs if d.lower() in {"plugins", "lib", "libs"}}
+        skipped = {d for d in dirs if installed(Path(folder, d))}
         left_out += [clean((inside / d).as_posix()) + "/" for d in sorted(skipped - {".git"})]
         dirs[:] = sorted(set(dirs) - skipped)
         unread += [(clean((inside / d).as_posix()) + "/", "symbolic link to a folder") for d in dirs if Path(folder, d).is_symlink()]
         for name in sorted(names):
             path = Path(folder, name)
             kind = path.suffix.lower() or name
-            if not CONFIG.match(name) and (kind in NOT_SOURCE or NOT_SOURCE_NAMES.match(name)):
+            if LOCK_FILE.match(name) or not CONFIG.match(name) and (kind in NOT_SOURCE or NOT_SOURCE_NAMES.match(name)):
                 other[clean(kind)] += 1
                 continue
             rel = path.relative_to(root).as_posix()
-            if SKIP_NAMES.search(name):
-                left_out.append(clean(rel))
-                continue
             if path.is_symlink():
                 unread.append((clean(rel), "symbolic link"))
                 continue
@@ -119,23 +149,32 @@ def collect(root):
                 unread.append((clean(rel), "not a regular file"))
                 continue
             try:
-                with path.open("rb") as handle:
-                    if b"\0" in handle.read(8000):
-                        other[f"{clean(kind)} (binary)"] += 1
-                        continue
-                if kind in {".js", ".mjs", ".cjs"} and is_library(path):
-                    left_out.append(clean(rel))
-                    continue
-                if path.stat().st_size > MAX_FILE:
-                    unread.append((clean(rel), f"larger than {MAX_FILE} bytes"))
-                    continue
-                text = path.read_text(encoding="utf-8", errors="replace")
+                raw = path.read_bytes()
             except OSError as error:
                 unread.append((clean(rel), f"unreadable: {error.strerror}"))
                 continue
+            wide = raw[:2] in (b"\xff\xfe", b"\xfe\xff")
+            if not wide and b"\0" in raw[:8000]:
+                if kind in CODE:
+                    unread.append((clean(rel), "source file with binary content"))
+                else:
+                    other[f"{clean(kind)} (binary)"] += 1
+                continue
+            text = raw.decode("utf-16" if wide else "utf-8", errors="replace")
+            if kind in SCRIPTS and (PACKED.search(name) and is_packed(text) or is_library(name, text)):
+                left_out.append(clean(rel))
+                continue
+            if kind in SCRIPTS and len(text) > 5000 and is_packed(text):
+                unread.append((clean(rel), "looks minified or bundled, but is not named so"))
+                continue
+            if len(raw) > MAX_FILE:
+                unread.append((clean(rel), f"larger than {MAX_FILE} bytes"))
+                continue
             if text.strip():
                 files[rel] = [ENCODED.sub(lambda run: f"{run[0][:60]}[{len(run[0]) - 60} more characters of encoded data]", line) for line in text.splitlines()]
-                left_out += [f"{clean(rel)}:{number} (encoded data, start shown)" for number, line in enumerate(text.splitlines(), 1) if ENCODED.search(line)]
+                other |= {f"encoded data after its start, {clean(rel)}:{number}": 1 for number, line in enumerate(text.splitlines(), 1) if ENCODED.search(line)}
+    # Tests, migrations and docs are read last, so that they do not push parts of the app away from each other.
+    files = dict(sorted(files.items(), key=lambda item: in_support({"file": item[0]})))
     return files, unread, left_out, dict(sorted(other.items()))
 
 
@@ -380,8 +419,9 @@ def review(root, ask, *, max_usd=1.0, jobs=2, part_chars=500_000, worst=(0.1, 0.
                      "not_source": other, "problems": problems},
         "cost_usd": round(budget.spent, 5),
         "claims_without_matching_code": dropped,
-        "findings": [item for item in listed if item["chance"] >= model["cut"]],
-        "less_likely": [item for item in listed if item["chance"] < model["cut"]],
+        "findings": [item for item in listed if item["chance"] >= model["cut"] and not in_support(item)],
+        "less_likely": [item for item in listed if item["chance"] < model["cut"] and not in_support(item)],
+        "in_support_files": [item for item in listed if in_support(item)],
         "claims": claims,
     }
 
@@ -397,17 +437,19 @@ def sarif(report):
 
 def as_text(report):
     cover = report["coverage"]
-    lines = [f"{report['status']}: {len(report['findings'])} findings, {len(report['less_likely'])} less likely ones, "
-             f"{cover['files_read']} files and {cover['lines_read']} lines read, ${report['cost_usd']:.3f} at list price"]
+    lines = [f"{report['status']}: {len(report['findings'])} findings, {len(report['less_likely'])} less likely ones, {len(report['in_support_files'])} in tests, migrations or docs, "
+             f"{cover['files_read']} files and {cover['lines_read']} lines read, {len(cover['left_out'])} installed or generated files or folders left out, "
+             f"${report['cost_usd']:.3f} at list price"]
     lines += [f"PROBLEM {text}" for text in cover["problems"]] + [f"NOT READ {name}: {reason}" for name, reason in cover["not_read"]]
     for item in report["findings"]:
         also = f" Also reported here: {'; '.join(item['also'])}." if item.get("also") else ""
         lines.append(f"[{item['chance']:.0%} {item['severity']}] {item['cwe']} {item['file']}:{item['line']} {item['title']}. {item['why']} Fix: {item['fix']}{also}")
-    lines += [f"[{item['chance']:.0%} LESS LIKELY] {item['cwe']} {item['file']}:{item['line']} {item['title']}" for item in report["less_likely"]]
+    for label, key in (("LESS LIKELY", "less_likely"), ("IN TESTS, MIGRATIONS OR DOCS", "in_support_files")):
+        lines += [f"[{item['chance']:.0%} {label}] {item['cwe']} {item['file']}:{item['line']} {item['title']}" for item in report[key]]
     if cover["not_source"]:
         lines.append("Not source, not read: " + ", ".join(f"{count} {kind}" for kind, count in cover["not_source"].items()))
     if cover["left_out"]:
-        lines.append("Left out as library, test or build output: " + ", ".join(cover["left_out"]))
+        lines.append("Left out as installed or generated: " + ", ".join(cover["left_out"]))
     return "\n".join(clean(line, 4000) for line in lines) + "\n"
 
 

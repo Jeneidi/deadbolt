@@ -1,6 +1,7 @@
 import io
 import json
 import sys
+import tempfile
 import unittest
 import urllib.error
 import urllib.request
@@ -172,8 +173,17 @@ class AuditTests(unittest.TestCase):
         self.assertTrue(authz.denied(403))
         self.assertFalse(authz.denied(200))
 
+    def test_own_code_in_folders_named_like_output_is_searched(self):
+        key = "AKIA" + "A2B3C4D5E6F7G2H3"
+        with tempfile.TemporaryDirectory() as folder:
+            for name in ("build", "dist", "venv", "env"):
+                (Path(folder) / name).mkdir()
+                (Path(folder) / name / "server.js").write_text(f"const key = '{key}';\napp.get('/{name}', send);\n")
+            code, report = run(secret_scan, "--path", folder)
+            self.assertEqual((code, len({f["source"].split(":")[1] for f in report["findings"]})), (1, 4))
+            self.assertEqual([r["route"] for r in route_inventory.inventory(Path(folder))], ["/build", "/dist", "/env", "/venv"])
+
     def test_secret_scan_reports_unread_files(self):
-        import tempfile
         with tempfile.TemporaryDirectory() as folder:
             incomplete = []
             secret_scan.scan_tree(Path(folder), "tree", [], set(), incomplete, [], [])

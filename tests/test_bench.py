@@ -23,15 +23,15 @@ class Scores(unittest.TestCase):
     def test_no_app_is_in_two_parts(self):
         import json
         split = json.loads((bench.HERE / "split.json").read_text())
-        names = split["dev"] + split["round1"] + split["round2"] + split["round3"] + split["test"]
-        self.assertEqual((len(names), len(set(names))), (122, 122))
+        names = sum((split[part] for part in ("dev", "round1", "round2", "round3", "round4", "test")), [])
+        self.assertEqual((len(names), len(set(names))), (139, 139))
 
     def test_no_final_test_app_is_in_the_training_readings(self):
         import gzip
         import json
         split = json.loads((bench.HERE / "split.json").read_text())
         trained = set(json.loads(gzip.decompress((bench.HERE / "readings-train.json.gz").read_bytes())))
-        self.assertEqual(trained, set(split["dev"] + split["round1"] + split["round2"] + split["round3"]))
+        self.assertEqual(trained, set(sum((split[part] for part in ("dev", "round1", "round2", "round3", "round4")), [])))
 
     def test_endings_pick_from_the_same_reading(self):
         import json

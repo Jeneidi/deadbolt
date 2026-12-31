@@ -13,12 +13,13 @@ import sys
 import warnings
 from pathlib import Path
 
+from code_review import own_files
+
 try:
     import tomllib
 except ModuleNotFoundError:
     tomllib = None
 
-SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__"}
 MAX_FILE = 64 * 1024 * 1024
 BUILTIN_PATTERN_COUNT = 12
 RULES_PATH = Path(__file__).parent.parent / "rules" / "gitleaks.toml"
@@ -201,9 +202,7 @@ def scan_text(text, source, findings, seen, vendored_rules, global_allowlists):
 
 def scan_tree(root, label, findings, seen, incomplete, vendored_rules, global_allowlists):
     scanned = 0
-    for path in root.rglob("*"):
-        if not path.is_file() or any(part in SKIP_DIRS for part in path.relative_to(root).parts):
-            continue
+    for path in own_files(root, enter={".next", ".nuxt", "vendor", "coverage"}):
         try:
             size = path.stat().st_size
             if size > MAX_FILE:

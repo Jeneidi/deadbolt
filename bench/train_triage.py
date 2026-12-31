@@ -7,7 +7,7 @@
 
 Examples come from apps outside the final test. Two sources:
 - claims of the language models whose results ship with RealVuln. The vendor's own scanners and rule-based scanners are left out.
-- readings-train.json.gz: Deadbolt's own readings of the 95 apps of earlier rounds.
+- readings-train.json.gz: Deadbolt's own readings of the 122 apps of earlier rounds.
 A claim is right if the benchmark's matcher accepts it for a labelled weakness. The model is a logistic regression over the
 signs in code_review.signs(). Standard library only; takes a few minutes.
 """
@@ -106,7 +106,7 @@ def check(data, rows, readings):
     for part in range(8):
         hidden = set(groups[part::8])
         model = fit([row for row in rows if bench.group(row[0]) not in hidden])
-        listed |= {n: code_review.triage([dict(c) for c in readings[n]], model) for n in names if bench.group(n) in hidden}
+        listed |= {n: [c for c in code_review.triage([dict(c) for c in readings[n]], model) if not code_review.in_support(c)] for n in names if bench.group(n) in hidden}
     NormalisedFinding, normalise_path, _, matcher = bench.tools(data)
 
     def tally(name, claims):
@@ -117,7 +117,7 @@ def check(data, rows, readings):
 
     plain = {n: tally(n, readings[n]) for n in names}
     kinds = {f"triage from {cut}": (lambda n, cut=cut: [c for c in listed[n] if c["chance"] >= cut]) for cut in (0.15, 0.2, 0.25, 0.3, 0.35, 0.4)}
-    kinds = {"no triage": lambda n: readings[n], "MEDIUM or worse": lambda n: [c for c in readings[n] if c["severity"] != "LOW"], **kinds}
+    kinds = {"no triage": lambda n: readings[n], "MEDIUM or worse": lambda n: [c for c in readings[n] if c["severity"] != "LOW" and not code_review.in_support(c)], **kinds}
     sets = {"all": names, "people": [n for n in names if not bench.GENERATED.match(n)], "generated": [n for n in names if bench.GENERATED.match(n)]}
     for label, pick in kinds.items():
         got = {n: tally(n, pick(n)) for n in names}

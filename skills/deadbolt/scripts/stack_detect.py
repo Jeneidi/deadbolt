@@ -5,7 +5,7 @@ import argparse
 import json
 from pathlib import Path
 
-SKIP = {".git", "node_modules", ".next", "dist", "build", ".venv", "venv"}
+from code_review import own_files
 
 
 def package_names(root):
@@ -36,11 +36,9 @@ def python_names(root):
 
 def source_hint(root, needles, limit=400):
     checked = 0
-    for path in root.rglob("*"):
+    for path in own_files(root):
         if checked >= limit:
             break
-        if not path.is_file() or any(part in SKIP for part in path.parts):
-            continue
         if path.suffix.lower() not in {".js", ".jsx", ".ts", ".tsx", ".py", ".json", ".toml"}:
             continue
         checked += 1

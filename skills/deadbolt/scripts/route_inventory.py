@@ -6,8 +6,9 @@ import json
 import re
 from pathlib import Path
 
+from code_review import own_files
+
 EXTENSIONS = {".js", ".jsx", ".ts", ".tsx", ".py"}
-SKIP = {".git", "node_modules", ".next", "dist", "build", ".venv", "venv"}
 
 
 def clean_segments(parts):
@@ -97,10 +98,8 @@ def edge_routes(root, path, routes):
 
 def inventory(root):
     routes = []
-    for path in root.rglob("*"):
-        if not path.is_file() or path.suffix.lower() not in EXTENSIONS:
-            continue
-        if any(part in SKIP for part in path.relative_to(root).parts):
+    for path in own_files(root):
+        if path.suffix.lower() not in EXTENSIONS:
             continue
         text = path.read_text(encoding="utf-8")
         next_routes(root, path, text, routes)

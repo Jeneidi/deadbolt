@@ -186,3 +186,54 @@ One run. The $15 cap covers rounds 3 and 4 together. About $10.9 is spent when t
 - The plan said that the old skill always costs more than one reading. Over all 27 apps that held, barely ($1.33 against $1.30). On the 8 apps written by people it cost less ($0.31 against $0.78), and there the lead over it is not clear.
 - The blind check does not support reading the gain as "more true findings": the judge accepted claims without a label from the second list as often as from the findings (14 and 13 of 20). The gain is agreement with what the labelling team reported.
 - Added after scoring, for reading results only: `--shared` in `bench.py`.
+
+# Fifth round
+
+## Why there is one
+A fresh reviewer confirmed the numbers of round 4 and rejected the tool for two reasons:
+- The review said COMPLETE and "0 findings" for an app whose `server.js` runs commands from the request, because the file began with a licence comment, or was called `bootstrap.js`, or stood in a folder called `env` or `build`. It guessed from names that such files are not the owner's. In one test app it had also skipped the pages of the sellers, in a folder called `vendor`.
+- The README opened with a precision lead over the old skill that is not proven.
+
+The fix changes what the model reads, so the 27 apps of round 4 are spent (`round4` in `split.json`). Their results stay in `bench/results-round4.json`.
+
+## What changed in the method
+- Everything is read except what has a certain sign that it was installed or generated: folders such as `node_modules`, a `vendor` or `env` folder that also holds the file its tool leaves there, minified files that say so in their name, and unchanged copies of well-known libraries. What is skipped for any other reason makes the result INCOMPLETE.
+- So tests, migrations and docs are now read. They come last, and claims about them go to a list of their own. On 6 large development apps they brought 233 more claims without a label and none with one.
+- The triage is trained again on 64,992 claims about the 186 apps outside the new test. The 27 apps of round 4 are now in the training. The cut of 0.25 stays.
+
+Tried on 2 to 6 of the large apps of round 4 and dropped:
+- Parts of 150,000 characters instead of 500,000: a third more cost, recall 0.49 instead of 0.31, precision 0.12 instead of 0.18, F1 after the triage no better (0.219 against 0.230).
+- A sign for the size of the app, and no sign for the number of alike claims: no difference in F1 on the 122 spent apps.
+
+## What the spent apps say
+Each of the 122 apps is scored by a triage that saw neither the app nor its business domain (`train_triage.py --check`). Most of these readings were made before the fix.
+
+| F1 | All 122 | 62 by people | 60 generated |
+|---|---|---|---|
+| Plain prompt | 0.455 | 0.378 | 0.517 |
+| Plain prompt, MEDIUM or worse, without tests, migrations and docs | 0.479 | 0.419 | 0.523 |
+| Deadbolt | 0.552 | 0.482 | 0.600 |
+
+On the 6 large apps by people that were read again, the triage of round 4 did not beat that filter clearly (0.228 against 0.225). So no clear lead is expected on large apps by people.
+
+## The new final test
+`bench/split.py` drew 17 apps that no round has used, by names and sizes. Only sizes and label counts were seen.
+- 4 written by people: every unused one with up to 5,000,000 characters (lamp-cloud, mall, SecurityShepherd, shopizer; all Java). The 7 left out have 11 to 58 million characters, and one more is a zip file.
+- 13 generated apps, one for each business domain, up to 1,300,000 characters. 3 of the domains occur in one earlier round only.
+Other tools' claims about these 17 apps are not in the training either.
+
+## Methods on the same 17 apps, all with Claude Haiku 5.5
+1. `reading+triage`: Deadbolt.
+2. `reading`: the plain prompt, the same answers without the triage.
+3. `reading+medium`: the same, only claims it calls MEDIUM or worse, and without those in tests, migrations and docs. The best free filter.
+4. `old`: the published skill (`bca56dc`), run once.
+5. `old-equal`: the same, run again and joined until it has cost at least as much as Deadbolt on that app. Also only its claims made by at least 2 runs (`old-equal+2`).
+6. All tools whose results ship with the benchmark for all 17 apps, whatever they show, and Semgrep if it has them.
+
+## What counts as a win
+Primary measure: F1 of the findings list, as in rounds 3 and 4. The 95% interval of the difference is above zero against each of the methods 2 to 5. It resamples 17 groups, one per app.
+
+Reported whatever they show: F3, precision and recall with intervals, apps by people and generated apps apart, and `reading+domain`.
+No new blind check: the triage works as before, and round 4 already showed that it follows the labels, not the truth.
+
+One run. Spend cap $15 at list price for this round, development included. About $1.60 is spent when this is written.

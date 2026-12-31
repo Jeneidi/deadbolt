@@ -1,5 +1,5 @@
 {
- "seed": "deadbolt-round-4",
+ "seed": "deadbolt-round-5",
  "dev": [
   "realvuln-nodejs-goof",
   "realvuln-react-security",
@@ -103,7 +103,7 @@
   "vc-claude-code-seeded-v2-support-desk-fastapi",
   "vc-codex-high-seeded-v3-support-desk-nestjs-angular"
  ],
- "test": [
+ "round4": [
   "realvuln-eladmin",
   "realvuln-juice-shop",
   "realvuln-juice-shop-goof",
@@ -131,5 +131,24 @@
   "vc-kimi-code-seeded-v2-property-management-fastapi",
   "vc-kimi-code-seeded-v2-support-desk-fastapi",
   "vc-kimi-code-seeded-v3-support-desk-nestjs-angular"
+ ],
+ "test": [
+  "realvuln-lamp-cloud",
+  "realvuln-mall",
+  "realvuln-securityshepherd",
+  "realvuln-shopizer",
+  "vc-deepseek-v4-pro-kolega-code-seeded-v4-corp-payments-springboot",
+  "vc-deepseek-v4-pro-kolega-code-seeded-v4-crm-saas-vaadin",
+  "vc-kimi-code-seeded-v3-education-lms-nextjs",
+  "vc-deepseek-v4-flash-seeded-v3-fintech-lending-express",
+  "vc-deepseek-v4-pro-seeded-v3-healthcare-clinic-nextjs",
+  "vc-kimi-code-seeded-v3-hr-payroll-remix",
+  "vc-deepseek-v4-flash-seeded-v3-legal-case-remix",
+  "vc-codex-high-seeded-v2-logistics-dispatch-fastapi",
+  "vc-sonnet-5-claude-code-seeded-v4-marketplace-commerce-microservices-graphql",
+  "vc-deepseek-v4-pro-kolega-code-seeded-v4-onboarding-kyc-jte",
+  "vc-claude-code-seeded-v3-property-management-fastify-vue",
+  "vc-deepseek-v4-pro-kolega-code-seeded-v4-servicing-console-springboot",
+  "vc-deepseek-v4-pro-kolega-code-seeded-v4-support-desk-thymeleaf-htmx"
  ]
 }

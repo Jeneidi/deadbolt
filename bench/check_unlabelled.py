@@ -53,6 +53,8 @@ def pools(data, names):
             f = m.scanner_finding
             if not f or m.classification not in ("TP", "FP") or m.classification == "FP" and m.ground_truth_id is not None:
                 continue
+            if code_review.in_support({"file": f.file}):
+                continue
             listed, row = (f.file, f.line, f.cwe) in kept, {"app": name, "file": f.file, "line": f.line, "cwe": f.cwe, "title": f.message}
             if m.classification == "FP":
                 out["finding, no label" if listed else "second list, no label"].append(row)
