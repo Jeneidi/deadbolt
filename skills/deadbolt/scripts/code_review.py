@@ -65,9 +65,9 @@ ASSIGNED = re.compile(r"""^([ \t#;{]*(?:-[ \t]+)?(?:export[ \t]+)?["']?[A-Za-z_]
 HARMLESS = re.compile(r"[\s{}\[\](),]*|-----(BEGIN|END) [A-Z ]+-----(\[value hidden, \d+ characters\])?|(true|false|on|off|0|1|\*|debug|development|production)", re.I)
 KEY_BLOCK = re.compile(r"""(-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----)([\w+/=\s\\"',:.-]{64,}?)(-----END )""")
 # Values that look like secrets in the files that were sent. The model may quote them, and the report must not.
-SECRET_NAME = r"(?:pass(?:wd|word|phrase)?|pwd|secret|token|credential|(?:api|access|private|signing|encryption)[_-]?key)[\w.-]*"
-QUOTED_SECRET = re.compile(SECRET_NAME + r"""["'`\])]*\s*(?:=>|:=|[=:,])\s*(["'`])([^"'`\n]{4,200})\1""", re.I)
-PLAIN_SECRET = re.compile(SECRET_NAME + r"""[ \t]*[=:][ \t]*([^\s"'`,;{}\[\]]{4,200})""", re.I)
+SECRET_NAME = r"(?:pass(?:wd|word|phrase)?|pwd|secret|token|credential|(?:api|access|private|signing|encryption)[_-]?key)[\w.-]{0,60}"
+QUOTED_SECRET = re.compile(SECRET_NAME + r"""["'`\])]{0,4}\s{0,20}(?:=>|:=|[=:,])\s{0,20}(["'`])([^"'`\n]{4,200})\1""", re.I)
+PLAIN_SECRET = re.compile(SECRET_NAME + r"""[ \t]{0,20}[=:][ \t]{0,20}([^\s"'`,;{}\[\]]{4,200})""", re.I)
 URL_SECRET = re.compile(r"://[^\s:/@\"']*:([^\s/@\"']{4,200})@")
 SEVERITIES = ("CRITICAL", "HIGH", "MEDIUM", "LOW")
 
@@ -164,7 +164,13 @@ def redactor(files):
         return lambda text: text
     parts = [r"(?<=[\"'`])" + re.escape(v) + r"(?=[\"'`])" if v.isalpha() else re.escape(v) for v in values]
     pattern = re.compile("|".join(parts))
-    return lambda text: pattern.sub("[value hidden]", text)
+
+    def redact(text):
+        text = pattern.sub("[value hidden]", text)
+        # The text was cut to a fixed length before, so it can end in the first part of a value.
+        cut = max((n for v in values if not v.isalpha() for n in range(4, len(v)) if text.endswith(v[:n])), default=0)
+        return text[:-cut] + "[value hidden]" if cut else text
+    return redact
 
 
 def installed(folder):

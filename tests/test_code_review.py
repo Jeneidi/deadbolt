@@ -3,6 +3,7 @@
 import json
 import sys
 import tempfile
+import time
 import threading
 import unittest
 from pathlib import Path
@@ -188,6 +189,14 @@ class Review(unittest.TestCase):
             self.assertNotIn("'letters'", text)
         self.assertIn("in letters", report["findings"][0]["title"])
         self.assertIn("request.body.password", report["findings"][0]["fix"])
+
+    def test_redaction_of_cut_text_and_of_hostile_files(self):
+        redact = cr.redactor({"db.yml": ["password: aaaa-1111-aaaa-1111"]})
+        self.assertEqual(redact("the value is aaaa-1111-aa"), "the value is [value hidden]")
+        self.assertEqual(redact("nothing to hide"), "nothing to hide")
+        start = time.monotonic()
+        cr.redactor({"a.yaml": ["token." * 66_000], "b.py": ["password" + " " * 390_000], "c.yaml": ["secret'" * 55_000]})
+        self.assertLess(time.monotonic() - start, 5)
 
     def test_code_is_never_hidden(self):
         """A check for a private key is not a private key, and a script about secrets is code."""
