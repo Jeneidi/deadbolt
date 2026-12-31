@@ -14,13 +14,19 @@ python3 bench/bench.py score --shared --arms reading+triage,semgrep             
 
 `reading` is the plain prompt: one reading of the whole app. `reading+triage` is Deadbolt. `old` is the previous version (`bca56dc`), `old-equal` the same repeated until it cost at least as much as Deadbolt on that app.
 
+The second run, made with the code as it ships after the values in secret files were hidden from the model (PLAN.md, last part), is the arm `reading-2`:
+
+```sh
+python3 bench/bench.py score --people-and-generated --by-class --arms reading-2+triage,reading-2,reading-2+medium,old,old-equal,reading+triage   # results-test-second-run.json
+```
+
 ## Run it again with the model (about $5)
 
 ```sh
 python3 bench/bench.py run --arm reading     # then old, then old-equal
 ```
 
-`run` skips apps that already have a result, so use a new `--data` folder. Model answers differ from run to run. Only one run was made.
+`run` skips apps that already have a result, so use a new `--data` folder. Model answers differ from run to run. Deadbolt and the plain prompt were run twice on the final test, the other methods once.
 
 ## Train the triage again
 
@@ -104,7 +110,8 @@ No label is in a file that Deadbolt did not read, and none is in tests, migratio
 ## Files
 
 - `results-round1.json` to `results-round4.json`, `results-test.json`: every score, per app and per class. The code that scored an earlier round is in the commit named in PLAN.md or in the file.
+- `results-test-second-run.json`: the second run.
 - `results-round2-check.json`, `results-round4-check.json`: the blind checks, with answers and reasons. 23 of 84 planned questions were not asked in the last one because of the spend cap.
-- `saved-claims.json.gz`: the claims of each method run in rounds 3 and 4 and in the final test.
+- `saved-claims.json.gz`: the claims of each method run in rounds 3 and 4, in the final test and in its second run.
 - `readings-train.json.gz`: our own readings of the 122 earlier apps, for training.
 - `triage-by-domain.json.gz`: for each business domain of the final test a triage trained without it.

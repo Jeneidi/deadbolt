@@ -265,3 +265,18 @@ A review of the finished branch found that the code review sent `.env` and key f
 - A library copy is now left out only if it opens with the library's own banner. That changes nothing in the 17 apps.
 
 The headline stays the first run, which was made before this change. To see whether hiding the values costs anything, and how much one run differs from the next, the shipped code reads the same 17 apps once more. The triage and its cut stay as they are. This test is spent, so the second run is a check and not a new proof. It is reported whatever it shows, and nothing will be changed because of it. Cost about $1.70.
+
+## Result of the second run
+`bench/results-test-second-run.json`, $1.71 at list price.
+
+| | First run | Second run, as shipped |
+|---|---|---|
+| Deadbolt, F1 | 0.431 | 0.418 |
+| Plain prompt, MEDIUM or worse, no test files | 0.334 | 0.314 |
+| Plain prompt | 0.312 | 0.296 |
+| Deadbolt, 4 apps by people | 0.197 | 0.171 |
+| Deadbolt, 13 generated apps | 0.514 | 0.498 |
+
+- Second run against the filter +0.104 (0.080 to 0.125), against the old skill repeated +0.094 (0.052 to 0.135), against the old skill once +0.121 (0.074 to 0.166).
+- On the 6 apps with hidden values F1 was 0.471 and then 0.472. On the 11 apps whose input did not change it was 0.413 and then 0.394, so that difference comes from the model's own variation.
+- On apps by people the second run is below the repeated old skill (0.171 against 0.194, not clear).
