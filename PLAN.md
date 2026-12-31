@@ -43,3 +43,36 @@ One app had finished when the run was stopped, because the second app (`realvuln
 
 ## Second amendment, before any same-model rival was scored
 Three rounds of the plain prompt cost less than Deadbolt after all: one round is about $0.013 per app and Deadbolt about $0.065. So `plain5`, five rounds merged, was added as the equal-cost rival. `plain` and `plain3` are still reported.
+
+# Second round
+
+## Why there is one
+Round 1 is spent. On its 30 apps the first method (three close readings of each pack, then a second reading that argued against every finding) reached F3 0.586. The old skill reached 0.458 and Semgrep 0.162. But one plain prompt reached 0.564 for less than a quarter of the money: a difference of +0.022, 95% interval -0.032 to +0.076. By the rule above that is not a win. All numbers are in `bench/results-round1.json`.
+
+The answers showed why:
+- The second reading was a poor judge. Of the findings that only the close readings made, 21% of those it kept matched a label and 16% of those it dropped. It threw away nearly as many real ones as false ones.
+- Joining repeats and setting all hardening advice aside cost recall.
+- Whether two different kinds of reading agree says far more. Findings made by both matched a label 62% of the time, findings made by one kind 21%.
+
+## The new method
+One wide reading of the whole app, plus the three close readings of each pack. The second reading and the joining are gone. A finding made by more than one reading is marked confirmed and listed first. A finding made by one reading only goes to the notes if it is general hardening advice or of low severity. JSP, Razor, FreeMarker, `.properties` files and a few XML settings files are now read too. This was chosen on the 17 development apps and the 30 apps of round 1, so its numbers on those apps are not a test.
+
+## The final test
+24 apps that no round has touched, picked by `bench/split.py` from names, sizes and languages, before any label or source line was read. Only sizes, file counts and label counts were seen.
+- 16 apps written by people: every unused one with 2,000 to 400,000 characters of source. 7 are in Java, a language that no earlier app used. Several are very small.
+- 8 generated Java apps of at most 250,000 characters, one per business domain. The 3 domains that no round has used come first. The other 5 domains were used before, in other languages.
+- 657 labels. Bigger apps are left out because of cost, so nothing here says how the method does on them.
+
+## Methods
+1. `deadbolt`: the new method with its defaults and `claude-haiku-5-5`.
+2. `plain-equal`, the main rival: the wide prompt alone, asked again and again and merged, until it has spent at least as much on that app as Deadbolt did. Its first answer is the same one Deadbolt uses, so the two differ only in what the rest of the money buys.
+3. `plain`: the wide prompt once. `old`: the published skill, as before.
+4. The saved results of other tools that ship with the benchmark. Semgrep has none for Java, so it is compared on the other apps only.
+`agent` is not run again, to stay under the cap. In round 1 it was below the new method's F3 and above its F1.
+
+## What counts as a win
+The 95% interval of the F3 difference is above zero against `plain-equal` and against `old`. F1, precision and recall are always shown beside it. One prompt asked once is expected to keep the best F1, because Deadbolt trades precision for recall, and the README will say so. The interval resamples 24 groups, one per app here.
+
+One part is removed at a time: only the wide reading (that is `plain`) and only the close readings. Both reuse the same answers.
+
+Then the blind check from the first plan, made smaller to stay under the cap: 50 findings without a label, 20 with one, and up to 20 safe places.

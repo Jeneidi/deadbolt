@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ask a stronger model, blind, whether Deadbolt findings are real: a sample without a label, one with a label, and known safe code.
 
-  check_unlabelled.py --data bench/data --output bench/results/unlabelled.json
+  check_unlabelled.py --data bench/data --output bench/results-check.json
 """
 
 import argparse
@@ -54,7 +54,7 @@ def main():
     data, rng = args.data.resolve(), random.Random(11)
     names = json.loads((bench.HERE / "split.json").read_text())[args.part]
     pool = claims(data, names, "deadbolt")
-    sample = [(kind, row) for kind, size in (("unlabelled", 100), ("labelled", 50), ("safe", 50)) for row in rng.sample(pool[kind], min(size, len(pool[kind])))]
+    sample = [(kind, row) for kind, size in (("unlabelled", 50), ("labelled", 20), ("safe", 20)) for row in rng.sample(pool[kind], min(size, len(pool[kind])))]
     rng.shuffle(sample)
     bench.MODEL = MODEL
     recorder = bench.Recorder(data / "answers-check")
@@ -65,9 +65,9 @@ def main():
         lines = files.get(row["file"])
         if lines is None:
             return kind, {**row, "answer": "file not read"}, 0.0
-        start, end = max(0, row["line"] - 200), row["line"] + 200
+        start, end = max(0, row["line"] - 150), row["line"] + 150
         pack = [(row["file"], start, end)]
-        text = code_review.shared_text(files, pack, 24_000)
+        text = code_review.shared_text(files, pack, 12_000)
         prompt = f"<CODE 000000000000>\n{text}{code_review.render(row['file'], lines, start, end)}</CODE 000000000000>\n\n" + ASK.format(**row)
         try:
             answer, cost = recorder.ask(SYSTEM, prompt)

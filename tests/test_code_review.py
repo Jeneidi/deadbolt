@@ -27,39 +27,39 @@ class Review(unittest.TestCase):
         self.root = Path(self.folder.name)
         (self.root / "app.py").write_text(APP)
 
-    def run_with(self, find, judge='{"id":1,"verdict":"true","cwe":"CWE-78","same_as":null}' + DONE, **options):
-        def ask(system, prompt):
-            return (judge if "Claims:" in prompt else find), 0.001
-        return cr.review(self.root, ask, **options)
+    def run_with(self, answer, **options):
+        return cr.review(self.root, lambda system, prompt: (answer, 0.001), **options)
 
     def test_quote_decides_the_line(self):
         report = self.run_with(claim(line=40) + DONE)
-        self.assertEqual([(f["file"], f["line"], f["cwe"], f["votes"]) for f in report["findings"]], [("app.py", 4, "CWE-78", 3)])
+        self.assertEqual([(f["file"], f["line"], f["cwe"], f["votes"]) for f in report["findings"]], [("app.py", 4, "CWE-78", 4)])
         self.assertEqual(report["status"], "COMPLETE")
 
     def test_invented_code_or_file_is_not_a_finding(self):
         for bad in ({"quote": "eval(request.args['x'])"}, {"file": "other.py"}, {"file": "../app.py"}, {"cwe": "SQL"}, {"line": None}, {"quote": ""}):
             report = self.run_with(claim(**bad) + DONE)
-            self.assertEqual((report["findings"], report["claims_without_matching_code"]), ([], 3), bad)
+            self.assertEqual((report["findings"], report["claims_without_matching_code"]), ([], 4), bad)
 
     def test_unreadable_answer_is_incomplete_not_clean(self):
         for answer in ("", "No problems found.", claim(), "[]"):
             report = self.run_with(answer)
-            self.assertEqual((report["status"], len(report["coverage"]["problems"])), ("INCOMPLETE", 3), answer)
+            self.assertEqual((report["status"], len(report["coverage"]["problems"])), ("INCOMPLETE", 4), answer)
 
-    def test_failed_second_reading_keeps_the_finding_and_says_so(self):
-        report = self.run_with(claim() + DONE, judge="sorry")
-        self.assertEqual(report["findings"][0]["second_reading"], "not checked")
-        self.assertEqual(report["status"], "INCOMPLETE")
+    def test_confirmed_needs_two_separate_readings(self):
+        def ask(system, prompt):
+            wide = "\n".join([claim(), claim(line=3), claim(cwe="CWE-306")]) + DONE  # says the same thing twice
+            return (wide if prompt.endswith(cr.WIDE) else claim() + DONE if cr.LENSES["input"] in prompt else '{"done":true}'), 0.001
+        report = cr.review(self.root, ask)
+        self.assertEqual([(f["cwe"], f["votes"], f["confirmed"]) for f in report["findings"]], [("CWE-78", 2, True), ("CWE-306", 1, False)])
+        self.assertEqual([f["votes"] for f in cr.review(self.root, ask, close=False)["findings"]], [1, 1])
 
-    def test_second_reading_can_drop_note_or_merge(self):
-        drop = self.run_with(claim() + DONE, judge='{"id":1,"verdict":"drop","reason":"safe"}' + DONE)
-        self.assertEqual((drop["findings"], drop["rejected"][0]["reason"]), ([], "safe"))
-        note = self.run_with(claim() + DONE, judge='{"id":1,"verdict":"true","cwe":"CWE-613"}' + DONE)
-        self.assertEqual((note["findings"], len(note["notes"])), ([], 1))
-        two = claim() + "\n" + claim(cwe="CWE-306") + DONE
-        both = self.run_with(two, judge='{"id":1,"verdict":"true","same_as":2}\n{"id":2,"verdict":"true","same_as":1}' + DONE)
-        self.assertEqual(len(both["findings"]), 2, "two items that point at each other must not both vanish")
+    def test_advice_or_low_severity_from_one_reading_is_a_note(self):
+        for change in ({"cwe": "CWE-613"}, {"severity": "LOW"}):
+            def ask(system, prompt):
+                return (claim(**change) + DONE if prompt.endswith(cr.WIDE) else '{"done":true}'), 0.001
+            report = cr.review(self.root, ask)
+            self.assertEqual((report["findings"], len(report["notes"])), ([], 1), change)
+            self.assertEqual(len(self.run_with(claim(**change) + DONE)["findings"]), 1, change)
 
     def test_every_line_is_in_exactly_one_pack(self):
         files = {f"f{n}.py": [f"line {i}" for i in range(n * 37)] for n in range(1, 9)}
@@ -99,15 +99,6 @@ class Review(unittest.TestCase):
         self.assertLessEqual(sum(spent), 0.05)
         self.assertEqual(report["status"], "INCOMPLETE")
         self.assertIn("spend cap", report["coverage"]["problems"][0])
-
-    def test_app_wide_gap_is_one_finding(self):
-        gap = {"cwe": "CWE-352", "votes": 1, "title": "", "severity": "MEDIUM"}
-        merged = cr.group([{**gap, "file": "a.html", "line": 3}, {**gap, "file": "b.html", "line": 9}, {**gap, "file": "app.py", "line": 1}])
-        self.assertEqual((len(merged), merged[0]["file"], merged[0]["also_at"]), (1, "app.py", ["a.html:3", "b.html:9"]))
-
-    def test_repeats_in_one_file_are_listed_together_but_injections_are_not(self):
-        rows = [{"cwe": cwe, "votes": 1, "title": "", "severity": "HIGH", "file": "a.py", "line": line} for cwe in ("CWE-532", "CWE-89") for line in (10, 50)]
-        self.assertEqual([(r["cwe"], r["line"], r.get("also_at")) for r in cr.group(rows)], [("CWE-532", 10, ["a.py:50"]), ("CWE-89", 10, None), ("CWE-89", 50, None)])
 
     def test_control_characters_are_removed(self):
         report = self.run_with(claim(title="bad\u001b[31m\u202etitle") + DONE)
