@@ -98,7 +98,7 @@ class Review(unittest.TestCase):
             (self.root / name).write_text("secret = 'abc'\n")
         (self.root / "data.json").write_text("{}")
         (self.root / "LICENSE").write_text("MIT")
-        (self.root / "blob.bin").write_bytes(b"\0\1")
+        (self.root / "blob.bin").write_bytes(b"\0\xff")
         (self.root / "key.py").write_text("k = '" + "A" * 5000 + "'; os.system(input())\n")
         report = self.run_with('{"done":true}')
         self.assertEqual((report["coverage"]["files_read"], report["status"]), (7, "COMPLETE"))
@@ -126,6 +126,7 @@ class Review(unittest.TestCase):
         (self.root / "server.js").write_text("/** @license MIT, My Shop 1.0.0 */\n" + shop)
         (self.root / "react.js").write_text("/*! React shop 1.0.0 | MIT licence */\n" + shop)
         (self.root / "wide.js").write_text(shop, encoding="utf-16")
+        (self.root / "zero.js").write_text("const SEPARATOR = '\0';\n" + shop)
         seen = []
 
         def ask(system, prompt):
@@ -133,13 +134,13 @@ class Review(unittest.TestCase):
             return '{"done":true}', 0.001
         report = cr.review(self.root, ask, model=ALL)
         self.assertEqual((report["status"], report["coverage"]["left_out"]), ("COMPLETE", []))
-        for name in [*names, "server.js", "react.js", "wide.js", "app.py"]:
+        for name in [*names, "server.js", "react.js", "wide.js", "zero.js", "app.py"]:
             self.assertIn(f"=== {name} ===", seen[0])
-        self.assertEqual(seen[0].count("req.query.host"), len(names) + 3)
+        self.assertEqual(seen[0].count("req.query.host"), len(names) + 4)
 
     def test_source_that_was_not_read_is_never_complete(self):
         packed = "var a=1;" * 2000 + "\n"
-        for name, content in (("main.js", packed.encode()), ("huge.py", b"a = 1\n" * 80_000), ("odd.js", b"exec(host)\0\n")):
+        for name, content in (("main.js", packed.encode()), ("huge.py", b"a = 1\n" * 80_000), ("odd.js", b"exec(host)\0\x80\n")):
             path = self.root / name
             path.write_bytes(content)
             report = self.run_with('{"done":true}')

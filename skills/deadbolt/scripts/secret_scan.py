@@ -13,7 +13,7 @@ import sys
 import warnings
 from pathlib import Path
 
-from code_review import own_files
+from code_review import decode, own_files
 
 try:
     import tomllib
@@ -212,10 +212,11 @@ def scan_tree(root, label, findings, seen, incomplete, vendored_rules, global_al
         except OSError as error:
             incomplete.append(f"unreadable: {path}: {error.strerror}")
             continue
-        if b"\x00" in data[:4096]:
+        text = decode(data)
+        if text is None:
             continue
         scanned += 1
-        scan_text(data.decode("utf-8", errors="replace"), f"{label}:{path}", findings, seen, vendored_rules, global_allowlists)
+        scan_text(text, f"{label}:{path}", findings, seen, vendored_rules, global_allowlists)
     if not scanned:
         incomplete.append(f"no readable files in {root}")
     return scanned

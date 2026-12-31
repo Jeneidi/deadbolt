@@ -101,6 +101,18 @@ def is_library(name, text):
     return bool(known) and len(text) > 20_000 and bool(re.search(re.escape(known[1]) + r"[^\n]{0,80}\bv?\d+\.\d+", text[:1500], re.I))
 
 
+def decode(raw):
+    """Text of a file, or None if it is binary. A stray zero byte in readable text does not make it binary: it is shown as \\0."""
+    if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return raw.decode("utf-16", errors="replace")
+    if b"\0" not in raw[:8000]:
+        return raw.decode("utf-8", errors="replace")
+    try:
+        return raw.decode("utf-8").replace("\0", "\\0")
+    except UnicodeDecodeError:
+        return None
+
+
 def installed(folder):
     """Folders of dependencies and of generated output, by name and, where the name alone is not enough, by what is in them."""
     name = folder.name.lower()
@@ -153,14 +165,13 @@ def collect(root):
             except OSError as error:
                 unread.append((clean(rel), f"unreadable: {error.strerror}"))
                 continue
-            wide = raw[:2] in (b"\xff\xfe", b"\xfe\xff")
-            if not wide and b"\0" in raw[:8000]:
+            text = decode(raw)
+            if text is None:
                 if kind in CODE:
                     unread.append((clean(rel), "source file with binary content"))
                 else:
                     other[f"{clean(kind)} (binary)"] += 1
                 continue
-            text = raw.decode("utf-16" if wide else "utf-8", errors="replace")
             if kind in SCRIPTS and (PACKED.search(name) and is_packed(text) or is_library(name, text)):
                 left_out.append(clean(rel))
                 continue

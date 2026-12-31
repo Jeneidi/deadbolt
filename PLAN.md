@@ -237,3 +237,6 @@ Reported whatever they show: F3, precision and recall with intervals, apps by pe
 No new blind check: the triage works as before, and round 4 already showed that it follows the labels, not the truth.
 
 One run. Spend cap $15 at list price for this round, development included. About $1.60 is spent when this is written.
+
+## Amendment while the rivals were still running, before anything was scored
+Two of the 17 apps came out INCOMPLETE for one source file each that holds a stray zero byte and so was taken for binary. Such a file is now read if it is otherwise valid text (the secret scan passed over such files without a word, and now reads them too). Only the names in the coverage list were looked at. The rule adds those two files and changes nothing else in the 17 apps. Both apps were read again.
