@@ -172,6 +172,19 @@ def arm_old(root, ask, again=0):
         return retry(lambda: agent(root, prompt, ("--add-dir", str(skill))))
 
 
+def arm_old_equal(root, ask):
+    """The old skill at equal cost: whole runs, starting with the one of `old`, until they have cost at least what Deadbolt spent on this app."""
+    results = root.parent.parent / "results"
+    spend = json.loads((results / "readings" / f"{root.name}.json").read_text())["cost_usd"]
+    first = json.loads((results / "old" / f"{root.name}.json").read_text())
+    rounds, info = [(first["findings"], first["cost_usd"])], {"status": first["info"]["status"]}
+    while sum(cost for _, cost in rounds) < spend and len(rounds) < 60 and info["status"] == "COMPLETE":
+        findings, cost, info = arm_old(root, ask, again=len(rounds))
+        rounds.append((findings, cost))
+    merged = code_review.merge([(f"run {number}", findings) for number, (findings, _) in enumerate(rounds, 1)])
+    return merged, sum(cost for _, cost in rounds), {**info, "rounds": len(rounds)}
+
+
 def arm_agent(root, ask):
     """The benchmark's own published prompt for a file-reading agent, with the shorter answer format."""
     base = root.parent.parent / "rvb/llm-bench"
@@ -182,7 +195,7 @@ def arm_agent(root, ask):
     return retry(lambda: agent(root, text + "\n\n" + ANSWER))
 
 
-ARMS = {"readings": arm_readings, "plain": arm_plain, "plain-equal": arm_plain_equal, "old": arm_old, "agent": arm_agent}
+ARMS = {"readings": arm_readings, "plain": arm_plain, "plain-equal": arm_plain_equal, "old": arm_old, "old-equal": arm_old_equal, "agent": arm_agent}
 
 
 def run(args):

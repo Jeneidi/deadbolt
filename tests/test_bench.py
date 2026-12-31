@@ -40,6 +40,19 @@ class Scores(unittest.TestCase):
             claims, cost, info = bench.arm_plain(Path(folder), lambda system, prompt: (row + row + '{"done":true}', 0.01), spend=0.025)
         self.assertEqual((claims[0]["by"], round(cost, 3), info["rounds"]), (["wide", "repeat 2", "repeat 3"], 0.03, 3))
 
+    def test_old_skill_is_repeated_until_it_cost_as_much(self):
+        import json
+        import tempfile
+        from unittest import mock
+        claim = {"file": "a.py", "line": 1, "cwe": "CWE-94"}
+        with tempfile.TemporaryDirectory() as folder:
+            for arm, cost in (("readings", 0.05), ("old", 0.02)):
+                (Path(folder) / "results" / arm).mkdir(parents=True)
+                (Path(folder) / "results" / arm / "app.json").write_text(json.dumps({"findings": [claim], "cost_usd": cost, "info": {"status": "COMPLETE"}}))
+            with mock.patch.object(bench, "arm_old", return_value=([claim], 0.02, {"status": "COMPLETE"})):
+                claims, cost, info = bench.arm_old_equal(Path(folder) / "repos/app", None)
+        self.assertEqual((claims[0]["by"], round(cost, 2), info["rounds"]), (["run 1", "run 2", "run 3"], 0.06, 3))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -116,11 +116,11 @@ Rounds 1 and 2 used F3. F3 rises whenever a claim with a chance of about 6% or m
 1. `readings+triage`: Deadbolt.
 2. `plain-equal`: the plain prompt with the whole app, asked again and again and merged until it has cost at least as much as Deadbolt on that app. Also only its claims made by at least 2, 3, 4 and 5 rounds. The version with the best F1 on the test itself is the rival that counts.
 3. `plain`: the plain prompt once.
-4. `old`: the published skill (`bca56dc`), run once, and a second time merged if the money allows.
+4. `old`: the published skill (`bca56dc`), run once. `old-equal`: run again and merged until it has cost at least as much as Deadbolt on that app, if the money allows. (Changed from "a second time" while Deadbolt was still reading and before anything was scored.)
 5. All tools whose results ship with the benchmark for all 24 apps, whatever they show, and Semgrep.
 
 ## What counts as a win
-The 95% interval of the F1 difference is above zero against every version of `plain-equal`, against `plain` and against `old`. The interval resamples 14 groups: 4 apps and 10 business domains.
+The 95% interval of the F1 difference is above zero against every version of `plain-equal`, against `plain`, `old` and `old-equal`. The interval resamples 14 groups: 4 apps and 10 business domains.
 
 Parts removed, reported whatever they show: Deadbolt's readings without the triage (all claims, and claims made by at least 2 readings), the triage on the plain prompt's claims, and the strict triage.
 
