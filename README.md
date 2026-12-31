@@ -1,9 +1,10 @@
 # Deadbolt
 
-Deadbolt is a Claude Code and Codex skill for checking a website before launch. It reads every source file for security holes, scans for exposed keys, checks access controls and tests for prompt injection.
+Deadbolt is a Claude Code and Codex skill for checking a website before launch. It reads the app's own source for security holes, scans for exposed keys, checks access controls and tests for prompt injection.
 
-**Measured:** on 27 public apps it was not tuned on, 50% of the code review's findings match a labelled hole. For the same prompt without Deadbolt's triage it is 30%, for the previous version 45%.
-It finds 46% of the 1,042 labelled holes. The plain prompt finds 52%, the previous version 36%.
+**Measured:** on 17 public apps it was not tuned on, the code review found 40% of the 737 labelled holes. The previous version found 24%, or 31% when it was repeated for at least the same money.
+47% of its findings match a label. For the previous version that is 39%, or 35% repeated. The same prompt without Deadbolt's triage finds 50% of the holes, but only 23% of what it reports matches one.
+Most of the gain comes from generated apps. On the 4 large apps written by people it found 18% of the holes, no more than the repeated previous version.
 
 <p align="center">
   <picture>
@@ -42,45 +43,65 @@ The [skill](skills/deadbolt/SKILL.md) guides the rest of the audit. Confirm owne
 
 1. A model reads the whole app and lists every weakness it sees.
 2. A claim counts only if the code it quotes is really in the file.
-3. The triage, a small model trained on 56,564 claims about 176 other apps, gives each claim the chance that it matches what reviewers reported. Likely claims become the findings. The rest go to a second list, so nothing is hidden.
+3. The triage, a small model trained on 64,992 claims about 186 other apps, gives each claim the chance that it matches what reviewers reported. Likely claims become the findings. The rest go to a second list, and claims about tests, migrations and docs to a third, so nothing is hidden.
 
-Files that were not read, failed or damaged answers and a reached spend cap make the result `INCOMPLETE`. Files that are not source are counted by type.
+**What it does not read.** Installed or generated code is left out and listed: folders such as `node_modules` and `.next`, a `vendor`, `env` or `coverage` folder that holds the file its tool leaves there, minified files that say so in their name, and copies of well-known libraries with their own banner. Data, images, styles and texts are not source and are counted by type.
+A name or a licence comment alone never makes it skip a file. Any other source file that was not read (over 400 kB, unreadable, a link, bundled code without a sign of it in the name) makes the result `INCOMPLETE`, and so do failed or damaged answers and a reached spend cap. That happened on 3 of the 17 test apps.
 
 ```sh
 python3 skills/deadbolt/scripts/code_review.py --path YOUR_APP --max-usd 1 --text
 ```
 
-It sends your source to the model behind the logged-in `claude` command. In the test an app cost $0.05 on average with Claude Haiku 5.5. In the shell runner it is off until you add `--code-review`.
+It sends your source to the model behind the logged-in `claude` command. In the test an app cost $0.10 on average with Claude Haiku 5.5. In the shell runner it is off until you add `--code-review`.
 
 ### How good is it?
 
-The apps, their labelled holes and the scorer come from the public [RealVuln benchmark](https://github.com/kolega-ai/Real-Vuln-Benchmark). F1 is the primary measure here: it balances holes found against false alarms. F3 is the benchmark's own main score and favours long lists.
+The apps, their labelled holes and the scorer come from the public [RealVuln benchmark](https://github.com/kolega-ai/Real-Vuln-Benchmark). F1 is the primary measure here: it balances holes found against false alarms. F3 is the benchmark's own main score and favours long lists. The first two versions were judged on F3 and missed their goals. The measure was changed to F1 before the third test, and on F3 the plain prompt still beats Deadbolt.
 
-| Final test, 27 apps, 1,042 holes | F1 | F3 | Findings that match a label | Holes found | Cost |
+| Final test, 17 apps, 737 holes | F1 | F3 | Findings that match a label | Holes found | Cost |
 |---|---|---|---|---|---|
-| GPT Daybreak Blue agent, saved result | 0.621 | 0.659 | 58% | 67% | $153.30 |
-| Kolega DevSec Max, saved result | 0.552 | 0.788 | 40% | 88% | not stated |
-| **Deadbolt** | 0.478 | 0.463 | 50% | 46% | $1.30 |
-| DeepSeek V4.1 Flash agent, saved result | 0.439 | 0.432 | 45% | 43% | $1.96 |
-| Previous Deadbolt | 0.402 | 0.372 | 45% | 36% | $1.33 |
-| Plain prompt, claims it calls medium or worse | 0.397 | 0.473 | 33% | 50% | $1.30 |
-| Claude Sonnet 5 agent, saved result | 0.397 | 0.381 | 42% | 38% | $39.00 |
-| Plain prompt, without the triage | 0.381 | 0.486 | 30% | 52% | $1.30 |
-| Tracehunt Lite, saved result | 0.367 | 0.599 | 25% | 71% | $6.68 |
+| **Deadbolt** | 0.431 | 0.405 | 47% | 40% | $1.69 |
+| DeepSeek V4.1 Flash agent, saved result | 0.396 | 0.355 | 46% | 35% | $1.65 |
+| GPT Daybreak Blue agent, saved result | 0.375 | 0.357 | 40% | 35% | $158.42 |
+| Tracehunt Lite, saved result | 0.360 | 0.511 | 26% | 57% | $2.64 |
+| Kolega DevSec Max, saved result | 0.352 | 0.663 | 22% | 85% | not stated |
+| Plain prompt, only medium or worse, no test files | 0.334 | 0.434 | 26% | 47% | $1.69 |
+| Previous Deadbolt, repeated to cost at least as much | 0.324 | 0.309 | 35% | 31% | $2.14 |
+| Claude Sonnet 5 agent, saved result | 0.316 | 0.288 | 36% | 28% | $45.00 |
+| Plain prompt, without the triage | 0.312 | 0.445 | 23% | 50% | $1.69 |
+| Previous Deadbolt, run once | 0.297 | 0.251 | 39% | 24% | $0.87 |
 
 Kolega publishes the benchmark, and its tool is in it.
 
-- Against the plain prompt at the same cost, F1 rose by 0.097 (95% interval 0.079 to 0.114). Against the previous version it rose by 0.076 (0.034 to 0.117). That met the [goal set before the test](PLAN.md).
-- The price is recall. The triage moves 1 in 8 of the labelled holes the prompt found to the second list. F3 falls by 0.024 (0.006 to 0.045).
-- On the 8 apps written by people, up to 1.6 million characters, every number is much lower: 23% of the holes found, 25% of the findings match. There the lead over the previous version is not clear (0.019, -0.025 to 0.066).
-- **The triage learned what reviewers write down, not what is true.** A stronger model checked claims without a label, blind. It accepted 13 of 20 from the findings and 14 of 20 from the second list. It also accepted 8 of 11 labelled findings and none of 10 safe places.
-- Semgrep has saved results for 19 of the 27 apps. It found 12% of their holes, Deadbolt 54%.
-- Three earlier versions missed the goals set for them. All rounds are in [`bench/`](bench/README.md).
+- F1 rose by 0.120 against the plain prompt (95% interval 0.094 to 0.141), by 0.097 against its best simple filter (0.074 to 0.116) and by 0.107 against the repeated previous version (0.064 to 0.153). That met the [goal set before the test](PLAN.md).
+- The price is recall. The triage moves 1 in 5 of the labelled holes the prompt found to the second list. F3 falls by 0.040 (0.019 to 0.063).
+- In the test before this one, on 27 other apps, GPT Daybreak Blue (F1 0.621) and Kolega DevSec Max (0.552) did better than Deadbolt (0.478). Which tool is best depends on the apps. Here the lead over GPT Daybreak Blue is not clear (0.056, -0.035 to 0.137), and the one over DeepSeek is small (0.035, 0.003 to 0.067).
+- **The triage learned what reviewers write down, not what is true.** In that earlier test a stronger model checked claims without a label, blind. It accepted 13 of 20 from the findings and 14 of 20 from the second list.
+- Semgrep has saved results for 7 of the 17 apps. It found 14% of their holes, Deadbolt 56%.
+
+**Apps written by people are much harder.** The 4 in the test are Java apps of 3 to 4 million characters:
+
+| 4 apps by people, 191 holes | F1 | F3 | Findings that match a label | Holes found | Cost |
+|---|---|---|---|---|---|
+| GPT Daybreak Blue agent, saved result | 0.219 | 0.185 | 29% | 18% | $49.43 |
+| DeepSeek V4.1 Flash agent, saved result | 0.199 | 0.168 | 26% | 16% | $0.52 |
+| **Deadbolt** | 0.197 | 0.186 | 21% | 18% | $0.96 |
+| Previous Deadbolt, repeated to cost at least as much | 0.194 | 0.185 | 21% | 18% | $1.11 |
+| Tracehunt Lite, saved result | 0.191 | 0.258 | 14% | 28% | $0.45 |
+| Kolega DevSec Max, saved result | 0.173 | 0.434 | 10% | 70% | not stated |
+| Plain prompt, only medium or worse, no test files | 0.170 | 0.269 | 12% | 31% | $0.96 |
+| Plain prompt, without the triage | 0.152 | 0.273 | 10% | 34% | $0.96 |
+| Previous Deadbolt, run once | 0.135 | 0.096 | 28% | 9% | $0.19 |
+| Claude Sonnet 5 agent, saved result | 0.116 | 0.115 | 12% | 12% | $19.12 |
+
+There Deadbolt clearly beats only the plain prompt and the Claude Sonnet 5 agent. Its leads over the severity filter (0.027, -0.007 to 0.059) and the previous version (0.062, -0.007 to 0.119; repeated 0.003, -0.027 to 0.035) are not proven, and DeepSeek does as well for about half the money. Against one run of the previous version it finds twice as many holes, with a smaller share of its findings right (21% against 28%). The 8 such apps of the test before gave the same picture: 23% of the holes against 16%, 25% of the findings right against 35%.
+
+All five rounds, also the three that missed their goals, are in [`bench/`](bench/README.md).
 
 ## Limits and safety
 
-- The code review misses more than half of the known holes, and 7 of 10 in access control (it found 59 of 206). A short or empty list does not mean the app is safe.
-- Check every finding by hand, and look through the second list. Cross-site scripting needs most care: the triage moved 12 of the 25 labelled holes of that kind there. The test covered apps in Python, TypeScript and Java, 19 of them generated by AI tools with holes put in. Many of the others are public practice apps that the model may have seen in training.
+- The code review misses 6 of 10 known holes, and 5 of 6 in access control (it found 32 of 199). A short or empty list does not mean the app is safe.
+- Check every finding by hand, and look through the second list. In the test before this one the triage moved 12 of 25 labelled cross-site scripting holes there. The tests covered apps in Python, TypeScript and Java. 13 of the 17 were generated by AI tools with holes put in. One run only.
 - The triage may not help on kinds of apps it has not seen. In an earlier round, trained on almost no generated apps, it gave no gain on them.
 - Only test sites you own or have permission to test. Prefer staging. Live injection tests, mutating requests and active discovery with Dalfox or ffuf require explicit `--aggressive` consent.
 - Inspect build scripts before running them. The runner can execute the project's build and copy output into its report. Check for sensitive data before sharing.

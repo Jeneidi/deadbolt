@@ -33,6 +33,15 @@ class Scores(unittest.TestCase):
         trained = set(json.loads(gzip.decompress((bench.HERE / "readings-train.json.gz").read_bytes())))
         self.assertEqual(trained, set(sum((split[part] for part in ("dev", "round1", "round2", "round3", "round4")), [])))
 
+    def test_a_path_without_its_first_folders_is_completed(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            for name in ("shop/app/a.py", "shop/app/b.py", "old/app/b.py"):
+                (Path(folder) / name).parent.mkdir(parents=True, exist_ok=True)
+                (Path(folder) / name).write_text("x")
+            got = [bench.full_path(Path(folder), file) for file in ("app/a.py", "app/b.py", "shop/app/b.py", "p.py")]
+        self.assertEqual(got, ["shop/app/a.py", "app/b.py", "shop/app/b.py", "p.py"])
+
     def test_endings_pick_from_the_same_reading(self):
         import json
         import tempfile

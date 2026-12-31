@@ -218,6 +218,19 @@ def tools(data):
     return NormalisedFinding, normalise_path, SemgrepParser, matcher
 
 
+@functools.lru_cache
+def paths(folder):
+    return frozenset(p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file())
+
+
+def full_path(folder, file):
+    """Some agents leave out the first folders of a path. If exactly one file of the app ends like that, it is the one they mean."""
+    if file in paths(folder):
+        return file
+    ends = [p for p in paths(folder) if p.endswith("/" + file)]
+    return ends[0] if len(ends) == 1 else file
+
+
 def matched(data, name, arm):
     """Match one app's findings to its labels with the benchmark's own matcher."""
     NormalisedFinding, normalise_path, SemgrepParser, matcher = tools(data)
@@ -233,6 +246,8 @@ def matched(data, name, arm):
         findings = SemgrepParser(arm, repo_slug=name).parse(str(files[0]))
         metrics = sorted((data / "rvb/scan-results" / name / arm).glob("*.metrics.json"))
         cost = (json.loads(metrics[0].read_text()).get("cost_usd") or 0) if metrics else 0
+    for finding in findings:
+        finding.file = full_path(data / "repos" / name, finding.file)
     return matcher.match_findings(findings, truth), cost
 
 

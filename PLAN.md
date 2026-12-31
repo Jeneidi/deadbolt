@@ -240,3 +240,20 @@ One run. Spend cap $15 at list price for this round, development included. About
 
 ## Amendment while the rivals were still running, before anything was scored
 Two of the 17 apps came out INCOMPLETE for one source file each that holds a stray zero byte and so was taken for binary. Such a file is now read if it is otherwise valid text (the secret scan passed over such files without a word, and now reads them too). Only the names in the coverage list were looked at. The rule adds those two files and changes nothing else in the 17 apps. Both apps were read again.
+
+## Round 5 result: the win rule was met
+`bench/results-test.json`, 17 apps, 737 labelled holes. Deadbolt reached F1 0.431 for $1.69.
+
+| Against | F1 | Difference | 95% interval |
+|---|---|---|---|
+| Plain prompt | 0.312 | +0.120 | 0.094 to 0.141 |
+| Plain prompt, MEDIUM or worse, no test files | 0.334 | +0.097 | 0.074 to 0.116 |
+| Old skill, once | 0.297 | +0.134 | 0.084 to 0.184 |
+| Old skill, repeated for $2.14 | 0.324 | +0.107 | 0.064 to 0.153 |
+| The same, claims made by at least 2 runs | 0.144 | +0.287 | 0.192 to 0.391 |
+
+- Precision against the old skill run once: +0.084 (0.015 to 0.150). Recall: +0.157 (0.107 to 0.206).
+- F3 fell by 0.040 (0.019 to 0.063) against the plain prompt.
+- On the 4 apps written by people only the lead over the plain prompt is clear. The repeated old skill is as good there (0.194 against 0.197).
+- `reading+domain` reached 0.434, so the business domain does not matter.
+- Changed after scoring: paths that lack the first folder are now completed for every method. The old skill had left it out for a whole app, and DeepSeek for two. Before that the old skill had F1 0.270 (repeated: 0.301) and DeepSeek 0.342. Deadbolt's own score is the same either way.
