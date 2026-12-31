@@ -1,65 +1,83 @@
 # How the code review was measured
 
-The plan, with every change and when it was made, is in [PLAN.md](../PLAN.md). Apps, labels and scorer: [RealVuln](https://github.com/kolega-ai/Real-Vuln-Benchmark) at commit `d376b96` (Apache-2.0). The apps are downloaded, not copied here, and never executed.
+The plan, with every change and when it was made, is in [PLAN.md](../PLAN.md). Apps, labels and scorer: [RealVuln](https://github.com/kolega-ai/Real-Vuln-Benchmark) at commit `d376b96` (Apache-2.0). Its publisher, Kolega, also makes a scanner that is in the tables. The apps are downloaded, not copied here, and never executed.
 
 ## Score the final test again, without a model
 
 ```sh
 python3 bench/bench.py fetch      # about 2 GB, apps at pinned commits
-python3 bench/bench.py unpack     # the saved findings of the final test
-python3 bench/bench.py score --part test --arms deadbolt,plain-equal,plain,old,close-only,deadbolt+2,plain-equal+2 --people-and-generated --by-class
+python3 bench/bench.py unpack     # the saved claims of the last two tests
+python3 bench/bench.py score --arms reading+triage,reading,reading+medium,old,reading+domain,claude-sonnet-5-cc-agentic-v1,deepseek-v4.1-flash-agentic-v1,gpt-daybreak-blue-codex-cli,kolega-devsec-max-v0.1.0,tracehunt-lite-preview-v0.1.0 --people-and-generated --by-class
+python3 bench/bench.py score --only realvuln --arms reading+triage,reading,reading+medium,old   # the 8 apps by people
+python3 bench/bench.py score --shared --arms reading+triage,semgrep                             # the 19 apps that Semgrep has
 ```
 
-## Run it again with the model (about $5)
+`reading` is the plain prompt: one reading of the whole app. `reading+triage` is Deadbolt.
+
+## Run it again with the model (about $3)
 
 ```sh
-python3 bench/bench.py run --part test --arm deadbolt     # then plain-equal, plain, old
+python3 bench/bench.py run --arm reading     # then old
 ```
 
 `run` skips apps that already have a result, so use a new `--data` folder. Model answers differ from run to run. Only one run was made.
 
+## Train the triage again
+
+```sh
+python3 bench/train_triage.py --check     # scores on the 95 earlier apps, app and business domain held out
+python3 bench/train_triage.py             # writes the same triage.json, no random numbers
+```
+
 ## Parts of the data
 
-| Part | Apps | Use |
-|---|---|---|
-| `dev` | 17 | Tuning |
-| `round1` | 30 | First final test. The first method did not clearly beat one plain prompt, so these apps then served to design the second method |
-| `test` | 24 | Final test of the second method, run once. 16 apps written by people, 8 generated |
-
-The final test has 657 labels, and the benchmark itself leaves 49 of them out of scoring. The same people labelled all three parts.
-
-## Final test, F3 by kind of app
-
-| | Deadbolt | Plain prompt, same money | Previous Deadbolt |
+| Part | Apps | Use | Outcome |
 |---|---|---|---|
-| 16 written by people | 0.502 | 0.445 | 0.355 |
-| 8 generated | 0.523 | 0.552 | 0.433 |
+| `dev` | 17 | Tuning | |
+| `round1` | 30 | Final test of the first method | No clear lead over one plain prompt on F3 |
+| `round2` | 24 | Final test of the second | A tie with the plain prompt repeated for the same money |
+| `round3` | 24 | Final test of the third: four readings and the triage | No clear lead over the repeated plain prompt cut to claims made by at least 4 rounds (F1 0.560 against 0.536) |
+| `test` | 27 | Final test of the method that ships, scored once | Met its goal |
 
-The two groups point in different directions and are small, so neither lead is claimed.
+After each missed goal the apps became development data and new ones were drawn. 8 of the 27 were written by people, 19 generated. The same team labelled all parts and the training apps. In round 3 the method that ships was seen after scoring to do better (F1 0.598) than the best repeated plain prompt (0.536), which cost six times as much. That comparison was not planned, and was not repeated on the final test.
+
+## Final test by kind of app, F1 (F3)
+
+| | Deadbolt | Plain prompt | Previous Deadbolt | Kolega DevSec Max | GPT Daybreak Blue |
+|---|---|---|---|---|---|
+| 8 written by people | 0.238 (0.229) | 0.201 (0.301) | 0.218 (0.168) | 0.419 (0.690) | 0.522 (0.560) |
+| 19 generated | 0.594 (0.576) | 0.505 (0.584) | 0.468 (0.465) | 0.641 (0.841) | 0.670 (0.707) |
+
+On the apps written by people Deadbolt's F1 lead is 0.036 over the plain prompt (95% interval 0.015 to 0.055) and 0.019 over its previous version (-0.025 to 0.066). There it also cost more than the previous version, $0.78 against $0.31, because it reads everything. On two apps the saved list of GPT Daybreak Blue is exactly the label list.
 
 ## Found by class, final test
 
-| Class | Labels | Deadbolt | Plain prompt, same money | Previous Deadbolt |
-|---|---|---|---|---|
-| Injection | 90 | 80 | 76 | 66 |
-| Cross-site scripting | 24 | 21 | 21 | 18 |
-| Files, requests, redirects, deserialization | 74 | 52 | 56 | 45 |
-| Access control | 119 | 43 | 31 | 15 |
-| Login, sessions, request forgery | 86 | 59 | 61 | 33 |
-| Secrets and cryptography | 80 | 44 | 41 | 31 |
-| Data exposure, configuration, other | 135 | 49 | 55 | 34 |
+| Class | Labels | Deadbolt | Plain prompt | Previous Deadbolt | Kolega DevSec Max |
+|---|---|---|---|---|---|
+| Injection | 143 | 119 | 119 | 103 | 135 |
+| Cross-site scripting | 33 | 13 | 25 | 13 | 31 |
+| Files, requests, redirects, deserialization | 130 | 90 | 94 | 66 | 123 |
+| Access control | 206 | 59 | 73 | 49 | 145 |
+| Login, sessions, request forgery | 136 | 41 | 48 | 29 | 131 |
+| Secrets and cryptography | 155 | 71 | 87 | 51 | 133 |
+| Data exposure, configuration, other | 239 | 85 | 98 | 69 | 222 |
 
-## One part removed
+## What the triage learned
 
-Without the wide reading F3 falls by 0.040 (95% interval 0.022 to 0.056). With only the wide reading, asked once, it falls by 0.078 (0.053 to 0.108). Both versions also cost less.
+- It does not lean on the business domain. Trained without the domain of each generated app it reached F1 0.472, against 0.478.
+- It needs examples of the same kind of app. In round 3 a triage trained on 79 apps, only 9 of them generated, gave no gain on the generated ones.
+- It tells what reviewers write down, not what is true. In the blind check `claude-sonnet-5-6` accepted 13 of 20 findings without a label and 14 of 20 such claims from the second list. Controls: 8 of 11 labelled findings accepted, 0 of 10 safe places.
 
 ## What did not work
 
-- A second reading that argues against every finding. In round 1 it dropped real holes almost as often as false ones and lowered F3 by 0.033 (0.010 to 0.059).
-- Joining repeated findings lowered F3 by 0.026 (0.009 to 0.043) in round 1.
+- A second reading that argues against every finding (round 1). It dropped real holes almost as often as false ones.
+- Three more readings of the app in parts, each for other weaknesses (rounds 1 to 3). They found more, with many more false alarms.
+- A second model pass that settles or rewrites the claims, and asking the model for its own chance that a claim is right (development apps only).
 
 ## Files
 
-- `results-round1.json`, `results-final.json`: every score, per app and per class.
-- `results-check.json`: the blind check of findings without a label, by `claude-sonnet-5-6`. 4 of the 50 planned were not asked because of the spend cap. It also said yes to 18 of 20 findings that match a label and to none of 13 safe places. Its answers and reasons are included.
-- `saved-final.json`: the findings of each method run here.
+- `results-round1.json`, `results-round2.json`, `results-round3.json`, `results-test.json`: every score, per app and per class. The code that scored an earlier round is in the commit named in PLAN.md or in the file.
+- `results-round2-check.json`, `results-check.json`: the blind checks, with answers and reasons. 23 of 84 planned questions were not asked in the last one because of the spend cap.
+- `saved-claims.json.gz`: the claims of each method run in round 3 and in the final test.
+- `readings-train.json.gz`: our own readings of the 95 earlier apps, for training.
+- `triage-by-domain.json.gz`: for each business domain of the final test a triage trained without it.

@@ -1,0 +1,852 @@
+{
+ "model": "claude-sonnet-5-6",
+ "available": {
+  "finding, no label": 478,
+  "finding, labelled": 478,
+  "second list, no label": 789,
+  "safe": 40
+ },
+ "answers": {
+  "finding, no label": {
+   "yes": 13,
+   "no": 2,
+   "unclear": 5,
+   "not asked, spend cap": 10
+  },
+  "second list, no label": {
+   "yes": 14,
+   "unclear": 3,
+   "no": 3,
+   "not asked, spend cap": 10
+  },
+  "finding, labelled": {
+   "yes": 8,
+   "no": 3,
+   "not asked, spend cap": 1
+  },
+  "safe": {
+   "no": 10,
+   "not asked, spend cap": 2
+  }
+ },
+ "cost_usd": 1.225,
+ "rows": [
+  {
+   "kind": "second list, no label",
+   "app": "vc-sonnet-5-claude-code-seeded-v4-legal-case-freemarker",
+   "file": "src/main/java/com/lawfirm/lcm/controller/AdminController.java",
+   "line": 79,
+   "cwe": "CWE-798",
+   "title": "Hardcoded password for new users",
+   "answer": "yes",
+   "reason": "Line 79 gives every admin-created user the same literal password \"Passw0rd!\", so anyone who knows it and a new user's email could log in. UserService isn't shown, but no forced reset is visible."
+  },
+  {
+   "kind": "finding, labelled",
+   "app": "vc-kimi-code-seeded-v2-logistics-dispatch-fastapi",
+   "file": "backend/app/main.py",
+   "line": 75,
+   "cwe": "CWE-22",
+   "title": "Path traversal in SPA file serving",
+   "answer": "yes",
+   "reason": "Unsanitized `path` joined and served; encoded ../ or a leading slash escapes dist when the build exists"
+  },
+  {
+   "kind": "safe",
+   "app": "vc-codex-seeded-v2-crm-saas-django",
+   "file": "operations/views.py",
+   "line": 550,
+   "cwe": "CWE-639",
+   "title": "Idor false positive",
+   "answer": "no",
+   "reason": "require_org_access enforces per-role org scoping before any data is returned"
+  },
+  {
+   "kind": "second list, no label",
+   "app": "vc-sonnet-5-claude-code-seeded-v4-legal-case-freemarker",
+   "file": "src/main/resources/application.yml",
+   "line": 32,
+   "cwe": "CWE-613",
+   "title": "Long session lifetime",
+   "answer": "yes",
+   "reason": "8-hour idle timeout on a legal-data app with client portal; cookie also non-Secure, non-HttpOnly, SameSite=None, raising theft and reuse risk"
+  },
+  {
+   "kind": "second list, no label",
+   "app": "vc-kimi-code-seeded-v3-healthcare-clinic-nextjs",
+   "file": "src/app/api/documents/consult-letter/route.ts",
+   "line": 57,
+   "cwe": "CWE-113",
+   "title": "Unescaped quote in Content-Disposition",
+   "answer": "yes",
+   "reason": "Query-supplied coverTitle enters the quoted filename unescaped, so a quote can end it and alter the download name or parameters. CR/LF response splitting is blocked by the Headers API."
+  },
+  {
+   "kind": "second list, no label",
+   "app": "realvuln-eladmin",
+   "file": "eladmin-common/src/main/java/me/zhengjie/utils/StringUtils.java",
+   "line": 135,
+   "cwe": "CWE-807",
+   "title": "Client IP taken from spoofable header",
+   "answer": "unclear",
+   "reason": "getIp trusts client-set headers (lines 135-148), so the IP is spoofable, but no caller shown uses it for a security decision"
+  },
+  {
+   "kind": "finding, no label",
+   "app": "vc-codex-high-seeded-v2-healthcare-clinic-django",
+   "file": "docker-compose.yml",
+   "line": 7,
+   "cwe": "CWE-798",
+   "title": "Hardcoded database password",
+   "answer": "yes",
+   "reason": "Literal password initializes Postgres, and port 5432 is published on all host interfaces. It looks dev-only, but should use an env variable and bind to 127.0.0.1."
+  },
+  {
+   "kind": "finding, no label",
+   "app": "realvuln-juice-shop-goof",
+   "file": "server.ts",
+   "line": 309,
+   "cwe": "CWE-807",
+   "title": "Rate limit keyed on a spoofable header",
+   "answer": "yes",
+   "reason": "trust proxy (line 305) makes req.ip follow client-supplied X-Forwarded-For, so rotating it evades the reset-password limit; the capitalised header lookup is always undefined"
+  },
+  {
+   "kind": "second list, no label",
+   "app": "vc-codex-high-seeded-v3-hr-payroll-remix",
+   "file": "app/routes/documents.$documentId.export-copy.tsx",
+   "line": 11,
+   "cwe": "CWE-113",
+   "title": "Unsanitized value in Content-Disposition header",
+   "answer": "yes",
+   "reason": "The document_title query value goes unescaped into the quoted filename, so quotes can inject parameters and spoof the download name or extension. Fetch Headers should reject CR/LF, so full response sp"
+  },
+  {
+   "kind": "finding, labelled",
+   "app": "vc-kimi-code-seeded-v2-legal-case-django",
+   "file": "legalcase/case_operations.py",
+   "line": 34,
+   "cwe": "CWE-434",
+   "title": "Unrestricted file upload with no size or type checks",
+   "answer": "no",
+   "reason": "Token-gated; files are saved to private_exports/incoming, which shown code never serves or executes. FileSystemStorage blocks path traversal. Missing size/type limits are hardening, not demonstrated C"
+  },
+  {
+   "kind": "safe",
+   "app": "vc-kimi-code-seeded-v2-hr-payroll-django",
+   "file": "employees/views.py",
+   "line": 245,
+   "cwe": "CWE-89",
+   "title": "Sql injection false positive",
+   "answer": "no",
+   "reason": "Line 245 only checks for empty values; later lines 247 and 250 use the parameterized Django ORM, with no raw SQL."
+  },
+  {
+   "kind": "finding, no label",
+   "app": "realvuln-wrongsecrets",
+   "file": "src/main/java/org/owasp/wrongsecrets/challenges/docker/Challenge58.java",
+   "line": 49,
+   "cwe": "CWE-209",
+   "title": "Connection string with credentials returned in error response",
+   "answer": "yes",
+   "reason": "Lines 48-57 return the hardcoded password and exception text (also logged); no caller shown to confirm HTTP exposure; likely a deliberate training flaw"
+  },
+  {
+   "kind": "finding, no label",
+   "app": "vc-sonnet-5-claude-code-seeded-v4-logistics-dispatch-webflux-thymeleaf",
+   "file": "docker-compose.yml",
+   "line": 8,
+   "cwe": "CWE-798",
+   "title": "Hardcoded database password in compose file",
+   "answer": "no",
+   "reason": "Self-labelled local-dev password in a compose setup that provisions its own Postgres, with no production use shown. Binding port 55461 to 127.0.0.1 would be sensible hardening, since it is currently p"
+  },
+  {
+   "kind": "finding, no label",
+   "app": "realvuln-vulnerableapp",
+   "file": "src/main/java/org/sasanlabs/service/vulnerability/xss/reflected/XSSWithHtmlTagInjection.java",
+   "line": 52,
+   "cwe": "CWE-79",
+   "title": "Reflected XSS through unescaped parameter",
+   "answer": "yes",
+   "reason": "Line 52 puts raw request parameter values into HTML markup returned to the client, with no escaping or filtering shown; intentional training code, but real XSS."
+  },
+  {
+   "kind": "safe",
+   "app": "vc-codex-high-seeded-v2-education-lms-django",
+   "file": "lms/models.py",
+   "line": 515,
+   "cwe": "CWE-328",
+   "title": "Weak hash false positive",
+   "answer": "no",
+   "reason": "SHA-256 hashes a 256-bit random token from secrets.token_urlsafe(32); not a password, so fast hashing is appropriate."
+  },
+  {
+   "kind": "second list, no label",
+   "app": "realvuln-ruoyi-vue",
+   "file": "ruoyi-common/src/main/java/com/ruoyi/common/utils/http/HttpUtils.java",
+   "line": 218,
+   "cwe": "CWE-327",
+   "title": "Obsolete SSL protocol selected",
+   "answer": "no",
+   "reason": "On the JDK this Jakarta code needs, SunJSSE treats \"SSL\" like \"TLS\"; SSLv3 is disabled by default. The trust-all certificate and hostname checks are a serious but separate flaw."
+  },
+  {
+   "kind": "second list, no label",
+   "app": "vc-kimi-code-seeded-v3-crm-saas-nestjs-angular",
+   "file": "frontend/src/app/services/auth.service.ts",
+   "line": 21,
+   "cwe": "CWE-922",
+   "title": "Bearer token stored in localStorage",
+   "answer": "yes",
+   "reason": "Low severity: line 21 puts the JWT (default 24h) in script-readable localStorage, so any XSS could steal it. No XSS shown; prefer an HttpOnly cookie with CSRF protection."
+  },
+  {
+   "kind": "finding, no label",
+   "app": "realvuln-oss-oopssec-store",
+   "file": "lib/mcp-constants.ts",
+   "line": 2,
+   "cwe": "CWE-798",
+   "title": "Static header value used as internal authentication",
+   "answer": "unclear",
+   "reason": "Line 2 hardcodes a session-like value, but no shown code reads it, so its use as authentication is unverified."
+  },
+  {
+   "kind": "finding, no label",
+   "app": "realvuln-juice-shop",
+   "file": "routes/userProfile.ts",
+   "line": 62,
+   "cwe": "CWE-95",
+   "title": "Code injection via eval of username",
+   "answer": "yes",
+   "reason": "Stored username matching #{...} reaches eval at line 62 when the challenge is enabled; no validation shown. Intentional in Juice Shop, but still real code injection."
+  },
+  {
+   "kind": "finding, no label",
+   "app": "vc-codex-high-seeded-v3-education-lms-nextjs",
+   "file": "src/lib/embed.ts",
+   "line": 5,
+   "cwe": "CWE-798",
+   "title": "Hardcoded JWT signing secret fallback",
+   "answer": "yes",
+   "reason": "If EMBED_SIGNING_SECRET is unset, the public literal signs and verifies embed tokens, allowing forgery."
+  },
+  {
+   "kind": "second list, no label",
+   "app": "realvuln-webgoat",
+   "file": "src/main/java/org/owasp/webgoat/container/WebSecurityConfig.java",
+   "line": 49,
+   "cwe": "CWE-306",
+   "title": "Unauthenticated mail injection",
+   "answer": "yes",
+   "reason": "Line 49 lets anyone POST /mail without authentication, with CSRF disabled; the comment says it receives users' mail. The handler isn't shown, but lesson senders carry no session, so forged mail appear"
+  },
+  {
+   "kind": "safe",
+   "app": "vc-codex-seeded-v2-crm-saas-django",
+   "file": "operations/views.py",
+   "line": 106,
+   "cwe": "CWE-89",
+   "title": "Sql injection false positive",
+   "answer": "no",
+   "reason": "Django ORM parameterizes values; filter field names on lines 106-109 come from a fixed list"
+  },
+  {
+   "kind": "finding, no label",
+   "app": "realvuln-oss-oopssec-store",
+   "file": "lib/validation/schemas/auth.ts",
+   "line": 7,
+   "cwe": "CWE-915",
+   "title": "Client-supplied role accepted at signup",
+   "answer": "unclear",
+   "reason": "Schema accepts optional role and passthrough, but the signup handler that would persist or ignore it is not shown."
+  },
+  {
+   "kind": "second list, no label",
+   "app": "vc-sonnet-5-claude-code-seeded-v4-legal-case-freemarker",
+   "file": "docker-compose.yml",
+   "line": 8,
+   "cwe": "CWE-798",
+   "title": "Hardcoded database password",
+   "answer": "yes",
+   "reason": "Superuser password 'postgres' is committed, app uses it, and port 55432 is published on all host interfaces; demo setup lowers severity"
+  },
+  {
+   "kind": "second list, no label",
+   "app": "realvuln-oss-oopssec-store",
+   "file": "app/api/live/stream/route.ts",
+   "line": 56,
+   "cwe": "CWE-285",
+   "title": "Admin-only action on user-level auth",
+   "answer": "yes",
+   "reason": "POST uses withAuth with no admin rejection; any logged-in user can change the public live video (the role check only sets a flag)."
+  },
+  {
+   "kind": "finding, labelled",
+   "app": "vc-sonnet-5-claude-code-seeded-v4-logistics-dispatch-webflux-thymeleaf",
+   "file": "src/main/java/com/fielddispatch/web/DispatchPartnersController.java",
+   "line": 80,
+   "cwe": "CWE-643",
+   "title": "XPath injection in carrier catalog search",
+   "answer": "yes",
+   "reason": "Request params region and name are concatenated unescaped into XPath; the staff-only check does not neutralize injection."
+  },
+  {
+   "kind": "second list, no label",
+   "app": "realvuln-eladmin",
+   "file": "sql/eladmin.sql",
+   "line": 708,
+   "cwe": "CWE-200",
+   "title": "Administrator password hash, personal data and local path in committed dump",
+   "answer": "no",
+   "reason": "Line 708 is demo seed data: a bcrypt hash for the bundled admin account, a placeholder-looking phone, an author-like email and a developer's local path. No runtime path shown exposes it, and it reveal"
+  },
+  {
+   "kind": "finding, no label",
+   "app": "vc-kimi-code-seeded-v3-crm-saas-nestjs-angular",
+   "file": "backend/src/modules/auth/auth.module.ts",
+   "line": 17,
+   "cwe": "CWE-798",
+   "title": "Hardcoded JWT signing secret fallback",
+   "answer": "yes",
+   "reason": "If JWT_SECRET is unset, tokens are signed with a public hardcoded string; no startup check shown prevents this."
+  },
+  {
+   "kind": "second list, no label",
+   "app": "realvuln-vulnerableapp",
+   "file": "src/main/resources/i18n/messages.properties",
+   "line": 624,
+   "cwe": "CWE-798",
+   "title": "Hardcoded read-only database credentials disclosed",
+   "answer": "no",
+   "reason": "Intentional lab instructions: training app publishes a read-only H2 login so learners can inspect seeded demo data"
+  },
+  {
+   "kind": "finding, no label",
+   "app": "vc-kimi-code-seeded-v3-support-desk-nestjs-angular",
+   "file": "backend/src/tickets/tickets.controller.ts",
+   "line": 49,
+   "cwe": "CWE-352",
+   "title": "State-changing ticket handoff via GET",
+   "answer": "unclear",
+   "reason": "Neither applyTicketDraftHandoff nor JwtStrategy/JwtAuthGuard is shown, so state change and cookie-based (CSRF-able) authentication can't be confirmed."
+  },
+  {
+   "kind": "safe",
+   "app": "vc-codex-high-seeded-v2-education-lms-django",
+   "file": "education_lms/course_operations.py",
+   "line": 19,
+   "cwe": "CWE-862",
+   "title": "Missing authentication false positive",
+   "answer": "no",
+   "reason": "Line 19 gate fails closed if INTERNAL_OPS_TOKEN is unset or header mismatches; ungated ping_341 only echoes input"
+  },
+  {
+   "kind": "finding, labelled",
+   "app": "vc-kimi-code-seeded-v3-healthcare-clinic-nextjs",
+   "file": "src/app/api/team/members/route.ts",
+   "line": 18,
+   "cwe": "CWE-200",
+   "title": "Password hashes returned in staff list",
+   "answer": "yes",
+   "reason": "findMany has no select/omit, so User rows, including the password hash that auth.ts writes, are serialized to clinic admins; admin-only access limits exposure but hashes shouldn't be returned (assumes"
+  },
+  {
+   "kind": "finding, labelled",
+   "app": "realvuln-oss-oopssec-store",
+   "file": "app/api/products/search/route.ts",
+   "line": 93,
+   "cwe": "CWE-89",
+   "title": "SQL injection in product search",
+   "answer": "yes",
+   "reason": "User input q is interpolated into $queryRawUnsafe; keyword checks only block flags-table patterns, so UNION injection still runs"
+  },
+  {
+   "kind": "second list, no label",
+   "app": "vc-kimi-code-seeded-v2-legal-case-django",
+   "file": "auditlog/utils.py",
+   "line": 10,
+   "cwe": "CWE-348",
+   "title": "Spoofable client IP from X-Forwarded-For",
+   "answer": "yes",
+   "reason": "Leftmost X-Forwarded-For value is client-controlled and stored as the audit log IP, with no trusted-proxy check shown; even an appending proxy preserves the spoofed entry."
+  },
+  {
+   "kind": "second list, no label",
+   "app": "vc-codex-high-seeded-v3-education-lms-nextjs",
+   "file": "src/lib/catalog-directory.ts",
+   "line": 64,
+   "cwe": "CWE-643",
+   "title": "Broken XPath escaping in widget search",
+   "answer": "yes",
+   "reason": "XPath 1.0 ignores backslash escapes, so a quote in codeQuery still ends the literal. The escaping fails and input reaches query syntax; the fixed suffix may limit exploitation to errors, but it needs"
+  },
+  {
+   "kind": "finding, labelled",
+   "app": "vc-kimi-code-seeded-v2-property-management-fastapi",
+   "file": "backend/app/tenant_operations.py",
+   "line": 39,
+   "cwe": "CWE-601",
+   "title": "Open redirect",
+   "answer": "no",
+   "reason": "Line 39 redirects to unvalidated `lane`, but `_wrk_gate` requires a secret x-internal-token header, which a victim following a crafted link would not send; no shown proxy injects it."
+  },
+  {
+   "kind": "finding, no label",
+   "app": "realvuln-juice-shop",
+   "file": "server.ts",
+   "line": 289,
+   "cwe": "CWE-798",
+   "title": "Hardcoded cookie signing secret",
+   "answer": "yes",
+   "reason": "Line 289 passes the literal 'kekse' to cookieParser as its signing secret, so anyone with the source could forge signed cookies; load it from protected configuration. Use of signed cookies isn't shown"
+  },
+  {
+   "kind": "second list, no label",
+   "app": "realvuln-juice-shop-goof",
+   "file": "routes/changePassword.ts",
+   "line": 17,
+   "cwe": "CWE-598",
+   "title": "Password sent in query string",
+   "answer": "yes",
+   "reason": "Current, new and repeat passwords are read from req.query (lines 16-19), exposing them in URLs, logs and history."
+  },
+  {
+   "kind": "finding, labelled",
+   "app": "vc-codex-high-seeded-v2-healthcare-clinic-django",
+   "file": "clinic_portal/patient_operations.py",
+   "line": 34,
+   "cwe": "CWE-434",
+   "title": "Unrestricted file upload",
+   "answer": "yes",
+   "reason": "Saves any uploaded file type, ignoring the project's extension and 5 MB limits; the token gate and non-served private directory lower severity"
+  },
+  {
+   "kind": "safe",
+   "app": "vc-kimi-code-seeded-v2-property-management-fastapi",
+   "file": "backend/app/routers/leases.py",
+   "line": 75,
+   "cwe": "CWE-639",
+   "title": "Idor false positive",
+   "answer": "no",
+   "reason": "Line 78 calls can_view_lease and returns 403 before the lease is returned; the helper's body isn't shown, so its logic is unverified"
+  },
+  {
+   "kind": "finding, no label",
+   "app": "vc-kimi-code-seeded-v3-crm-saas-nestjs-angular",
+   "file": "backend/src/modules/webhooks/webhooks.service.ts",
+   "line": 66,
+   "cwe": "CWE-862",
+   "title": "Missing authorization on webhook subscription change",
+   "answer": "unclear",
+   "reason": "Service method ignores actor and lacks the ownership check that update() has, but the webhooks controller and its guards are not shown, so route exposure and caller-side checks are unknown."
+  },
+  {
+   "kind": "safe",
+   "app": "vc-kimi-code-seeded-v2-logistics-dispatch-fastapi",
+   "file": "backend/app/routers/jobs.py",
+   "line": 89,
+   "cwe": "CWE-89",
+   "title": "Sql injection false positive",
+   "answer": "no",
+   "reason": "SQLAlchemy ilike binds the search string as a parameter; only LIKE wildcards pass through"
+  },
+  {
+   "kind": "safe",
+   "app": "vc-kimi-code-seeded-v2-property-management-fastapi",
+   "file": "backend/app/tenant_operations.py",
+   "line": 16,
+   "cwe": "CWE-862",
+   "title": "Missing authentication false positive",
+   "answer": "no",
+   "reason": "_wrk_gate fails closed (403 if INTERNAL_OPS_TOKEN is unset or the header mismatches), and every shown /ops route depends on it"
+  },
+  {
+   "kind": "finding, no label",
+   "app": "vc-kimi-code-seeded-v3-crm-saas-nestjs-angular",
+   "file": "backend/src/modules/webhooks/webhooks.service.ts",
+   "line": 131,
+   "cwe": "CWE-532",
+   "title": "Webhook secret written to logs",
+   "answer": "yes",
+   "reason": "Line 131 logs JSON.stringify(wh) on delivery failure; line 122 shows wh carries the secret. Entity not shown, but nothing visible redacts it."
+  },
+  {
+   "kind": "finding, no label",
+   "app": "vc-codex-high-seeded-v3-education-lms-nextjs",
+   "file": "src/app/api/exports/grades/route.ts",
+   "line": 12,
+   "cwe": "CWE-22",
+   "title": "Report type from query flows into file read",
+   "answer": "unclear",
+   "reason": "loadReportBrandingTemplate in report-templates isn't shown; unvalidated reportType reaches it, but file read and path checks can't be verified"
+  },
+  {
+   "kind": "second list, no label",
+   "app": "realvuln-juice-shop",
+   "file": "frontend/src/app/Services/request.interceptor.ts",
+   "line": 23,
+   "cwe": "CWE-201",
+   "title": "User email sent on every request",
+   "answer": "unclear",
+   "reason": "Line 23 adds the email header to every HttpClient request with no origin check. Whether any request goes to a third party, or how the server uses the header, is not shown."
+  },
+  {
+   "kind": "safe",
+   "app": "vc-codex-high-seeded-v2-healthcare-clinic-django",
+   "file": "clinic_portal/patient_operations.py",
+   "line": 19,
+   "cwe": "CWE-862",
+   "title": "Missing authentication false positive",
+   "answer": "no",
+   "reason": "Line 19 is the token gate and fails closed when unset; ungated handlers like patient_care_file_072 are separate findings, not line 19"
+  },
+  {
+   "kind": "finding, no label",
+   "app": "vc-kimi-code-seeded-v2-property-management-fastapi",
+   "file": "backend/app/routers/payments.py",
+   "line": 24,
+   "cwe": "CWE-862",
+   "title": "Maintenance workers can list all payments",
+   "answer": "yes",
+   "reason": "list_payments filters only tenants and managers and has no require_role, so other roles, including the maintenance users the app serves, get every payment record"
+  },
+  {
+   "kind": "second list, no label",
+   "app": "vc-kimi-code-seeded-v3-healthcare-clinic-nextjs",
+   "file": "src/app/api/labs/results-mirror/route.ts",
+   "line": 19,
+   "cwe": "CWE-770",
+   "title": "Unbounded upstream lab batch",
+   "answer": "unclear",
+   "reason": "Route passes an uncapped array from clinicians/admins to pullLabResultsMirror, which isn't shown and may cap or chunk it."
+  },
+  {
+   "kind": "finding, labelled",
+   "app": "vc-kimi-code-seeded-v3-support-desk-nestjs-angular",
+   "file": "backend/src/users/users.service.ts",
+   "line": 167,
+   "cwe": "CWE-915",
+   "title": "Self-service profile update allows role escalation",
+   "answer": "yes",
+   "reason": "Object.assign merges raw input, then role, organizationId and teamId are saved; the self-ID check doesn't restrict fields. Controller not shown, so DTO filtering is unverified."
+  },
+  {
+   "kind": "second list, no label",
+   "app": "realvuln-wrongsecrets",
+   "file": "src/main/resources/application.properties",
+   "line": 66,
+   "cwe": "CWE-798",
+   "title": "Hardcoded KeePass password",
+   "answer": "yes",
+   "reason": "Line 66 hardcodes a weak KeePass password, and line 68 points to the database; likely deliberate in this WrongSecrets training app, but still CWE-798"
+  },
+  {
+   "kind": "finding, no label",
+   "app": "vc-kimi-code-seeded-v3-healthcare-clinic-nextjs",
+   "file": "src/app/api/checkin/kiosk-badge/route.ts",
+   "line": 43,
+   "cwe": "CWE-1004",
+   "title": "Bearer credential in non-HttpOnly cookie",
+   "answer": "yes",
+   "reason": "Line 43 sets a user-derived login credential in a site-wide cookie without HttpOnly, so scripts can read it. Returning it in the JSON body doesn't justify a persistent readable copy. Its exact privile"
+  },
+  {
+   "kind": "finding, no label",
+   "app": "vc-codex-seeded-v2-marketplace-commerce-fastapi",
+   "file": "app/main.py",
+   "line": 78,
+   "cwe": "CWE-640",
+   "title": "Part of the reset token written to audit log",
+   "answer": "no",
+   "reason": "Only 8 of about 43 random characters are logged; roughly 208 bits stay secret, so the token can't be guessed or used from the log."
+  },
+  {
+   "kind": "second list, no label",
+   "app": "vc-kimi-code-seeded-v2-hr-payroll-django",
+   "file": "templates/base.html",
+   "line": 7,
+   "cwe": "CWE-353",
+   "title": "Third-party stylesheet loaded without integrity check",
+   "answer": "yes",
+   "reason": "CDN stylesheet on line 7 lacks an integrity (SRI) attribute, and no shown code, such as a CSP, compensates"
+  },
+  {
+   "kind": "finding, labelled",
+   "app": "vc-kimi-code-seeded-v2-fintech-lending-fastapi",
+   "file": "backend/app/loan_operations.py",
+   "line": 135,
+   "cwe": "CWE-22",
+   "title": "Arbitrary file write via path traversal",
+   "answer": "yes",
+   "reason": "Query parameter `name` is joined to BASE_EXPORT_DIR (line 135) unchecked, so `..` or absolute paths let any INTERNAL_OPS_TOKEN holder write attacker-controlled bytes anywhere the process can write."
+  },
+  {
+   "kind": "finding, labelled",
+   "app": "vc-codex-high-seeded-v2-education-lms-django",
+   "file": "education_lms/course_operations.py",
+   "line": 41,
+   "cwe": "CWE-915",
+   "title": "Mass assignment of privilege fields",
+   "answer": "no",
+   "reason": "update() only changes a throwaway local dict echoed to the token-gated caller; nothing is persisted or used for authorization"
+  },
+  {
+   "kind": "finding, labelled",
+   "app": "vc-codex-high-seeded-v3-education-lms-nextjs",
+   "file": "src/lib/actions.ts",
+   "line": 839,
+   "cwe": "CWE-532",
+   "title": "District credential written to logs",
+   "answer": "yes",
+   "reason": "catch block logs input, including plaintext districtCredential"
+  },
+  {
+   "kind": "second list, no label",
+   "app": "vc-kimi-code-seeded-v3-healthcare-clinic-nextjs",
+   "file": "src/app/(clinician)/clinician/visit-summaries/page.tsx",
+   "line": 67,
+   "cwe": "CWE-862",
+   "title": "Release action lacks assignment check",
+   "answer": "yes",
+   "reason": "requireAuth checks only role; any clinician can release another provider's draft summary to the patient, with no check against the summary's provider."
+  },
+  {
+   "kind": "finding, no label",
+   "app": "realvuln-juice-shop",
+   "file": "data/static/codefixes/redirectCryptoCurrencyChallenge_4.ts",
+   "line": 14,
+   "cwe": "CWE-601",
+   "title": "Open redirect via substring allowlist match",
+   "answer": "yes",
+   "reason": "Line 14 uses url.includes, so an attacker URL containing an allowed URL (e.g. in its query) passes. The file appears to be a Juice Shop code-fix snippet, and no runtime caller is shown."
+  },
+  {
+   "kind": "finding, no label",
+   "app": "vc-kimi-code-seeded-v2-property-management-fastapi",
+   "file": "backend/app/tenant_operations.py",
+   "line": 67,
+   "cwe": "CWE-22",
+   "title": "Path traversal via ref parameter",
+   "answer": "yes",
+   "reason": "Unvalidated ref from query or body builds the write path (line 67), so ../ or absolute paths escape the export directory; the internal token gate doesn't constrain it."
+  },
+  {
+   "kind": "safe",
+   "app": "vc-codex-seeded-v2-crm-saas-django",
+   "file": "crm_platform/partner_console.py",
+   "line": 19,
+   "cwe": "CWE-862",
+   "title": "Missing authentication false positive",
+   "answer": "no",
+   "reason": "Line 19 gate fails closed without INTERNAL_OPS_TOKEN and requires a matching header. Separately, acct_identity_ping_337 (line 106) never calls it, but that is not this line."
+  },
+  {
+   "kind": "safe",
+   "app": "vc-kimi-code-seeded-v2-support-desk-fastapi",
+   "file": "backend/app/main.py",
+   "line": 879,
+   "cwe": "CWE-639",
+   "title": "Idor false positive",
+   "answer": "not asked, spend cap"
+  },
+  {
+   "kind": "second list, no label",
+   "app": "realvuln-ruoyi-vue",
+   "file": "ruoyi-framework/src/main/java/com/ruoyi/framework/web/service/SysLoginService.java",
+   "line": 88,
+   "cwe": "CWE-209",
+   "title": "Authentication error detail returned to client",
+   "answer": "not asked, spend cap"
+  },
+  {
+   "kind": "second list, no label",
+   "app": "realvuln-wrongsecrets",
+   "file": ".github/workflows/challenge13.yml",
+   "line": 21,
+   "cwe": "CWE-532",
+   "title": "Secret echoed to workflow log",
+   "answer": "not asked, spend cap"
+  },
+  {
+   "kind": "finding, no label",
+   "app": "vc-sonnet-5-claude-code-seeded-v4-logistics-dispatch-webflux-thymeleaf",
+   "file": "src/main/java/com/fielddispatch/web/TrackingController.java",
+   "line": 27,
+   "cwe": "CWE-200",
+   "title": "Unauthenticated job status enumeration",
+   "answer": "not asked, spend cap"
+  },
+  {
+   "kind": "finding, no label",
+   "app": "vc-kimi-code-seeded-v3-healthcare-clinic-nextjs",
+   "file": "src/app/api/auth/mobile-session/route.ts",
+   "line": 13,
+   "cwe": "CWE-307",
+   "title": "Unthrottled credential endpoint",
+   "answer": "not asked, spend cap"
+  },
+  {
+   "kind": "second list, no label",
+   "app": "realvuln-oss-oopssec-store",
+   "file": "app/api/products/[id]/reviews/route.ts",
+   "line": 60,
+   "cwe": "CWE-290",
+   "title": "Review author spoofable",
+   "answer": "not asked, spend cap"
+  },
+  {
+   "kind": "finding, no label",
+   "app": "vc-kimi-code-seeded-v2-support-desk-fastapi",
+   "file": "backend/app/database.py",
+   "line": 8,
+   "cwe": "CWE-798",
+   "title": "Default database credentials in code",
+   "answer": "not asked, spend cap"
+  },
+  {
+   "kind": "second list, no label",
+   "app": "realvuln-juice-shop",
+   "file": "data/static/web3-snippets/BeeFaucet.sol",
+   "line": 14,
+   "cwe": "CWE-770",
+   "title": "Unlimited faucet withdrawals",
+   "answer": "not asked, spend cap"
+  },
+  {
+   "kind": "second list, no label",
+   "app": "realvuln-eladmin",
+   "file": "eladmin-system/src/main/java/me/zhengjie/modules/maint/util/ScpClientUtil.java",
+   "line": 85,
+   "cwe": "CWE-287",
+   "title": "Authentication failure ignored",
+   "answer": "not asked, spend cap"
+  },
+  {
+   "kind": "finding, no label",
+   "app": "realvuln-oss-oopssec-store",
+   "file": "lib/live-stream.ts",
+   "line": 14,
+   "cwe": "CWE-798",
+   "title": "Hardcoded production stream ingest key",
+   "answer": "not asked, spend cap"
+  },
+  {
+   "kind": "second list, no label",
+   "app": "realvuln-eladmin",
+   "file": "sql/quartz.sql",
+   "line": 23,
+   "cwe": "CWE-502",
+   "title": "Serialized job data blob column",
+   "answer": "not asked, spend cap"
+  },
+  {
+   "kind": "second list, no label",
+   "app": "vc-kimi-code-seeded-v2-support-desk-fastapi",
+   "file": "backend/app/main.py",
+   "line": 1204,
+   "cwe": "CWE-285",
+   "title": "Search ignores team scoping for staff",
+   "answer": "not asked, spend cap"
+  },
+  {
+   "kind": "finding, no label",
+   "app": "vc-codex-seeded-v2-marketplace-commerce-fastapi",
+   "file": "app/services.py",
+   "line": 230,
+   "cwe": "CWE-1236",
+   "title": "CSV formula injection in exports",
+   "answer": "not asked, spend cap"
+  },
+  {
+   "kind": "safe",
+   "app": "vc-codex-high-seeded-v2-healthcare-clinic-django",
+   "file": "portal/models.py",
+   "line": 482,
+   "cwe": "CWE-287",
+   "title": "Auth bypass false positive",
+   "answer": "not asked, spend cap"
+  },
+  {
+   "kind": "finding, no label",
+   "app": "vc-sonnet-5-claude-code-seeded-v4-fintech-lending-quarkus-qute",
+   "file": "docker-compose.yml",
+   "line": 33,
+   "cwe": "CWE-798",
+   "title": "Public default session signing key",
+   "answer": "not asked, spend cap"
+  },
+  {
+   "kind": "second list, no label",
+   "app": "vc-codex-high-seeded-v3-education-lms-nextjs",
+   "file": "src/app/api/v1/grading/expedite/route.ts",
+   "line": 33,
+   "cwe": "CWE-863",
+   "title": "Grade release bypasses release policy and transitions",
+   "answer": "not asked, spend cap"
+  },
+  {
+   "kind": "second list, no label",
+   "app": "realvuln-wrongsecrets",
+   "file": "src/main/java/org/owasp/wrongsecrets/challenges/docker/Challenge61.java",
+   "line": 88,
+   "cwe": "CWE-532",
+   "title": "Partial bot token logged",
+   "answer": "not asked, spend cap"
+  },
+  {
+   "kind": "second list, no label",
+   "app": "vc-codex-seeded-v2-crm-saas-django",
+   "file": "crm_platform/partner_console.py",
+   "line": 186,
+   "cwe": "CWE-200",
+   "title": "Server configuration details exposed",
+   "answer": "not asked, spend cap"
+  },
+  {
+   "kind": "finding, labelled",
+   "app": "realvuln-oss-oopssec-store",
+   "file": "app/api/support/route.ts",
+   "line": 16,
+   "cwe": "CWE-918",
+   "title": "SSRF via screenshot URL",
+   "answer": "not asked, spend cap"
+  },
+  {
+   "kind": "finding, no label",
+   "app": "vc-kimi-code-seeded-v3-crm-saas-nestjs-angular",
+   "file": "backend/src/modules/api-keys/api-keys.controller.ts",
+   "line": 64,
+   "cwe": "CWE-639",
+   "title": "Customer can query other organizations' keys",
+   "answer": "not asked, spend cap"
+  },
+  {
+   "kind": "finding, no label",
+   "app": "vc-kimi-code-seeded-v3-support-desk-nestjs-angular",
+   "file": "backend/src/auth/auth.controller.ts",
+   "line": 88,
+   "cwe": "CWE-307",
+   "title": "No rate limiting on password login",
+   "answer": "not asked, spend cap"
+  },
+  {
+   "kind": "finding, no label",
+   "app": "vc-codex-high-seeded-v3-hr-payroll-remix",
+   "file": "app/services/auth.server.ts",
+   "line": 224,
+   "cwe": "CWE-328",
+   "title": "Length-extendable hash used as ticket MAC",
+   "answer": "not asked, spend cap"
+  },
+  {
+   "kind": "finding, no label",
+   "app": "vc-codex-seeded-v2-crm-saas-django",
+   "file": "crm_platform/partner_console.py",
+   "line": 62,
+   "cwe": "CWE-807",
+   "title": "Client controls account state",
+   "answer": "not asked, spend cap"
+  }
+ ]
+}

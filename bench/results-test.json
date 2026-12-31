@@ -1,0 +1,3055 @@
+{
+ "part": "test",
+ "apps": 27,
+ "groups": 17,
+ "arms": {
+  "reading+triage": {
+   "f1": 0.47847847847847846,
+   "f3": 0.4625508031739888,
+   "precision": 0.5,
+   "recall": 0.45873320537428025,
+   "tp": 478,
+   "fp": 478,
+   "fn": 564,
+   "traps_hit": 0,
+   "traps": 40,
+   "cost": 1.30406
+  },
+  "reading": {
+   "f1": 0.3812193412754029,
+   "f3": 0.4861483467381591,
+   "precision": 0.30022075055187636,
+   "recall": 0.5220729366602687,
+   "tp": 544,
+   "fp": 1268,
+   "fn": 498,
+   "traps_hit": 1,
+   "traps": 40,
+   "cost": 1.30406
+  },
+  "reading+medium": {
+   "f1": 0.3972339608144449,
+   "f3": 0.47262089770545757,
+   "precision": 0.33119795003203073,
+   "recall": 0.4961612284069098,
+   "tp": 517,
+   "fp": 1044,
+   "fn": 525,
+   "traps_hit": 1,
+   "traps": 40,
+   "cost": 1.30406
+  },
+  "old": {
+   "f1": 0.40232927474854424,
+   "f3": 0.37163814180929094,
+   "precision": 0.448642266824085,
+   "recall": 0.3646833013435701,
+   "tp": 380,
+   "fp": 467,
+   "fn": 662,
+   "traps_hit": 0,
+   "traps": 40,
+   "cost": 1.33275426
+  },
+  "reading+domain": {
+   "f1": 0.47200000000000003,
+   "f3": 0.456656346749226,
+   "precision": 0.49269311064718163,
+   "recall": 0.45297504798464494,
+   "tp": 472,
+   "fp": 486,
+   "fn": 570,
+   "traps_hit": 0,
+   "traps": 40,
+   "cost": 1.30406
+  },
+  "claude-sonnet-5-cc-agentic-v1": {
+   "f1": 0.3971702880242547,
+   "f3": 0.3809985458070771,
+   "precision": 0.4194236926360726,
+   "recall": 0.3771593090211132,
+   "tp": 393,
+   "fp": 544,
+   "fn": 649,
+   "traps_hit": 1,
+   "traps": 40,
+   "cost": 38.9952666
+  },
+  "deepseek-v4.1-flash-agentic-v1": {
+   "f1": 0.4386907669760625,
+   "f3": 0.43243763844746225,
+   "precision": 0.44676616915422884,
+   "recall": 0.4309021113243762,
+   "tp": 449,
+   "fp": 556,
+   "fn": 593,
+   "traps_hit": 0,
+   "traps": 40,
+   "cost": 1.95519348
+  },
+  "gpt-daybreak-blue-codex-cli": {
+   "f1": 0.6212121212121212,
+   "f3": 0.6587901701323252,
+   "precision": 0.5798668885191348,
+   "recall": 0.6689059500959693,
+   "tp": 697,
+   "fp": 505,
+   "fn": 345,
+   "traps_hit": 0,
+   "traps": 40,
+   "cost": 153.30164
+  },
+  "kolega-devsec-max-v0.1.0": {
+   "f1": 0.5518896220755849,
+   "f3": 0.7883461868037702,
+   "precision": 0.4013961605584642,
+   "recall": 0.8829174664107485,
+   "tp": 920,
+   "fp": 1372,
+   "fn": 122,
+   "traps_hit": 1,
+   "traps": 40,
+   "cost": 0
+  },
+  "tracehunt-lite-preview-v0.1.0": {
+   "f1": 0.3672358327146746,
+   "f3": 0.5994990708572352,
+   "precision": 0.2474158052684228,
+   "recall": 0.7120921305182342,
+   "tp": 742,
+   "fp": 2257,
+   "fn": 300,
+   "traps_hit": 2,
+   "traps": 40,
+   "cost": 6.680949
+  }
+ },
+ "differences": {
+  "reading+triage - reading": {
+   "f1": [
+    0.09725913720307555,
+    0.07909482468180307,
+    0.11403159953433661
+   ],
+   "f3": [
+    -0.02359754356417032,
+    -0.04501427297951249,
+    -0.00577114996454231
+   ],
+   "recall": [
+    -0.06333973128598841,
+    -0.08792372881355931,
+    -0.041938490214352364
+   ],
+   "precision": [
+    0.19977924944812364,
+    0.17135762651415437,
+    0.2234418763308043
+   ]
+  },
+  "reading+triage - reading+medium": {
+   "f1": [
+    0.08124451766403357,
+    0.06160027847305999,
+    0.09693356907213924
+   ],
+   "f3": [
+    -0.010070094531468787,
+    -0.037320258245880034,
+    0.0144293345640929
+   ],
+   "recall": [
+    -0.03742802303262954,
+    -0.06779661016949151,
+    -0.008908685968819552
+   ],
+   "precision": [
+    0.16880204996796927,
+    0.14370623620878892,
+    0.18912437293200984
+   ]
+  },
+  "reading+triage - old": {
+   "f1": [
+    0.07614920372993422,
+    0.03381351803865218,
+    0.11739702880277225
+   ],
+   "f3": [
+    0.09091266136469783,
+    0.0517902121912569,
+    0.12997341785965955
+   ],
+   "recall": [
+    0.09404990403071017,
+    0.053128689492325853,
+    0.13587921847246892
+   ],
+   "precision": [
+    0.05135773317591502,
+    -0.029592670778964936,
+    0.12645024278475758
+   ]
+  },
+  "reading+triage - reading+domain": {
+   "f1": [
+    0.006478478478478433,
+    0.0012768528189058825,
+    0.013402235432775078
+   ],
+   "f3": [
+    0.005894456424762773,
+    7.176440358819258e-05,
+    0.013384958070309594
+   ],
+   "recall": [
+    0.00575815738963531,
+    0.0,
+    0.013496932515337456
+   ],
+   "precision": [
+    0.007306889352818369,
+    0.0014745045272334112,
+    0.014784743491368157
+   ]
+  },
+  "reading+triage - claude-sonnet-5-cc-agentic-v1": {
+   "f1": [
+    0.08130819045422377,
+    0.04497547932789775,
+    0.11461821151490409
+   ],
+   "f3": [
+    0.08155225736691168,
+    0.04262232874432753,
+    0.11877567419092994
+   ],
+   "recall": [
+    0.08157389635316703,
+    0.03929679420889348,
+    0.1223628691983123
+   ],
+   "precision": [
+    0.0805763073639274,
+    0.017073621901590785,
+    0.13572861744659032
+   ]
+  },
+  "reading+triage - deepseek-v4.1-flash-agentic-v1": {
+   "f1": [
+    0.039787711502415946,
+    -0.0005008141242114905,
+    0.07344215216335503
+   ],
+   "f3": [
+    0.03011316472652653,
+    -0.011939789208039508,
+    0.06626963050358115
+   ],
+   "recall": [
+    0.027831094049904026,
+    -0.015238095238095217,
+    0.06558935361216728
+   ],
+   "precision": [
+    0.05323383084577116,
+    0.00865198051819488,
+    0.09153991891984814
+   ]
+  },
+  "reading+triage - gpt-daybreak-blue-codex-cli": {
+   "f1": [
+    -0.14273364273364275,
+    -0.2774312523729458,
+    -0.02407054259775404
+   ],
+   "f3": [
+    -0.19623936695833644,
+    -0.34573271158411695,
+    -0.06469050411868965
+   ],
+   "recall": [
+    -0.21017274472168906,
+    -0.364179104477612,
+    -0.07563025210084029
+   ],
+   "precision": [
+    -0.07986688851913482,
+    -0.19912971523141015,
+    0.0297139130625933
+   ]
+  },
+  "reading+triage - kolega-devsec-max-v0.1.0": {
+   "f1": [
+    -0.07341114359710643,
+    -0.1367838755613976,
+    -0.012694165737643925
+   ],
+   "f3": [
+    -0.32579538362978144,
+    -0.3919961034663392,
+    -0.26475145635430886
+   ],
+   "recall": [
+    -0.4241842610364683,
+    -0.49792099792099787,
+    -0.3543478260869565
+   ],
+   "precision": [
+    0.09860383944153578,
+    0.02478953131450934,
+    0.17222941427607386
+   ]
+  },
+  "reading+triage - tracehunt-lite-preview-v0.1.0": {
+   "f1": [
+    0.11124264576380388,
+    0.06909534588116939,
+    0.14334446524210243
+   ],
+   "f3": [
+    -0.13694826768324642,
+    -0.17546845245810838,
+    -0.0978147470427645
+   ],
+   "recall": [
+    -0.2533589251439539,
+    -0.31519090170593017,
+    -0.19546742209631723
+   ],
+   "precision": [
+    0.2525841947315772,
+    0.1929806805546618,
+    0.29467154889557895
+   ]
+  }
+ },
+ "found_by_class": {
+  "reading+triage": {
+   "Injection (SQL, NoSQL, command, code, template, XML)": [
+    119,
+    143
+   ],
+   "Cross-site scripting": [
+    13,
+    33
+   ],
+   "Files, outgoing requests, redirects, deserialization": [
+    90,
+    130
+   ],
+   "Access control": [
+    59,
+    206
+   ],
+   "Login, sessions, request forgery": [
+    41,
+    136
+   ],
+   "Secrets and cryptography": [
+    71,
+    155
+   ],
+   "Data exposure, configuration, other": [
+    85,
+    239
+   ]
+  },
+  "reading": {
+   "Injection (SQL, NoSQL, command, code, template, XML)": [
+    119,
+    143
+   ],
+   "Cross-site scripting": [
+    25,
+    33
+   ],
+   "Files, outgoing requests, redirects, deserialization": [
+    94,
+    130
+   ],
+   "Access control": [
+    73,
+    206
+   ],
+   "Login, sessions, request forgery": [
+    48,
+    136
+   ],
+   "Secrets and cryptography": [
+    87,
+    155
+   ],
+   "Data exposure, configuration, other": [
+    98,
+    239
+   ]
+  },
+  "reading+medium": {
+   "Injection (SQL, NoSQL, command, code, template, XML)": [
+    114,
+    143
+   ],
+   "Cross-site scripting": [
+    25,
+    33
+   ],
+   "Files, outgoing requests, redirects, deserialization": [
+    92,
+    130
+   ],
+   "Access control": [
+    73,
+    206
+   ],
+   "Login, sessions, request forgery": [
+    45,
+    136
+   ],
+   "Secrets and cryptography": [
+    79,
+    155
+   ],
+   "Data exposure, configuration, other": [
+    89,
+    239
+   ]
+  },
+  "old": {
+   "Injection (SQL, NoSQL, command, code, template, XML)": [
+    103,
+    143
+   ],
+   "Cross-site scripting": [
+    13,
+    33
+   ],
+   "Files, outgoing requests, redirects, deserialization": [
+    66,
+    130
+   ],
+   "Access control": [
+    49,
+    206
+   ],
+   "Login, sessions, request forgery": [
+    29,
+    136
+   ],
+   "Secrets and cryptography": [
+    51,
+    155
+   ],
+   "Data exposure, configuration, other": [
+    69,
+    239
+   ]
+  },
+  "reading+domain": {
+   "Injection (SQL, NoSQL, command, code, template, XML)": [
+    119,
+    143
+   ],
+   "Cross-site scripting": [
+    14,
+    33
+   ],
+   "Files, outgoing requests, redirects, deserialization": [
+    90,
+    130
+   ],
+   "Access control": [
+    58,
+    206
+   ],
+   "Login, sessions, request forgery": [
+    40,
+    136
+   ],
+   "Secrets and cryptography": [
+    68,
+    155
+   ],
+   "Data exposure, configuration, other": [
+    83,
+    239
+   ]
+  },
+  "claude-sonnet-5-cc-agentic-v1": {
+   "Injection (SQL, NoSQL, command, code, template, XML)": [
+    108,
+    143
+   ],
+   "Cross-site scripting": [
+    19,
+    33
+   ],
+   "Files, outgoing requests, redirects, deserialization": [
+    69,
+    130
+   ],
+   "Access control": [
+    44,
+    206
+   ],
+   "Login, sessions, request forgery": [
+    24,
+    136
+   ],
+   "Secrets and cryptography": [
+    60,
+    155
+   ],
+   "Data exposure, configuration, other": [
+    69,
+    239
+   ]
+  },
+  "deepseek-v4.1-flash-agentic-v1": {
+   "Injection (SQL, NoSQL, command, code, template, XML)": [
+    109,
+    143
+   ],
+   "Cross-site scripting": [
+    27,
+    33
+   ],
+   "Files, outgoing requests, redirects, deserialization": [
+    86,
+    130
+   ],
+   "Access control": [
+    69,
+    206
+   ],
+   "Login, sessions, request forgery": [
+    27,
+    136
+   ],
+   "Secrets and cryptography": [
+    53,
+    155
+   ],
+   "Data exposure, configuration, other": [
+    78,
+    239
+   ]
+  },
+  "gpt-daybreak-blue-codex-cli": {
+   "Injection (SQL, NoSQL, command, code, template, XML)": [
+    129,
+    143
+   ],
+   "Cross-site scripting": [
+    30,
+    33
+   ],
+   "Files, outgoing requests, redirects, deserialization": [
+    99,
+    130
+   ],
+   "Access control": [
+    119,
+    206
+   ],
+   "Login, sessions, request forgery": [
+    73,
+    136
+   ],
+   "Secrets and cryptography": [
+    95,
+    155
+   ],
+   "Data exposure, configuration, other": [
+    152,
+    239
+   ]
+  },
+  "kolega-devsec-max-v0.1.0": {
+   "Injection (SQL, NoSQL, command, code, template, XML)": [
+    135,
+    143
+   ],
+   "Cross-site scripting": [
+    31,
+    33
+   ],
+   "Files, outgoing requests, redirects, deserialization": [
+    123,
+    130
+   ],
+   "Access control": [
+    145,
+    206
+   ],
+   "Login, sessions, request forgery": [
+    131,
+    136
+   ],
+   "Secrets and cryptography": [
+    133,
+    155
+   ],
+   "Data exposure, configuration, other": [
+    222,
+    239
+   ]
+  },
+  "tracehunt-lite-preview-v0.1.0": {
+   "Injection (SQL, NoSQL, command, code, template, XML)": [
+    129,
+    143
+   ],
+   "Cross-site scripting": [
+    28,
+    33
+   ],
+   "Files, outgoing requests, redirects, deserialization": [
+    112,
+    130
+   ],
+   "Access control": [
+    123,
+    206
+   ],
+   "Login, sessions, request forgery": [
+    80,
+    136
+   ],
+   "Secrets and cryptography": [
+    118,
+    155
+   ],
+   "Data exposure, configuration, other": [
+    152,
+    239
+   ]
+  }
+ },
+ "people": {
+  "reading+triage": {
+   "f1": 0.23765432098765432,
+   "f3": 0.22862232779097386,
+   "precision": 0.25,
+   "recall": 0.22647058823529412,
+   "tp": 77,
+   "fp": 231,
+   "fn": 263,
+   "traps_hit": 0,
+   "traps": 0,
+   "cost": 0.78012
+  },
+  "reading": {
+   "f1": 0.20120378331900257,
+   "f3": 0.30131341746072626,
+   "precision": 0.1421628189550425,
+   "recall": 0.34411764705882353,
+   "tp": 117,
+   "fp": 706,
+   "fn": 223,
+   "traps_hit": 0,
+   "traps": 0,
+   "cost": 0.78012
+  },
+  "reading+medium": {
+   "f1": 0.22178988326848245,
+   "f3": 0.30416221985058695,
+   "precision": 0.16569767441860464,
+   "recall": 0.3352941176470588,
+   "tp": 114,
+   "fp": 574,
+   "fn": 226,
+   "traps_hit": 0,
+   "traps": 0,
+   "cost": 0.78012
+  },
+  "old": {
+   "f1": 0.21818181818181817,
+   "f3": 0.16796267496111975,
+   "precision": 0.34838709677419355,
+   "recall": 0.1588235294117647,
+   "tp": 54,
+   "fp": 101,
+   "fn": 286,
+   "traps_hit": 0,
+   "traps": 0,
+   "cost": 0.31323113
+  },
+  "reading+domain": {
+   "f1": 0.23765432098765432,
+   "f3": 0.22862232779097386,
+   "precision": 0.25,
+   "recall": 0.22647058823529412,
+   "tp": 77,
+   "fp": 231,
+   "fn": 263,
+   "traps_hit": 0,
+   "traps": 0,
+   "cost": 0.78012
+  },
+  "claude-sonnet-5-cc-agentic-v1": {
+   "f1": 0.22465753424657536,
+   "f3": 0.23768115942028983,
+   "precision": 0.21025641025641026,
+   "recall": 0.2411764705882353,
+   "tp": 82,
+   "fp": 308,
+   "fn": 258,
+   "traps_hit": 0,
+   "traps": 0,
+   "cost": 16.9055775
+  },
+  "deepseek-v4.1-flash-agentic-v1": {
+   "f1": 0.2776998597475456,
+   "f3": 0.28837751237984277,
+   "precision": 0.26541554959785524,
+   "recall": 0.2911764705882353,
+   "tp": 99,
+   "fp": 274,
+   "fn": 241,
+   "traps_hit": 0,
+   "traps": 0,
+   "cost": 0.73320606
+  },
+  "gpt-daybreak-blue-codex-cli": {
+   "f1": 0.5222072678331089,
+   "f3": 0.5602079122148426,
+   "precision": 0.4813895781637717,
+   "recall": 0.5705882352941176,
+   "tp": 194,
+   "fp": 209,
+   "fn": 146,
+   "traps_hit": 0,
+   "traps": 0,
+   "cost": 71.559811
+  },
+  "kolega-devsec-max-v0.1.0": {
+   "f1": 0.4191616766467066,
+   "f3": 0.6903353057199211,
+   "precision": 0.28112449799196787,
+   "recall": 0.8235294117647058,
+   "tp": 280,
+   "fp": 716,
+   "fn": 60,
+   "traps_hit": 0,
+   "traps": 0,
+   "cost": 0
+  },
+  "tracehunt-lite-preview-v0.1.0": {
+   "f1": 0.22676579925650556,
+   "f3": 0.42224273188740197,
+   "precision": 0.14364207221350078,
+   "recall": 0.538235294117647,
+   "tp": 183,
+   "fp": 1091,
+   "fn": 157,
+   "traps_hit": 0,
+   "traps": 0,
+   "cost": 2.817443
+  }
+ },
+ "generated": {
+  "reading+triage": {
+   "f1": 0.5940740740740741,
+   "f3": 0.5756531725523973,
+   "precision": 0.6188271604938271,
+   "recall": 0.5712250712250713,
+   "tp": 401,
+   "fp": 247,
+   "fn": 301,
+   "traps_hit": 0,
+   "traps": 40,
+   "cost": 0.52394
+  },
+  "reading": {
+   "f1": 0.5050266114725015,
+   "f3": 0.5843711509511427,
+   "precision": 0.43174924165824063,
+   "recall": 0.6082621082621082,
+   "tp": 427,
+   "fp": 562,
+   "fn": 275,
+   "traps_hit": 1,
+   "traps": 40,
+   "cost": 0.52394
+  },
+  "reading+medium": {
+   "f1": 0.5117460317460318,
+   "f3": 0.5604227506605479,
+   "precision": 0.4616265750286369,
+   "recall": 0.5740740740740741,
+   "tp": 403,
+   "fp": 470,
+   "fn": 299,
+   "traps_hit": 1,
+   "traps": 40,
+   "cost": 0.52394
+  },
+  "old": {
+   "f1": 0.4677187948350072,
+   "f3": 0.4650499286733238,
+   "precision": 0.47109826589595377,
+   "recall": 0.46438746438746437,
+   "tp": 326,
+   "fp": 366,
+   "fn": 376,
+   "traps_hit": 0,
+   "traps": 40,
+   "cost": 1.01952313
+  },
+  "reading+domain": {
+   "f1": 0.5843195266272189,
+   "f3": 0.5668771526980482,
+   "precision": 0.6076923076923076,
+   "recall": 0.5626780626780626,
+   "tp": 395,
+   "fp": 255,
+   "fn": 307,
+   "traps_hit": 0,
+   "traps": 40,
+   "cost": 0.52394
+  },
+  "claude-sonnet-5-cc-agentic-v1": {
+   "f1": 0.4979983987189753,
+   "f3": 0.45302257829570286,
+   "precision": 0.5685557586837294,
+   "recall": 0.443019943019943,
+   "tp": 311,
+   "fp": 236,
+   "fn": 391,
+   "traps_hit": 1,
+   "traps": 40,
+   "cost": 22.0896891
+  },
+  "deepseek-v4.1-flash-agentic-v1": {
+   "f1": 0.5247376311844077,
+   "f3": 0.5035971223021583,
+   "precision": 0.5537974683544303,
+   "recall": 0.4985754985754986,
+   "tp": 350,
+   "fp": 282,
+   "fn": 352,
+   "traps_hit": 0,
+   "traps": 40,
+   "cost": 1.22198742
+  },
+  "gpt-daybreak-blue-codex-cli": {
+   "f1": 0.670219853431046,
+   "f3": 0.7067584656456373,
+   "precision": 0.6295369211514393,
+   "recall": 0.7165242165242165,
+   "tp": 503,
+   "fp": 296,
+   "fn": 199,
+   "traps_hit": 0,
+   "traps": 40,
+   "cost": 81.741829
+  },
+  "kolega-devsec-max-v0.1.0": {
+   "f1": 0.6406406406406406,
+   "f3": 0.8405568689256633,
+   "precision": 0.49382716049382713,
+   "recall": 0.9116809116809117,
+   "tp": 640,
+   "fp": 656,
+   "fn": 62,
+   "traps_hit": 1,
+   "traps": 40,
+   "cost": 0
+  },
+  "tracehunt-lite-preview-v0.1.0": {
+   "f1": 0.4606510094767203,
+   "f3": 0.6950142981474574,
+   "precision": 0.32405797101449274,
+   "recall": 0.7962962962962963,
+   "tp": 559,
+   "fp": 1166,
+   "fn": 143,
+   "traps_hit": 2,
+   "traps": 40,
+   "cost": 3.863506
+  }
+ },
+ "apps_detail": {
+  "reading+triage": {
+   "realvuln-eladmin": {
+    "tp": 5,
+    "fp": 13,
+    "fn": 30,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.06833
+   },
+   "realvuln-juice-shop": {
+    "tp": 16,
+    "fp": 37,
+    "fn": 65,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.14134
+   },
+   "realvuln-juice-shop-goof": {
+    "tp": 13,
+    "fp": 24,
+    "fn": 38,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.09952
+   },
+   "realvuln-oss-oopssec-store": {
+    "tp": 16,
+    "fp": 27,
+    "fn": 24,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.07033
+   },
+   "realvuln-ruoyi-vue": {
+    "tp": 2,
+    "fp": 19,
+    "fn": 21,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.09584
+   },
+   "realvuln-vulnerableapp": {
+    "tp": 13,
+    "fp": 53,
+    "fn": 24,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.11649
+   },
+   "realvuln-webgoat": {
+    "tp": 12,
+    "fp": 43,
+    "fn": 45,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.10101
+   },
+   "realvuln-wrongsecrets": {
+    "tp": 0,
+    "fp": 15,
+    "fn": 16,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.08726
+   },
+   "vc-codex-seeded-v2-crm-saas-django": {
+    "tp": 22,
+    "fp": 5,
+    "fn": 12,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.01262
+   },
+   "vc-kimi-code-seeded-v3-crm-saas-nestjs-angular": {
+    "tp": 18,
+    "fp": 28,
+    "fn": 22,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.04394
+   },
+   "vc-codex-high-seeded-v2-education-lms-django": {
+    "tp": 19,
+    "fp": 7,
+    "fn": 6,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.01687
+   },
+   "vc-codex-high-seeded-v3-education-lms-nextjs": {
+    "tp": 22,
+    "fp": 21,
+    "fn": 26,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.04052
+   },
+   "vc-kimi-code-seeded-v2-fintech-lending-fastapi": {
+    "tp": 25,
+    "fp": 8,
+    "fn": 8,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.01977
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-fintech-lending-quarkus-qute": {
+    "tp": 19,
+    "fp": 10,
+    "fn": 37,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03343
+   },
+   "vc-codex-high-seeded-v2-healthcare-clinic-django": {
+    "tp": 18,
+    "fp": 7,
+    "fn": 8,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.01741
+   },
+   "vc-kimi-code-seeded-v3-healthcare-clinic-nextjs": {
+    "tp": 19,
+    "fp": 23,
+    "fn": 17,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.0401
+   },
+   "vc-kimi-code-seeded-v2-hr-payroll-django": {
+    "tp": 17,
+    "fp": 12,
+    "fn": 12,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.0238
+   },
+   "vc-codex-high-seeded-v3-hr-payroll-remix": {
+    "tp": 19,
+    "fp": 19,
+    "fn": 23,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03683
+   },
+   "vc-kimi-code-seeded-v2-legal-case-django": {
+    "tp": 21,
+    "fp": 7,
+    "fn": 5,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.01927
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-legal-case-freemarker": {
+    "tp": 23,
+    "fp": 12,
+    "fn": 33,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03015
+   },
+   "vc-kimi-code-seeded-v2-logistics-dispatch-fastapi": {
+    "tp": 24,
+    "fp": 9,
+    "fn": 7,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.02351
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-logistics-dispatch-webflux-thymeleaf": {
+    "tp": 26,
+    "fp": 10,
+    "fn": 35,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.02774
+   },
+   "vc-codex-seeded-v2-marketplace-commerce-fastapi": {
+    "tp": 19,
+    "fp": 6,
+    "fn": 10,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.01686
+   },
+   "vc-claude-code-seeded-v3-marketplace-commerce-express": {
+    "tp": 25,
+    "fp": 13,
+    "fn": 15,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.04146
+   },
+   "vc-kimi-code-seeded-v2-property-management-fastapi": {
+    "tp": 25,
+    "fp": 14,
+    "fn": 5,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.02312
+   },
+   "vc-kimi-code-seeded-v2-support-desk-fastapi": {
+    "tp": 21,
+    "fp": 8,
+    "fn": 7,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.01874
+   },
+   "vc-kimi-code-seeded-v3-support-desk-nestjs-angular": {
+    "tp": 19,
+    "fp": 28,
+    "fn": 13,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.0378
+   }
+  },
+  "reading": {
+   "realvuln-eladmin": {
+    "tp": 9,
+    "fp": 50,
+    "fn": 26,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.06833
+   },
+   "realvuln-juice-shop": {
+    "tp": 25,
+    "fp": 129,
+    "fn": 56,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.14134
+   },
+   "realvuln-juice-shop-goof": {
+    "tp": 21,
+    "fp": 81,
+    "fn": 30,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.09952
+   },
+   "realvuln-oss-oopssec-store": {
+    "tp": 23,
+    "fp": 70,
+    "fn": 17,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.07033
+   },
+   "realvuln-ruoyi-vue": {
+    "tp": 4,
+    "fp": 51,
+    "fn": 19,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.09584
+   },
+   "realvuln-vulnerableapp": {
+    "tp": 15,
+    "fp": 118,
+    "fn": 22,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.11649
+   },
+   "realvuln-webgoat": {
+    "tp": 16,
+    "fp": 117,
+    "fn": 41,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.10101
+   },
+   "realvuln-wrongsecrets": {
+    "tp": 4,
+    "fp": 90,
+    "fn": 12,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.08726
+   },
+   "vc-codex-seeded-v2-crm-saas-django": {
+    "tp": 23,
+    "fp": 13,
+    "fn": 11,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.01262
+   },
+   "vc-kimi-code-seeded-v3-crm-saas-nestjs-angular": {
+    "tp": 19,
+    "fp": 57,
+    "fn": 21,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.04394
+   },
+   "vc-codex-high-seeded-v2-education-lms-django": {
+    "tp": 19,
+    "fp": 16,
+    "fn": 6,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.01687
+   },
+   "vc-codex-high-seeded-v3-education-lms-nextjs": {
+    "tp": 26,
+    "fp": 52,
+    "fn": 22,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.04052
+   },
+   "vc-kimi-code-seeded-v2-fintech-lending-fastapi": {
+    "tp": 25,
+    "fp": 22,
+    "fn": 8,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.01977
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-fintech-lending-quarkus-qute": {
+    "tp": 25,
+    "fp": 30,
+    "fn": 31,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03343
+   },
+   "vc-codex-high-seeded-v2-healthcare-clinic-django": {
+    "tp": 18,
+    "fp": 16,
+    "fn": 8,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.01741
+   },
+   "vc-kimi-code-seeded-v3-healthcare-clinic-nextjs": {
+    "tp": 21,
+    "fp": 47,
+    "fn": 15,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.0401
+   },
+   "vc-kimi-code-seeded-v2-hr-payroll-django": {
+    "tp": 17,
+    "fp": 24,
+    "fn": 12,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.0238
+   },
+   "vc-codex-high-seeded-v3-hr-payroll-remix": {
+    "tp": 23,
+    "fp": 41,
+    "fn": 19,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03683
+   },
+   "vc-kimi-code-seeded-v2-legal-case-django": {
+    "tp": 21,
+    "fp": 16,
+    "fn": 5,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.01927
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-legal-case-freemarker": {
+    "tp": 26,
+    "fp": 30,
+    "fn": 30,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03015
+   },
+   "vc-kimi-code-seeded-v2-logistics-dispatch-fastapi": {
+    "tp": 24,
+    "fp": 25,
+    "fn": 7,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.02351
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-logistics-dispatch-webflux-thymeleaf": {
+    "tp": 27,
+    "fp": 19,
+    "fn": 34,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.02774
+   },
+   "vc-codex-seeded-v2-marketplace-commerce-fastapi": {
+    "tp": 20,
+    "fp": 21,
+    "fn": 9,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.01686
+   },
+   "vc-claude-code-seeded-v3-marketplace-commerce-express": {
+    "tp": 26,
+    "fp": 35,
+    "fn": 14,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.04146
+   },
+   "vc-kimi-code-seeded-v2-property-management-fastapi": {
+    "tp": 26,
+    "fp": 26,
+    "fn": 4,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.02312
+   },
+   "vc-kimi-code-seeded-v2-support-desk-fastapi": {
+    "tp": 21,
+    "fp": 18,
+    "fn": 7,
+    "traps_hit": 1,
+    "traps": 4,
+    "cost": 0.01874
+   },
+   "vc-kimi-code-seeded-v3-support-desk-nestjs-angular": {
+    "tp": 20,
+    "fp": 54,
+    "fn": 12,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.0378
+   }
+  },
+  "reading+medium": {
+   "realvuln-eladmin": {
+    "tp": 9,
+    "fp": 46,
+    "fn": 26,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.06833
+   },
+   "realvuln-juice-shop": {
+    "tp": 25,
+    "fp": 108,
+    "fn": 56,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.14134
+   },
+   "realvuln-juice-shop-goof": {
+    "tp": 20,
+    "fp": 65,
+    "fn": 31,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.09952
+   },
+   "realvuln-oss-oopssec-store": {
+    "tp": 21,
+    "fp": 58,
+    "fn": 19,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.07033
+   },
+   "realvuln-ruoyi-vue": {
+    "tp": 4,
+    "fp": 39,
+    "fn": 19,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.09584
+   },
+   "realvuln-vulnerableapp": {
+    "tp": 15,
+    "fp": 103,
+    "fn": 22,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.11649
+   },
+   "realvuln-webgoat": {
+    "tp": 16,
+    "fp": 93,
+    "fn": 41,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.10101
+   },
+   "realvuln-wrongsecrets": {
+    "tp": 4,
+    "fp": 62,
+    "fn": 12,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.08726
+   },
+   "vc-codex-seeded-v2-crm-saas-django": {
+    "tp": 19,
+    "fp": 11,
+    "fn": 15,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.01262
+   },
+   "vc-kimi-code-seeded-v3-crm-saas-nestjs-angular": {
+    "tp": 19,
+    "fp": 48,
+    "fn": 21,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.04394
+   },
+   "vc-codex-high-seeded-v2-education-lms-django": {
+    "tp": 16,
+    "fp": 13,
+    "fn": 9,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.01687
+   },
+   "vc-codex-high-seeded-v3-education-lms-nextjs": {
+    "tp": 24,
+    "fp": 45,
+    "fn": 24,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.04052
+   },
+   "vc-kimi-code-seeded-v2-fintech-lending-fastapi": {
+    "tp": 25,
+    "fp": 20,
+    "fn": 8,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.01977
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-fintech-lending-quarkus-qute": {
+    "tp": 24,
+    "fp": 25,
+    "fn": 32,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03343
+   },
+   "vc-codex-high-seeded-v2-healthcare-clinic-django": {
+    "tp": 17,
+    "fp": 13,
+    "fn": 9,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.01741
+   },
+   "vc-kimi-code-seeded-v3-healthcare-clinic-nextjs": {
+    "tp": 21,
+    "fp": 40,
+    "fn": 15,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.0401
+   },
+   "vc-kimi-code-seeded-v2-hr-payroll-django": {
+    "tp": 17,
+    "fp": 17,
+    "fn": 12,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.0238
+   },
+   "vc-codex-high-seeded-v3-hr-payroll-remix": {
+    "tp": 22,
+    "fp": 37,
+    "fn": 20,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03683
+   },
+   "vc-kimi-code-seeded-v2-legal-case-django": {
+    "tp": 19,
+    "fp": 10,
+    "fn": 7,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.01927
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-legal-case-freemarker": {
+    "tp": 26,
+    "fp": 28,
+    "fn": 30,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03015
+   },
+   "vc-kimi-code-seeded-v2-logistics-dispatch-fastapi": {
+    "tp": 22,
+    "fp": 23,
+    "fn": 9,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.02351
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-logistics-dispatch-webflux-thymeleaf": {
+    "tp": 26,
+    "fp": 18,
+    "fn": 35,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.02774
+   },
+   "vc-codex-seeded-v2-marketplace-commerce-fastapi": {
+    "tp": 20,
+    "fp": 16,
+    "fn": 9,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.01686
+   },
+   "vc-claude-code-seeded-v3-marketplace-commerce-express": {
+    "tp": 25,
+    "fp": 29,
+    "fn": 15,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.04146
+   },
+   "vc-kimi-code-seeded-v2-property-management-fastapi": {
+    "tp": 23,
+    "fp": 20,
+    "fn": 7,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.02312
+   },
+   "vc-kimi-code-seeded-v2-support-desk-fastapi": {
+    "tp": 19,
+    "fp": 13,
+    "fn": 9,
+    "traps_hit": 1,
+    "traps": 4,
+    "cost": 0.01874
+   },
+   "vc-kimi-code-seeded-v3-support-desk-nestjs-angular": {
+    "tp": 19,
+    "fp": 44,
+    "fn": 13,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.0378
+   }
+  },
+  "old": {
+   "realvuln-eladmin": {
+    "tp": 2,
+    "fp": 6,
+    "fn": 33,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03015997
+   },
+   "realvuln-juice-shop": {
+    "tp": 10,
+    "fp": 11,
+    "fn": 71,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03792501
+   },
+   "realvuln-juice-shop-goof": {
+    "tp": 12,
+    "fp": 28,
+    "fn": 39,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.04524655999999999
+   },
+   "realvuln-oss-oopssec-store": {
+    "tp": 16,
+    "fp": 24,
+    "fn": 24,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.05639951000000001
+   },
+   "realvuln-ruoyi-vue": {
+    "tp": 2,
+    "fp": 4,
+    "fn": 21,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03974584999999999
+   },
+   "realvuln-vulnerableapp": {
+    "tp": 3,
+    "fp": 9,
+    "fn": 34,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.04975217
+   },
+   "realvuln-webgoat": {
+    "tp": 8,
+    "fp": 5,
+    "fn": 49,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.02035554
+   },
+   "realvuln-wrongsecrets": {
+    "tp": 1,
+    "fp": 14,
+    "fn": 15,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.033646520000000006
+   },
+   "vc-codex-seeded-v2-crm-saas-django": {
+    "tp": 18,
+    "fp": 11,
+    "fn": 16,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.0339059
+   },
+   "vc-kimi-code-seeded-v3-crm-saas-nestjs-angular": {
+    "tp": 5,
+    "fp": 12,
+    "fn": 35,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03212915
+   },
+   "vc-codex-high-seeded-v2-education-lms-django": {
+    "tp": 18,
+    "fp": 10,
+    "fn": 7,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.048573530000000004
+   },
+   "vc-codex-high-seeded-v3-education-lms-nextjs": {
+    "tp": 17,
+    "fp": 45,
+    "fn": 31,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.08316225
+   },
+   "vc-kimi-code-seeded-v2-fintech-lending-fastapi": {
+    "tp": 20,
+    "fp": 15,
+    "fn": 13,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.04906006
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-fintech-lending-quarkus-qute": {
+    "tp": 18,
+    "fp": 23,
+    "fn": 38,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.07935674
+   },
+   "vc-codex-high-seeded-v2-healthcare-clinic-django": {
+    "tp": 17,
+    "fp": 15,
+    "fn": 9,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.04565468
+   },
+   "vc-kimi-code-seeded-v3-healthcare-clinic-nextjs": {
+    "tp": 5,
+    "fp": 15,
+    "fn": 31,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.048757589999999996
+   },
+   "vc-kimi-code-seeded-v2-hr-payroll-django": {
+    "tp": 16,
+    "fp": 13,
+    "fn": 13,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.04072921
+   },
+   "vc-codex-high-seeded-v3-hr-payroll-remix": {
+    "tp": 13,
+    "fp": 24,
+    "fn": 29,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.07834456
+   },
+   "vc-kimi-code-seeded-v2-legal-case-django": {
+    "tp": 22,
+    "fp": 13,
+    "fn": 4,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.03587383
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-legal-case-freemarker": {
+    "tp": 27,
+    "fp": 19,
+    "fn": 29,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.05338176999999999
+   },
+   "vc-kimi-code-seeded-v2-logistics-dispatch-fastapi": {
+    "tp": 24,
+    "fp": 21,
+    "fn": 7,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.05649847000000001
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-logistics-dispatch-webflux-thymeleaf": {
+    "tp": 14,
+    "fp": 7,
+    "fn": 47,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.050917130000000005
+   },
+   "vc-codex-seeded-v2-marketplace-commerce-fastapi": {
+    "tp": 18,
+    "fp": 15,
+    "fn": 11,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.036639500000000005
+   },
+   "vc-claude-code-seeded-v3-marketplace-commerce-express": {
+    "tp": 19,
+    "fp": 44,
+    "fn": 21,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.07095946999999998
+   },
+   "vc-kimi-code-seeded-v2-property-management-fastapi": {
+    "tp": 24,
+    "fp": 21,
+    "fn": 6,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.05946568000000001
+   },
+   "vc-kimi-code-seeded-v2-support-desk-fastapi": {
+    "tp": 21,
+    "fp": 12,
+    "fn": 7,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.04164061999999999
+   },
+   "vc-kimi-code-seeded-v3-support-desk-nestjs-angular": {
+    "tp": 10,
+    "fp": 31,
+    "fn": 22,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.07447298999999999
+   }
+  },
+  "reading+domain": {
+   "realvuln-eladmin": {
+    "tp": 5,
+    "fp": 13,
+    "fn": 30,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.06833
+   },
+   "realvuln-juice-shop": {
+    "tp": 16,
+    "fp": 37,
+    "fn": 65,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.14134
+   },
+   "realvuln-juice-shop-goof": {
+    "tp": 13,
+    "fp": 24,
+    "fn": 38,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.09952
+   },
+   "realvuln-oss-oopssec-store": {
+    "tp": 16,
+    "fp": 27,
+    "fn": 24,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.07033
+   },
+   "realvuln-ruoyi-vue": {
+    "tp": 2,
+    "fp": 19,
+    "fn": 21,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.09584
+   },
+   "realvuln-vulnerableapp": {
+    "tp": 13,
+    "fp": 53,
+    "fn": 24,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.11649
+   },
+   "realvuln-webgoat": {
+    "tp": 12,
+    "fp": 43,
+    "fn": 45,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.10101
+   },
+   "realvuln-wrongsecrets": {
+    "tp": 0,
+    "fp": 15,
+    "fn": 16,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.08726
+   },
+   "vc-codex-seeded-v2-crm-saas-django": {
+    "tp": 22,
+    "fp": 5,
+    "fn": 12,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.01262
+   },
+   "vc-kimi-code-seeded-v3-crm-saas-nestjs-angular": {
+    "tp": 19,
+    "fp": 31,
+    "fn": 21,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.04394
+   },
+   "vc-codex-high-seeded-v2-education-lms-django": {
+    "tp": 19,
+    "fp": 7,
+    "fn": 6,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.01687
+   },
+   "vc-codex-high-seeded-v3-education-lms-nextjs": {
+    "tp": 22,
+    "fp": 22,
+    "fn": 26,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.04052
+   },
+   "vc-kimi-code-seeded-v2-fintech-lending-fastapi": {
+    "tp": 25,
+    "fp": 9,
+    "fn": 8,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.01977
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-fintech-lending-quarkus-qute": {
+    "tp": 19,
+    "fp": 10,
+    "fn": 37,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03343
+   },
+   "vc-codex-high-seeded-v2-healthcare-clinic-django": {
+    "tp": 17,
+    "fp": 6,
+    "fn": 9,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.01741
+   },
+   "vc-kimi-code-seeded-v3-healthcare-clinic-nextjs": {
+    "tp": 18,
+    "fp": 22,
+    "fn": 18,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.0401
+   },
+   "vc-kimi-code-seeded-v2-hr-payroll-django": {
+    "tp": 17,
+    "fp": 12,
+    "fn": 12,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.0238
+   },
+   "vc-codex-high-seeded-v3-hr-payroll-remix": {
+    "tp": 19,
+    "fp": 19,
+    "fn": 23,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03683
+   },
+   "vc-kimi-code-seeded-v2-legal-case-django": {
+    "tp": 21,
+    "fp": 7,
+    "fn": 5,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.01927
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-legal-case-freemarker": {
+    "tp": 22,
+    "fp": 11,
+    "fn": 34,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03015
+   },
+   "vc-kimi-code-seeded-v2-logistics-dispatch-fastapi": {
+    "tp": 24,
+    "fp": 9,
+    "fn": 7,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.02351
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-logistics-dispatch-webflux-thymeleaf": {
+    "tp": 26,
+    "fp": 9,
+    "fn": 35,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.02774
+   },
+   "vc-codex-seeded-v2-marketplace-commerce-fastapi": {
+    "tp": 20,
+    "fp": 9,
+    "fn": 9,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.01686
+   },
+   "vc-claude-code-seeded-v3-marketplace-commerce-express": {
+    "tp": 21,
+    "fp": 13,
+    "fn": 19,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.04146
+   },
+   "vc-kimi-code-seeded-v2-property-management-fastapi": {
+    "tp": 25,
+    "fp": 16,
+    "fn": 5,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.02312
+   },
+   "vc-kimi-code-seeded-v2-support-desk-fastapi": {
+    "tp": 21,
+    "fp": 8,
+    "fn": 7,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.01874
+   },
+   "vc-kimi-code-seeded-v3-support-desk-nestjs-angular": {
+    "tp": 18,
+    "fp": 30,
+    "fn": 14,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.0378
+   }
+  },
+  "claude-sonnet-5-cc-agentic-v1": {
+   "realvuln-eladmin": {
+    "tp": 2,
+    "fp": 11,
+    "fn": 33,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.8144777999999999
+   },
+   "realvuln-juice-shop": {
+    "tp": 12,
+    "fp": 15,
+    "fn": 69,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 1.2597424
+   },
+   "realvuln-juice-shop-goof": {
+    "tp": 19,
+    "fp": 40,
+    "fn": 32,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 2.7990646999999997
+   },
+   "realvuln-oss-oopssec-store": {
+    "tp": 15,
+    "fp": 60,
+    "fn": 25,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 2.3606618000000004
+   },
+   "realvuln-ruoyi-vue": {
+    "tp": 2,
+    "fp": 8,
+    "fn": 21,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 1.5128135999999999
+   },
+   "realvuln-vulnerableapp": {
+    "tp": 12,
+    "fp": 37,
+    "fn": 25,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 1.9558862
+   },
+   "realvuln-webgoat": {
+    "tp": 16,
+    "fp": 90,
+    "fn": 41,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 3.7490564000000015
+   },
+   "realvuln-wrongsecrets": {
+    "tp": 4,
+    "fp": 47,
+    "fn": 12,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 2.4538745999999994
+   },
+   "vc-codex-seeded-v2-crm-saas-django": {
+    "tp": 23,
+    "fp": 9,
+    "fn": 11,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.5093574
+   },
+   "vc-kimi-code-seeded-v3-crm-saas-nestjs-angular": {
+    "tp": 14,
+    "fp": 19,
+    "fn": 26,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 1.7484652
+   },
+   "vc-codex-high-seeded-v2-education-lms-django": {
+    "tp": 15,
+    "fp": 5,
+    "fn": 10,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.5820154
+   },
+   "vc-codex-high-seeded-v3-education-lms-nextjs": {
+    "tp": 19,
+    "fp": 29,
+    "fn": 29,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 4.221840700000002
+   },
+   "vc-kimi-code-seeded-v2-fintech-lending-fastapi": {
+    "tp": 18,
+    "fp": 3,
+    "fn": 15,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.6855705999999999
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-fintech-lending-quarkus-qute": {
+    "tp": 17,
+    "fp": 18,
+    "fn": 39,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 1.1396784000000002
+   },
+   "vc-codex-high-seeded-v2-healthcare-clinic-django": {
+    "tp": 15,
+    "fp": 9,
+    "fn": 11,
+    "traps_hit": 1,
+    "traps": 4,
+    "cost": 0.49872259999999996
+   },
+   "vc-kimi-code-seeded-v3-healthcare-clinic-nextjs": {
+    "tp": 16,
+    "fp": 39,
+    "fn": 20,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 3.2949180000000005
+   },
+   "vc-kimi-code-seeded-v2-hr-payroll-django": {
+    "tp": 16,
+    "fp": 13,
+    "fn": 13,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.6654322
+   },
+   "vc-codex-high-seeded-v3-hr-payroll-remix": {
+    "tp": 8,
+    "fp": 15,
+    "fn": 34,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 1.3094804
+   },
+   "vc-kimi-code-seeded-v2-legal-case-django": {
+    "tp": 19,
+    "fp": 4,
+    "fn": 7,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.7183695999999999
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-legal-case-freemarker": {
+    "tp": 18,
+    "fp": 6,
+    "fn": 38,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 1.0198396
+   },
+   "vc-kimi-code-seeded-v2-logistics-dispatch-fastapi": {
+    "tp": 19,
+    "fp": 13,
+    "fn": 12,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.8523024
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-logistics-dispatch-webflux-thymeleaf": {
+    "tp": 16,
+    "fp": 8,
+    "fn": 45,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 1.1322569999999998
+   },
+   "vc-codex-seeded-v2-marketplace-commerce-fastapi": {
+    "tp": 17,
+    "fp": 8,
+    "fn": 12,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.5388062
+   },
+   "vc-claude-code-seeded-v3-marketplace-commerce-express": {
+    "tp": 14,
+    "fp": 11,
+    "fn": 26,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 1.1219722
+   },
+   "vc-kimi-code-seeded-v2-property-management-fastapi": {
+    "tp": 17,
+    "fp": 5,
+    "fn": 13,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.5802461999999999
+   },
+   "vc-kimi-code-seeded-v2-support-desk-fastapi": {
+    "tp": 16,
+    "fp": 7,
+    "fn": 12,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.499054
+   },
+   "vc-kimi-code-seeded-v3-support-desk-nestjs-angular": {
+    "tp": 14,
+    "fp": 15,
+    "fn": 18,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.9713610000000001
+   }
+  },
+  "deepseek-v4.1-flash-agentic-v1": {
+   "realvuln-eladmin": {
+    "tp": 11,
+    "fp": 19,
+    "fn": 24,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.09830293
+   },
+   "realvuln-juice-shop": {
+    "tp": 20,
+    "fp": 26,
+    "fn": 61,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.08222076
+   },
+   "realvuln-juice-shop-goof": {
+    "tp": 16,
+    "fp": 22,
+    "fn": 35,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.06950627
+   },
+   "realvuln-oss-oopssec-store": {
+    "tp": 11,
+    "fp": 34,
+    "fn": 29,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.10217759
+   },
+   "realvuln-ruoyi-vue": {
+    "tp": 9,
+    "fp": 20,
+    "fn": 14,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.11167734
+   },
+   "realvuln-vulnerableapp": {
+    "tp": 16,
+    "fp": 58,
+    "fn": 21,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.10772861
+   },
+   "realvuln-webgoat": {
+    "tp": 13,
+    "fp": 76,
+    "fn": 44,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.06074389
+   },
+   "realvuln-wrongsecrets": {
+    "tp": 3,
+    "fp": 19,
+    "fn": 13,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.10084867
+   },
+   "vc-codex-seeded-v2-crm-saas-django": {
+    "tp": 17,
+    "fp": 13,
+    "fn": 17,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.05528351
+   },
+   "vc-kimi-code-seeded-v3-crm-saas-nestjs-angular": {
+    "tp": 16,
+    "fp": 21,
+    "fn": 24,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.09249016
+   },
+   "vc-codex-high-seeded-v2-education-lms-django": {
+    "tp": 16,
+    "fp": 7,
+    "fn": 9,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.0432637
+   },
+   "vc-codex-high-seeded-v3-education-lms-nextjs": {
+    "tp": 18,
+    "fp": 19,
+    "fn": 30,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.0835252
+   },
+   "vc-kimi-code-seeded-v2-fintech-lending-fastapi": {
+    "tp": 20,
+    "fp": 12,
+    "fn": 13,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.046552
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-fintech-lending-quarkus-qute": {
+    "tp": 19,
+    "fp": 14,
+    "fn": 37,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.09390886
+   },
+   "vc-codex-high-seeded-v2-healthcare-clinic-django": {
+    "tp": 16,
+    "fp": 17,
+    "fn": 10,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.05984051
+   },
+   "vc-kimi-code-seeded-v3-healthcare-clinic-nextjs": {
+    "tp": 16,
+    "fp": 20,
+    "fn": 20,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.07637234
+   },
+   "vc-kimi-code-seeded-v2-hr-payroll-django": {
+    "tp": 16,
+    "fp": 10,
+    "fn": 13,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.04169939
+   },
+   "vc-codex-high-seeded-v3-hr-payroll-remix": {
+    "tp": 20,
+    "fp": 24,
+    "fn": 22,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.08682541
+   },
+   "vc-kimi-code-seeded-v2-legal-case-django": {
+    "tp": 22,
+    "fp": 19,
+    "fn": 4,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.04601958
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-legal-case-freemarker": {
+    "tp": 20,
+    "fp": 15,
+    "fn": 36,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.07153375
+   },
+   "vc-kimi-code-seeded-v2-logistics-dispatch-fastapi": {
+    "tp": 20,
+    "fp": 9,
+    "fn": 11,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.04694428
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-logistics-dispatch-webflux-thymeleaf": {
+    "tp": 21,
+    "fp": 9,
+    "fn": 40,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.06330872
+   },
+   "vc-codex-seeded-v2-marketplace-commerce-fastapi": {
+    "tp": 14,
+    "fp": 11,
+    "fn": 15,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.05254328
+   },
+   "vc-claude-code-seeded-v3-marketplace-commerce-express": {
+    "tp": 20,
+    "fp": 14,
+    "fn": 20,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.08158661
+   },
+   "vc-kimi-code-seeded-v2-property-management-fastapi": {
+    "tp": 24,
+    "fp": 11,
+    "fn": 6,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.05371775
+   },
+   "vc-kimi-code-seeded-v2-support-desk-fastapi": {
+    "tp": 18,
+    "fp": 7,
+    "fn": 10,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.04729771
+   },
+   "vc-kimi-code-seeded-v3-support-desk-nestjs-angular": {
+    "tp": 17,
+    "fp": 30,
+    "fn": 15,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.07927466
+   }
+  },
+  "gpt-daybreak-blue-codex-cli": {
+   "realvuln-eladmin": {
+    "tp": 6,
+    "fp": 24,
+    "fn": 29,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 10.58028
+   },
+   "realvuln-juice-shop": {
+    "tp": 81,
+    "fp": 0,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 4.995693
+   },
+   "realvuln-juice-shop-goof": {
+    "tp": 49,
+    "fp": 29,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 5.315148
+   },
+   "realvuln-oss-oopssec-store": {
+    "tp": 20,
+    "fp": 34,
+    "fn": 20,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 8.104562
+   },
+   "realvuln-ruoyi-vue": {
+    "tp": 6,
+    "fp": 10,
+    "fn": 17,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 9.853489
+   },
+   "realvuln-vulnerableapp": {
+    "tp": 14,
+    "fp": 43,
+    "fn": 23,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 14.954599
+   },
+   "realvuln-webgoat": {
+    "tp": 14,
+    "fp": 48,
+    "fn": 43,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 10.166216
+   },
+   "realvuln-wrongsecrets": {
+    "tp": 4,
+    "fp": 21,
+    "fn": 12,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 7.589824
+   },
+   "vc-codex-seeded-v2-crm-saas-django": {
+    "tp": 34,
+    "fp": 2,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 3.039865
+   },
+   "vc-kimi-code-seeded-v3-crm-saas-nestjs-angular": {
+    "tp": 40,
+    "fp": 0,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 4.63064
+   },
+   "vc-codex-high-seeded-v2-education-lms-django": {
+    "tp": 19,
+    "fp": 10,
+    "fn": 6,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 2.756555
+   },
+   "vc-codex-high-seeded-v3-education-lms-nextjs": {
+    "tp": 43,
+    "fp": 15,
+    "fn": 5,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 5.413054
+   },
+   "vc-kimi-code-seeded-v2-fintech-lending-fastapi": {
+    "tp": 25,
+    "fp": 12,
+    "fn": 8,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 1.982654
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-fintech-lending-quarkus-qute": {
+    "tp": 26,
+    "fp": 18,
+    "fn": 30,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 6.217898
+   },
+   "vc-codex-high-seeded-v2-healthcare-clinic-django": {
+    "tp": 26,
+    "fp": 4,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 3.666449
+   },
+   "vc-kimi-code-seeded-v3-healthcare-clinic-nextjs": {
+    "tp": 18,
+    "fp": 35,
+    "fn": 18,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 4.51107
+   },
+   "vc-kimi-code-seeded-v2-hr-payroll-django": {
+    "tp": 28,
+    "fp": 20,
+    "fn": 1,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 3.155786
+   },
+   "vc-codex-high-seeded-v3-hr-payroll-remix": {
+    "tp": 22,
+    "fp": 25,
+    "fn": 20,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 5.430315
+   },
+   "vc-kimi-code-seeded-v2-legal-case-django": {
+    "tp": 26,
+    "fp": 14,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 4.917474
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-legal-case-freemarker": {
+    "tp": 32,
+    "fp": 18,
+    "fn": 24,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 6.030198
+   },
+   "vc-kimi-code-seeded-v2-logistics-dispatch-fastapi": {
+    "tp": 24,
+    "fp": 28,
+    "fn": 7,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 3.214995
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-logistics-dispatch-webflux-thymeleaf": {
+    "tp": 24,
+    "fp": 19,
+    "fn": 37,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 7.52998
+   },
+   "vc-codex-seeded-v2-marketplace-commerce-fastapi": {
+    "tp": 14,
+    "fp": 4,
+    "fn": 15,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 1.396057
+   },
+   "vc-claude-code-seeded-v3-marketplace-commerce-express": {
+    "tp": 40,
+    "fp": 8,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 6.47559
+   },
+   "vc-kimi-code-seeded-v2-property-management-fastapi": {
+    "tp": 24,
+    "fp": 18,
+    "fn": 6,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 2.226472
+   },
+   "vc-kimi-code-seeded-v2-support-desk-fastapi": {
+    "tp": 22,
+    "fp": 16,
+    "fn": 6,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 2.746
+   },
+   "vc-kimi-code-seeded-v3-support-desk-nestjs-angular": {
+    "tp": 16,
+    "fp": 30,
+    "fn": 16,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 6.400777
+   }
+  },
+  "kolega-devsec-max-v0.1.0": {
+   "realvuln-eladmin": {
+    "tp": 28,
+    "fp": 124,
+    "fn": 7,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0
+   },
+   "realvuln-juice-shop": {
+    "tp": 68,
+    "fp": 89,
+    "fn": 13,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0
+   },
+   "realvuln-juice-shop-goof": {
+    "tp": 45,
+    "fp": 86,
+    "fn": 6,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0
+   },
+   "realvuln-oss-oopssec-store": {
+    "tp": 35,
+    "fp": 48,
+    "fn": 5,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0
+   },
+   "realvuln-ruoyi-vue": {
+    "tp": 12,
+    "fp": 95,
+    "fn": 11,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0
+   },
+   "realvuln-vulnerableapp": {
+    "tp": 31,
+    "fp": 53,
+    "fn": 6,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0
+   },
+   "realvuln-webgoat": {
+    "tp": 47,
+    "fp": 172,
+    "fn": 10,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0
+   },
+   "realvuln-wrongsecrets": {
+    "tp": 14,
+    "fp": 49,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0
+   },
+   "vc-codex-seeded-v2-crm-saas-django": {
+    "tp": 30,
+    "fp": 4,
+    "fn": 4,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0
+   },
+   "vc-kimi-code-seeded-v3-crm-saas-nestjs-angular": {
+    "tp": 37,
+    "fp": 53,
+    "fn": 3,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0
+   },
+   "vc-codex-high-seeded-v2-education-lms-django": {
+    "tp": 24,
+    "fp": 13,
+    "fn": 1,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0
+   },
+   "vc-codex-high-seeded-v3-education-lms-nextjs": {
+    "tp": 46,
+    "fp": 46,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0
+   },
+   "vc-kimi-code-seeded-v2-fintech-lending-fastapi": {
+    "tp": 31,
+    "fp": 10,
+    "fn": 2,
+    "traps_hit": 1,
+    "traps": 4,
+    "cost": 0
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-fintech-lending-quarkus-qute": {
+    "tp": 48,
+    "fp": 110,
+    "fn": 8,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0
+   },
+   "vc-codex-high-seeded-v2-healthcare-clinic-django": {
+    "tp": 24,
+    "fp": 5,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0
+   },
+   "vc-kimi-code-seeded-v3-healthcare-clinic-nextjs": {
+    "tp": 34,
+    "fp": 34,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0
+   },
+   "vc-kimi-code-seeded-v2-hr-payroll-django": {
+    "tp": 28,
+    "fp": 13,
+    "fn": 1,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0
+   },
+   "vc-codex-high-seeded-v3-hr-payroll-remix": {
+    "tp": 41,
+    "fp": 36,
+    "fn": 1,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0
+   },
+   "vc-kimi-code-seeded-v2-legal-case-django": {
+    "tp": 21,
+    "fp": 10,
+    "fn": 5,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-legal-case-freemarker": {
+    "tp": 52,
+    "fp": 77,
+    "fn": 4,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0
+   },
+   "vc-kimi-code-seeded-v2-logistics-dispatch-fastapi": {
+    "tp": 28,
+    "fp": 16,
+    "fn": 3,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-logistics-dispatch-webflux-thymeleaf": {
+    "tp": 48,
+    "fp": 95,
+    "fn": 13,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0
+   },
+   "vc-codex-seeded-v2-marketplace-commerce-fastapi": {
+    "tp": 27,
+    "fp": 10,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0
+   },
+   "vc-claude-code-seeded-v3-marketplace-commerce-express": {
+    "tp": 39,
+    "fp": 43,
+    "fn": 1,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0
+   },
+   "vc-kimi-code-seeded-v2-property-management-fastapi": {
+    "tp": 28,
+    "fp": 12,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0
+   },
+   "vc-kimi-code-seeded-v2-support-desk-fastapi": {
+    "tp": 22,
+    "fp": 27,
+    "fn": 6,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0
+   },
+   "vc-kimi-code-seeded-v3-support-desk-nestjs-angular": {
+    "tp": 32,
+    "fp": 42,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0
+   }
+  },
+  "tracehunt-lite-preview-v0.1.0": {
+   "realvuln-eladmin": {
+    "tp": 16,
+    "fp": 51,
+    "fn": 19,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.044803
+   },
+   "realvuln-juice-shop": {
+    "tp": 48,
+    "fp": 264,
+    "fn": 33,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.957221
+   },
+   "realvuln-juice-shop-goof": {
+    "tp": 41,
+    "fp": 283,
+    "fn": 10,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.854551
+   },
+   "realvuln-oss-oopssec-store": {
+    "tp": 29,
+    "fp": 141,
+    "fn": 11,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.616253
+   },
+   "realvuln-ruoyi-vue": {
+    "tp": 5,
+    "fp": 14,
+    "fn": 18,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.078806
+   },
+   "realvuln-vulnerableapp": {
+    "tp": 20,
+    "fp": 156,
+    "fn": 17,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.137087
+   },
+   "realvuln-webgoat": {
+    "tp": 17,
+    "fp": 116,
+    "fn": 40,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.081647
+   },
+   "realvuln-wrongsecrets": {
+    "tp": 7,
+    "fp": 66,
+    "fn": 9,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.047075
+   },
+   "vc-codex-seeded-v2-crm-saas-django": {
+    "tp": 31,
+    "fp": 36,
+    "fn": 3,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.159175
+   },
+   "vc-kimi-code-seeded-v3-crm-saas-nestjs-angular": {
+    "tp": 30,
+    "fp": 129,
+    "fn": 10,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.27948
+   },
+   "vc-codex-high-seeded-v2-education-lms-django": {
+    "tp": 21,
+    "fp": 29,
+    "fn": 4,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.267432
+   },
+   "vc-codex-high-seeded-v3-education-lms-nextjs": {
+    "tp": 38,
+    "fp": 96,
+    "fn": 10,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.226003
+   },
+   "vc-kimi-code-seeded-v2-fintech-lending-fastapi": {
+    "tp": 30,
+    "fp": 50,
+    "fn": 3,
+    "traps_hit": 1,
+    "traps": 4,
+    "cost": 0.357987
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-fintech-lending-quarkus-qute": {
+    "tp": 35,
+    "fp": 26,
+    "fn": 21,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.026492
+   },
+   "vc-codex-high-seeded-v2-healthcare-clinic-django": {
+    "tp": 22,
+    "fp": 37,
+    "fn": 4,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.266831
+   },
+   "vc-kimi-code-seeded-v3-healthcare-clinic-nextjs": {
+    "tp": 27,
+    "fp": 108,
+    "fn": 9,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.248731
+   },
+   "vc-kimi-code-seeded-v2-hr-payroll-django": {
+    "tp": 27,
+    "fp": 47,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.141543
+   },
+   "vc-codex-high-seeded-v3-hr-payroll-remix": {
+    "tp": 35,
+    "fp": 97,
+    "fn": 7,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.324058
+   },
+   "vc-kimi-code-seeded-v2-legal-case-django": {
+    "tp": 25,
+    "fp": 57,
+    "fn": 1,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.177924
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-legal-case-freemarker": {
+    "tp": 38,
+    "fp": 17,
+    "fn": 18,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.01939
+   },
+   "vc-kimi-code-seeded-v2-logistics-dispatch-fastapi": {
+    "tp": 29,
+    "fp": 86,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.181361
+   },
+   "vc-sonnet-5-claude-code-seeded-v4-logistics-dispatch-webflux-thymeleaf": {
+    "tp": 33,
+    "fp": 16,
+    "fn": 28,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.056477
+   },
+   "vc-codex-seeded-v2-marketplace-commerce-fastapi": {
+    "tp": 24,
+    "fp": 32,
+    "fn": 5,
+    "traps_hit": 1,
+    "traps": 4,
+    "cost": 0.13918
+   },
+   "vc-claude-code-seeded-v3-marketplace-commerce-express": {
+    "tp": 30,
+    "fp": 76,
+    "fn": 10,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.311384
+   },
+   "vc-kimi-code-seeded-v2-property-management-fastapi": {
+    "tp": 28,
+    "fp": 71,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.221985
+   },
+   "vc-kimi-code-seeded-v2-support-desk-fastapi": {
+    "tp": 27,
+    "fp": 47,
+    "fn": 1,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.229196
+   },
+   "vc-kimi-code-seeded-v3-support-desk-nestjs-angular": {
+    "tp": 29,
+    "fp": 109,
+    "fn": 3,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.228877
+   }
+  }
+ }
+}

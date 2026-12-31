@@ -266,6 +266,8 @@ def score(args):
     split = json.loads((HERE / "split.json").read_text())
     names = [n for n in split[args.part] if not args.only or args.only in n]
     arms = args.arms.split(",")
+    if args.shared:
+        names = [n for n in names if all((args.data / "results" / a.partition("+")[0] / f"{n}.json").exists() or (args.data / "rvb/scan-results" / n / a).exists() for a in arms)]
     table = {arm: [counts(args.data, n, arm) for n in names] for arm in arms}
     result = {"part": args.part, "apps": len(names), "groups": len({group(n) for n in names}), "arms": {}, "differences": {}}
     for arm, rows in table.items():
@@ -314,6 +316,7 @@ def main():
     parser.add_argument("--arm", choices=ARMS, default="reading")
     parser.add_argument("--arms", default="reading+triage")
     parser.add_argument("--only", help="apps whose name contains this")
+    parser.add_argument("--shared", action="store_true", help="score only the apps for which every arm has a result")
     parser.add_argument("--again", action="store_true")
     parser.add_argument("--no-interval", action="store_true")
     parser.add_argument("--per-app", action="store_true")

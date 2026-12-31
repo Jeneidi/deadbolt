@@ -172,3 +172,17 @@ Reported whatever it shows: F3, recall and precision, apps by people and generat
 Then the blind check by Claude Sonnet 5.6: findings without a label, claims without a label on the second list, labelled findings and safe places, as many as the money allows.
 
 One run. The $15 cap covers rounds 3 and 4 together. About $10.9 is spent when this is written.
+
+## Round 4 result: the win rule was met
+`bench/results-test.json`, scored once at commit `f2d61f8`, 27 apps, 1,042 labelled holes. Deadbolt reached F1 0.478.
+
+| Against | F1 | Difference | 95% interval |
+|---|---|---|---|
+| Plain prompt | 0.381 | +0.097 | 0.079 to 0.114 |
+| Plain prompt, MEDIUM or worse | 0.397 | +0.081 | 0.062 to 0.097 |
+| Old skill | 0.402 | +0.076 | 0.034 to 0.117 |
+
+- F3 fell by 0.024 (0.006 to 0.045) against the plain prompt and rose by 0.091 (0.052 to 0.130) against the old skill.
+- The plan said that the old skill always costs more than one reading. Over all 27 apps that held, barely ($1.33 against $1.30). On the 8 apps written by people it cost less ($0.31 against $0.78), and there the lead over it is not clear.
+- The blind check does not support reading the gain as "more true findings": the judge accepted claims without a label from the second list as often as from the findings (14 and 13 of 20). The gain is agreement with what the labelling team reported.
+- Added after scoring, for reading results only: `--shared` in `bench.py`.
