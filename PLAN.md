@@ -40,3 +40,6 @@ Spend cap: $15 at list price for everything, development included.
 
 ## Amendment during the first run, before any result was scored
 One app had finished when the run was stopped, because the second app (`realvuln-vulnnodeapp`) made 151 packs: it carries 6.5 MB of browser plugins under `public/plugins`. One rule was added: inside a folder of served files, `plugins`, `lib` and `libs` hold other people's scripts, so they are left out and listed. Only folder names and sizes were looked at. The rule changes the file list of that one app and of no other app in either part. The spend cap also became stricter, which changes no result.
+
+## Second amendment, before any same-model rival was scored
+Three rounds of the plain prompt cost less than Deadbolt after all: one round is about $0.013 per app and Deadbolt about $0.065. So `plain5`, five rounds merged, was added as the equal-cost rival. `plain` and `plain3` are still reported.
