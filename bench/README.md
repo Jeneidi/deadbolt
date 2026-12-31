@@ -39,7 +39,7 @@ python3 bench/train_triage.py             # writes the same triage.json, no rand
 | `round3` | 24 | Final test of the third: four readings and the triage | No clear lead over the repeated plain prompt cut to claims made by at least 4 rounds (F1 0.560 against 0.536) |
 | `test` | 27 | Final test of the method that ships, scored once | Met its goal |
 
-After each missed goal the apps became development data and new ones were drawn. 8 of the 27 were written by people, 19 generated. The same team labelled all parts and the training apps. In round 3 the method that ships was seen after scoring to do better (F1 0.598) than the best repeated plain prompt (0.536), which cost six times as much. That comparison was not planned, and was not repeated on the final test.
+After each missed goal the apps became development data and new ones were drawn. 8 of the 27 were written by people, 19 generated. The same team labelled all parts and the training apps. In round 3 the method that ships was seen after scoring to do better (F1 0.598) than the best repeated plain prompt (0.536), which cost almost six times as much. That comparison was not planned, and was not repeated on the final test.
 
 ## Final test by kind of app, F1 (F3)
 

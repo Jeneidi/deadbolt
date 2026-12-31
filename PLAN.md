@@ -133,7 +133,7 @@ On its 24 apps, now spent, Deadbolt reached F1 0.560. The plain prompt, repeated
 
 What the parts show (`bench/results-round3.json`):
 - The gain comes from the triage, not from the extra readings. The triage on the plain prompt's repeated claims does as well (0.554).
-- The triage on **one** plain reading did best of all: F1 0.598, against 0.512 for the same reading without it and 0.536 for the best repeated version, which cost six times as much. This was seen after scoring, so it needs a new test.
+- The triage on **one** plain reading did best of all: F1 0.598, against 0.512 for the same reading without it and 0.536 for the best repeated version, which cost almost six times as much. This was seen after scoring, so it needs a new test.
 - The triage trained without any app of the ten business domains gave nothing on one reading (0.511). Only 9 of its 79 training apps were generated, so it knew little about such apps.
 
 # Fourth round
