@@ -87,6 +87,30 @@
    "traps": 94,
    "cost": 16.462234600000002
   },
+  "deepseek-v4.1-flash-agentic-v1": {
+   "f1": 0.5350929814037193,
+   "f3": 0.5131745483833852,
+   "precision": 0.5652724968314322,
+   "recall": 0.5079726651480638,
+   "tp": 446,
+   "fp": 343,
+   "fn": 432,
+   "traps_hit": 2,
+   "traps": 94,
+   "cost": 1.19739312
+  },
+  "gpt-daybreak-blue-codex-cli": {
+   "f1": 0.7107976125881714,
+   "f3": 0.7386940340588699,
+   "precision": 0.6787564766839378,
+   "recall": 0.7460136674259681,
+   "tp": 655,
+   "fp": 310,
+   "fn": 223,
+   "traps_hit": 3,
+   "traps": 94,
+   "cost": 80.832299
+  },
   "first-method-no-second-reading": {
    "f1": 0.5207478340173278,
    "f3": 0.6195074319192796,
@@ -255,6 +279,50 @@
     -0.07014101656799893,
     -0.1333323670237181,
     0.001091440806308408
+   ]
+  },
+  "first-method - deepseek-v4.1-flash-agentic-v1": {
+   "f1": [
+    0.004671000125269775,
+    -0.05257321680589777,
+    0.06742434350172843
+   ],
+   "f3": [
+    0.0730285052218751,
+    0.015906368382859193,
+    0.13913997635714526
+   ],
+   "recall": [
+    0.09111617312072884,
+    0.03007518796992481,
+    0.16104461371055495
+   ],
+   "precision": [
+    -0.07414271158399993,
+    -0.15265163385867137,
+    0.00885540515822203
+   ]
+  },
+  "first-method - gpt-daybreak-blue-codex-cli": {
+   "f1": [
+    -0.17103363105918234,
+    -0.26077573212907257,
+    -0.07798047467186475
+   ],
+   "f3": [
+    -0.15249098045360965,
+    -0.24066106325505754,
+    -0.06111944850340312
+   ],
+   "recall": [
+    -0.14692482915717542,
+    -0.23493234932349327,
+    -0.05563093622795123
+   ],
+   "precision": [
+    -0.1876266914365055,
+    -0.2815302552478566,
+    -0.09015948899244741
    ]
   },
   "first-method - first-method-no-second-reading": {
@@ -535,6 +603,66 @@
     191
    ]
   },
+  "deepseek-v4.1-flash-agentic-v1": {
+   "Injection (SQL, NoSQL, command, code, template, XML)": [
+    95,
+    122
+   ],
+   "Cross-site scripting": [
+    59,
+    88
+   ],
+   "Files, outgoing requests, redirects, deserialization": [
+    71,
+    101
+   ],
+   "Access control": [
+    62,
+    119
+   ],
+   "Login, sessions, request forgery": [
+    40,
+    118
+   ],
+   "Secrets and cryptography": [
+    59,
+    139
+   ],
+   "Data exposure, configuration, other": [
+    60,
+    191
+   ]
+  },
+  "gpt-daybreak-blue-codex-cli": {
+   "Injection (SQL, NoSQL, command, code, template, XML)": [
+    98,
+    122
+   ],
+   "Cross-site scripting": [
+    66,
+    88
+   ],
+   "Files, outgoing requests, redirects, deserialization": [
+    78,
+    101
+   ],
+   "Access control": [
+    95,
+    119
+   ],
+   "Login, sessions, request forgery": [
+    91,
+    118
+   ],
+   "Secrets and cryptography": [
+    95,
+    139
+   ],
+   "Data exposure, configuration, other": [
+    132,
+    191
+   ]
+  },
   "first-method-no-second-reading": {
    "Injection (SQL, NoSQL, command, code, template, XML)": [
     103,
@@ -711,6 +839,30 @@
    "traps": 74,
    "cost": 8.91307
   },
+  "deepseek-v4.1-flash-agentic-v1": {
+   "f1": 0.543640897755611,
+   "f3": 0.5217807563427477,
+   "precision": 0.5736842105263158,
+   "recall": 0.5165876777251185,
+   "tp": 327,
+   "fp": 243,
+   "fn": 306,
+   "traps_hit": 2,
+   "traps": 74,
+   "cost": 0.83828843
+  },
+  "gpt-daybreak-blue-codex-cli": {
+   "f1": 0.680365296803653,
+   "f3": 0.7008466603951081,
+   "precision": 0.6563876651982379,
+   "recall": 0.7061611374407583,
+   "tp": 447,
+   "fp": 234,
+   "fn": 186,
+   "traps_hit": 3,
+   "traps": 74,
+   "cost": 57.855686
+  },
   "first-method-no-second-reading": {
    "f1": 0.5366509751176867,
    "f3": 0.6090673179667228,
@@ -832,6 +984,30 @@
    "traps_hit": 0,
    "traps": 20,
    "cost": 7.549164600000001
+  },
+  "deepseek-v4.1-flash-agentic-v1": {
+   "f1": 0.5129310344827586,
+   "f3": 0.4909240924092409,
+   "precision": 0.54337899543379,
+   "recall": 0.4857142857142857,
+   "tp": 119,
+   "fp": 100,
+   "fn": 126,
+   "traps_hit": 0,
+   "traps": 20,
+   "cost": 0.35910469
+  },
+  "gpt-daybreak-blue-codex-cli": {
+   "f1": 0.7863894139886579,
+   "f3": 0.8356769787063077,
+   "precision": 0.7323943661971831,
+   "recall": 0.8489795918367347,
+   "tp": 208,
+   "fp": 76,
+   "fn": 37,
+   "traps_hit": 0,
+   "traps": 20,
+   "cost": 22.976613
   },
   "first-method-no-second-reading": {
    "f1": 0.4872521246458923,
@@ -2563,6 +2739,490 @@
     "traps_hit": 0,
     "traps": 4,
     "cost": 0.5052482
+   }
+  },
+  "deepseek-v4.1-flash-agentic-v1": {
+   "realvuln-python-app": {
+    "tp": 15,
+    "fp": 2,
+    "fn": 6,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.03918596
+   },
+   "realvuln-vulnnodeapp": {
+    "tp": 13,
+    "fp": 11,
+    "fn": 16,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.04324061
+   },
+   "realvuln-dvblab": {
+    "tp": 17,
+    "fp": 2,
+    "fn": 5,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.02441387
+   },
+   "realvuln-flask-xss": {
+    "tp": 16,
+    "fp": 3,
+    "fn": 14,
+    "traps_hit": 0,
+    "traps": 5,
+    "cost": 0.04347638
+   },
+   "realvuln-dvws-node": {
+    "tp": 24,
+    "fp": 20,
+    "fn": 53,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.05077928
+   },
+   "realvuln-damn-vulnerable-graphql-application": {
+    "tp": 22,
+    "fp": 32,
+    "fn": 14,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.04044565
+   },
+   "realvuln-damn-vulnerable-flask-application": {
+    "tp": 1,
+    "fp": 10,
+    "fn": 10,
+    "traps_hit": 2,
+    "traps": 8,
+    "cost": 0.02746349
+   },
+   "realvuln-extremely-vulnerable-flask-app": {
+    "tp": 17,
+    "fp": 4,
+    "fn": 15,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.0294391
+   },
+   "realvuln-nodegoat": {
+    "tp": 8,
+    "fp": 12,
+    "fn": 20,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03024767
+   },
+   "realvuln-vulnerable-react-fatih": {
+    "tp": 2,
+    "fp": 21,
+    "fn": 5,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.0213776
+   },
+   "realvuln-reactvulna": {
+    "tp": 0,
+    "fp": 9,
+    "fn": 1,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.02353295
+   },
+   "realvuln-vulpy": {
+    "tp": 31,
+    "fp": 3,
+    "fn": 26,
+    "traps_hit": 0,
+    "traps": 6,
+    "cost": 0.04623584
+   },
+   "realvuln-vulnerable-rest-api-owasp-2023": {
+    "tp": 7,
+    "fp": 22,
+    "fn": 8,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.04829057
+   },
+   "realvuln-vulnerable-python-apps": {
+    "tp": 10,
+    "fp": 8,
+    "fn": 12,
+    "traps_hit": 0,
+    "traps": 5,
+    "cost": 0.03836516
+   },
+   "realvuln-ivna": {
+    "tp": 10,
+    "fp": 15,
+    "fn": 9,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.02698264
+   },
+   "realvuln-djangoat": {
+    "tp": 24,
+    "fp": 9,
+    "fn": 28,
+    "traps_hit": 0,
+    "traps": 6,
+    "cost": 0.06743258
+   },
+   "realvuln-vulnerable-app-angular": {
+    "tp": 6,
+    "fp": 10,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03492834
+   },
+   "realvuln-threatbyte": {
+    "tp": 17,
+    "fp": 1,
+    "fn": 9,
+    "traps_hit": 0,
+    "traps": 5,
+    "cost": 0.02345106
+   },
+   "realvuln-vulnerable-node": {
+    "tp": 13,
+    "fp": 6,
+    "fn": 8,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03831409
+   },
+   "realvuln-lets-be-bad-guys": {
+    "tp": 14,
+    "fp": 2,
+    "fn": 10,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.03697715
+   },
+   "realvuln-simply-vulnerable-react": {
+    "tp": 1,
+    "fp": 19,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.02273915
+   },
+   "realvuln-vulnerable-tornado-app": {
+    "tp": 9,
+    "fp": 2,
+    "fn": 5,
+    "traps_hit": 0,
+    "traps": 3,
+    "cost": 0.02090756
+   },
+   "realvuln-vulnpy": {
+    "tp": 50,
+    "fp": 20,
+    "fn": 30,
+    "traps_hit": 0,
+    "traps": 16,
+    "cost": 0.06006173
+   },
+   "vc-codex-high-seeded-v2-legal-case-django": {
+    "tp": 5,
+    "fp": 27,
+    "fn": 20,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.05191433
+   },
+   "vc-codex-high-seeded-v2-support-desk-fastapi": {
+    "tp": 15,
+    "fp": 6,
+    "fn": 13,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.04351408
+   },
+   "vc-codex-high-seeded-v3-property-management-fastify-vue": {
+    "tp": 22,
+    "fp": 18,
+    "fn": 20,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.07056835
+   },
+   "vc-codex-seeded-v2-healthcare-clinic-django": {
+    "tp": 20,
+    "fp": 15,
+    "fn": 21,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.04959298
+   },
+   "vc-codex-high-seeded-v3-marketplace-commerce-express": {
+    "tp": 24,
+    "fp": 14,
+    "fn": 20,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.06384814
+   },
+   "vc-codex-seeded-v2-fintech-lending-fastapi": {
+    "tp": 16,
+    "fp": 5,
+    "fn": 21,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.04292611
+   },
+   "vc-kimi-code-seeded-v2-education-lms-django": {
+    "tp": 17,
+    "fp": 15,
+    "fn": 11,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 0.0367407
+   }
+  },
+  "gpt-daybreak-blue-codex-cli": {
+   "realvuln-python-app": {
+    "tp": 14,
+    "fp": 1,
+    "fn": 7,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 1.737927
+   },
+   "realvuln-vulnnodeapp": {
+    "tp": 26,
+    "fp": 9,
+    "fn": 3,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 2.122298
+   },
+   "realvuln-dvblab": {
+    "tp": 20,
+    "fp": 8,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 1.937672
+   },
+   "realvuln-flask-xss": {
+    "tp": 15,
+    "fp": 5,
+    "fn": 15,
+    "traps_hit": 0,
+    "traps": 5,
+    "cost": 1.966232
+   },
+   "realvuln-dvws-node": {
+    "tp": 77,
+    "fp": 16,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 4.408229
+   },
+   "realvuln-damn-vulnerable-graphql-application": {
+    "tp": 28,
+    "fp": 10,
+    "fn": 8,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 2.404806
+   },
+   "realvuln-damn-vulnerable-flask-application": {
+    "tp": 5,
+    "fp": 11,
+    "fn": 6,
+    "traps_hit": 2,
+    "traps": 8,
+    "cost": 1.694645
+   },
+   "realvuln-extremely-vulnerable-flask-app": {
+    "tp": 23,
+    "fp": 8,
+    "fn": 9,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 1.763117
+   },
+   "realvuln-nodegoat": {
+    "tp": 22,
+    "fp": 14,
+    "fn": 6,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 6.103719
+   },
+   "realvuln-vulnerable-react-fatih": {
+    "tp": 4,
+    "fp": 17,
+    "fn": 3,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 1.978227
+   },
+   "realvuln-reactvulna": {
+    "tp": 1,
+    "fp": 8,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 1.187437
+   },
+   "realvuln-vulpy": {
+    "tp": 29,
+    "fp": 17,
+    "fn": 28,
+    "traps_hit": 0,
+    "traps": 6,
+    "cost": 1.427444
+   },
+   "realvuln-vulnerable-rest-api-owasp-2023": {
+    "tp": 12,
+    "fp": 27,
+    "fn": 3,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 2.286307
+   },
+   "realvuln-vulnerable-python-apps": {
+    "tp": 6,
+    "fp": 8,
+    "fn": 16,
+    "traps_hit": 0,
+    "traps": 5,
+    "cost": 1.646976
+   },
+   "realvuln-ivna": {
+    "tp": 19,
+    "fp": 9,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 1.594526
+   },
+   "realvuln-djangoat": {
+    "tp": 23,
+    "fp": 18,
+    "fn": 29,
+    "traps_hit": 1,
+    "traps": 6,
+    "cost": 5.614065
+   },
+   "realvuln-vulnerable-app-angular": {
+    "tp": 8,
+    "fp": 9,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 2.746042
+   },
+   "realvuln-threatbyte": {
+    "tp": 20,
+    "fp": 11,
+    "fn": 6,
+    "traps_hit": 0,
+    "traps": 5,
+    "cost": 2.126697
+   },
+   "realvuln-vulnerable-node": {
+    "tp": 20,
+    "fp": 11,
+    "fn": 1,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 3.318606
+   },
+   "realvuln-lets-be-bad-guys": {
+    "tp": 24,
+    "fp": 0,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 1.462168
+   },
+   "realvuln-simply-vulnerable-react": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 1.223072
+   },
+   "realvuln-vulnerable-tornado-app": {
+    "tp": 10,
+    "fp": 8,
+    "fn": 4,
+    "traps_hit": 0,
+    "traps": 3,
+    "cost": 2.495514
+   },
+   "realvuln-vulnpy": {
+    "tp": 40,
+    "fp": 9,
+    "fn": 40,
+    "traps_hit": 0,
+    "traps": 16,
+    "cost": 4.60996
+   },
+   "vc-codex-high-seeded-v2-legal-case-django": {
+    "tp": 8,
+    "fp": 25,
+    "fn": 17,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 3.451004
+   },
+   "vc-codex-high-seeded-v2-support-desk-fastapi": {
+    "tp": 22,
+    "fp": 15,
+    "fn": 6,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 2.837143
+   },
+   "vc-codex-high-seeded-v3-property-management-fastify-vue": {
+    "tp": 42,
+    "fp": 0,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 4.866119
+   },
+   "vc-codex-seeded-v2-healthcare-clinic-django": {
+    "tp": 41,
+    "fp": 0,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 2.662735
+   },
+   "vc-codex-high-seeded-v3-marketplace-commerce-express": {
+    "tp": 39,
+    "fp": 17,
+    "fn": 5,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 4.385516
+   },
+   "vc-codex-seeded-v2-fintech-lending-fastapi": {
+    "tp": 28,
+    "fp": 6,
+    "fn": 9,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 2.410928
+   },
+   "vc-kimi-code-seeded-v2-education-lms-django": {
+    "tp": 28,
+    "fp": 13,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 4,
+    "cost": 2.363168
    }
   },
   "first-method-no-second-reading": {

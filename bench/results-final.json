@@ -1,0 +1,3097 @@
+{
+ "part": "test",
+ "apps": 24,
+ "groups": 24,
+ "arms": {
+  "deadbolt": {
+   "f1": 0.36593059936908523,
+   "f3": 0.5143363878214603,
+   "precision": 0.2689335394126739,
+   "recall": 0.5723684210526315,
+   "tp": 348,
+   "fp": 946,
+   "fn": 260,
+   "traps_hit": 0,
+   "traps": 13,
+   "cost": 1.81955
+  },
+  "plain-equal": {
+   "f1": 0.3660762211486849,
+   "f3": 0.5069124423963133,
+   "precision": 0.27171314741035857,
+   "recall": 0.5608552631578947,
+   "tp": 341,
+   "fp": 914,
+   "fn": 267,
+   "traps_hit": 1,
+   "traps": 13,
+   "cost": 2.0081700000000002
+  },
+  "plain": {
+   "f1": 0.40816326530612246,
+   "f3": 0.4363989009212865,
+   "precision": 0.3776223776223776,
+   "recall": 0.4440789473684211,
+   "tp": 270,
+   "fp": 445,
+   "fn": 338,
+   "traps_hit": 0,
+   "traps": 13,
+   "cost": 0.40071
+  },
+  "old": {
+   "f1": 0.4150943396226415,
+   "f3": 0.4013266998341625,
+   "precision": 0.4336917562724014,
+   "recall": 0.3980263157894737,
+   "tp": 242,
+   "fp": 316,
+   "fn": 366,
+   "traps_hit": 0,
+   "traps": 13,
+   "cost": 0.89961
+  },
+  "close-only": {
+   "f1": 0.37037037037037035,
+   "f3": 0.47415111654940345,
+   "precision": 0.29080675422138835,
+   "recall": 0.5098684210526315,
+   "tp": 310,
+   "fp": 756,
+   "fn": 298,
+   "traps_hit": 0,
+   "traps": 13,
+   "cost": 1.41887
+  },
+  "deadbolt+2": {
+   "f1": 0.4577656675749319,
+   "f3": 0.42246437552388943,
+   "precision": 0.5111561866125761,
+   "recall": 0.4144736842105263,
+   "tp": 252,
+   "fp": 241,
+   "fn": 356,
+   "traps_hit": 0,
+   "traps": 13,
+   "cost": 1.81955
+  },
+  "plain-equal+2": {
+   "f1": 0.4153005464480874,
+   "f3": 0.4804045512010114,
+   "precision": 0.35514018691588783,
+   "recall": 0.5,
+   "tp": 304,
+   "fp": 552,
+   "fn": 304,
+   "traps_hit": 1,
+   "traps": 13,
+   "cost": 2.0081700000000002
+  },
+  "plain-equal+3": {
+   "f1": 0.43999999999999995,
+   "f3": 0.4497873732417403,
+   "precision": 0.42834890965732086,
+   "recall": 0.45230263157894735,
+   "tp": 275,
+   "fp": 367,
+   "fn": 333,
+   "traps_hit": 0,
+   "traps": 13,
+   "cost": 2.0081700000000002
+  },
+  "claude-sonnet-5-cc-agentic-v1": {
+   "f1": 0.3923154701718908,
+   "f3": 0.33145395523663085,
+   "precision": 0.5091863517060368,
+   "recall": 0.3190789473684211,
+   "tp": 194,
+   "fp": 187,
+   "fn": 414,
+   "traps_hit": 1,
+   "traps": 13,
+   "cost": 13.238362200000001
+  },
+  "deepseek-v4.1-flash-agentic-v1": {
+   "f1": 0.4252669039145907,
+   "f3": 0.3991315965263862,
+   "precision": 0.4631782945736434,
+   "recall": 0.3930921052631579,
+   "tp": 239,
+   "fp": 277,
+   "fn": 369,
+   "traps_hit": 0,
+   "traps": 13,
+   "cost": 0.95532838
+  },
+  "gpt-daybreak-blue-codex-cli": {
+   "f1": 0.4217462932454695,
+   "f3": 0.42119118130964134,
+   "precision": 0.42244224422442245,
+   "recall": 0.42105263157894735,
+   "tp": 256,
+   "fp": 350,
+   "fn": 352,
+   "traps_hit": 0,
+   "traps": 13,
+   "cost": 69.115824
+  }
+ },
+ "differences": {
+  "deadbolt - plain-equal": {
+   "f1": [
+    -0.00014562177959964728,
+    -0.03453852665520474,
+    0.035227495169225354
+   ],
+   "f3": [
+    0.007423945425147016,
+    -0.028202433230149038,
+    0.04351761691451772
+   ],
+   "recall": [
+    0.011513157894736836,
+    -0.025449101796407247,
+    0.04961240310077519
+   ],
+   "precision": [
+    -0.0027796079976846744,
+    -0.034413519492195566,
+    0.030070334633621854
+   ]
+  },
+  "deadbolt - plain": {
+   "f1": [
+    -0.04223266593703723,
+    -0.074980226980227,
+    -0.008247329179579377
+   ],
+   "f3": [
+    0.07793748690017377,
+    0.052823026606854784,
+    0.10815321776231007
+   ],
+   "recall": [
+    0.12828947368421045,
+    0.10191082802547768,
+    0.15759849906191375
+   ],
+   "precision": [
+    -0.10868883820970371,
+    -0.16321573163678427,
+    -0.06275308976501223
+   ]
+  },
+  "deadbolt - old": {
+   "f1": [
+    -0.04916374025355624,
+    -0.08472136182390871,
+    -0.013693139035301394
+   ],
+   "f3": [
+    0.11300968798729777,
+    0.07015737876401729,
+    0.15741663926020594
+   ],
+   "recall": [
+    0.17434210526315785,
+    0.1233333333333333,
+    0.2312925170068027
+   ],
+   "precision": [
+    -0.16475821685972752,
+    -0.20779741716223027,
+    -0.12108682709048268
+   ]
+  },
+  "deadbolt - close-only": {
+   "f1": [
+    -0.00443977100128512,
+    -0.018864581225040145,
+    0.00817952889265261
+   ],
+   "f3": [
+    0.040185271272056844,
+    0.021697262543002416,
+    0.05618529743041589
+   ],
+   "recall": [
+    0.0625,
+    0.0423728813559322,
+    0.07959479015918958
+   ],
+   "precision": [
+    -0.02187321480871446,
+    -0.03605594685977348,
+    -0.011877160169279699
+   ]
+  },
+  "deadbolt - deadbolt+2": {
+   "f1": [
+    -0.09183506820584669,
+    -0.12691389415224774,
+    -0.06079427226651157
+   ],
+   "f3": [
+    0.09187201229757086,
+    0.06427041957561763,
+    0.11402897121722277
+   ],
+   "recall": [
+    0.1578947368421052,
+    0.13035381750465547,
+    0.18305084745762712
+   ],
+   "precision": [
+    -0.24222264719990222,
+    -0.30657595678763017,
+    -0.179701742593215
+   ]
+  },
+  "deadbolt - plain-equal+2": {
+   "f1": [
+    -0.04936994707900216,
+    -0.09033462687620086,
+    -0.007571261545240959
+   ],
+   "f3": [
+    0.03393183662044891,
+    -0.003192262623595843,
+    0.07357454506971833
+   ],
+   "recall": [
+    0.07236842105263153,
+    0.032418952618453845,
+    0.11559633027522931
+   ],
+   "precision": [
+    -0.08620664750321394,
+    -0.1347354253846213,
+    -0.04084448976433783
+   ]
+  },
+  "deadbolt - plain-equal+3": {
+   "f1": [
+    -0.07406940063091472,
+    -0.10971931717443223,
+    -0.03578748623275824
+   ],
+   "f3": [
+    0.06454901457972001,
+    0.03156039472539607,
+    0.09900025901027565
+   ],
+   "recall": [
+    0.12006578947368418,
+    0.08396946564885494,
+    0.1579925650557621
+   ],
+   "precision": [
+    -0.15941537024464697,
+    -0.21133954678362576,
+    -0.10925868203274836
+   ]
+  },
+  "deadbolt - claude-sonnet-5-cc-agentic-v1": {
+   "f1": [
+    -0.02638487080280555,
+    -0.06365510639864519,
+    0.014967004105786386
+   ],
+   "f3": [
+    0.18288243258482945,
+    0.14130435806428998,
+    0.22304970772431792
+   ],
+   "recall": [
+    0.25328947368421045,
+    0.20554854981084492,
+    0.299047619047619
+   ],
+   "precision": [
+    -0.24025281229336287,
+    -0.2844528539892779,
+    -0.19247564056297367
+   ]
+  },
+  "deadbolt - deepseek-v4.1-flash-agentic-v1": {
+   "f1": [
+    -0.05933630454550548,
+    -0.09802419439085713,
+    -0.020276961880472066
+   ],
+   "f3": [
+    0.1152047912950741,
+    0.0676334461410602,
+    0.1608407210461309
+   ],
+   "recall": [
+    0.17927631578947362,
+    0.12653778558875217,
+    0.22927689594356265
+   ],
+   "precision": [
+    -0.1942447551609695,
+    -0.2572512350306891,
+    -0.13899392897103313
+   ]
+  },
+  "deadbolt - gpt-daybreak-blue-codex-cli": {
+   "f1": [
+    -0.05581569387638424,
+    -0.1286704890630337,
+    0.01920022453418735
+   ],
+   "f3": [
+    0.09314520651181896,
+    0.014700547281843168,
+    0.16995223440475937
+   ],
+   "recall": [
+    0.15131578947368418,
+    0.07198443579766534,
+    0.22487223168654175
+   ],
+   "precision": [
+    -0.15350870481174855,
+    -0.24399373390170054,
+    -0.07400292924740876
+   ]
+  }
+ },
+ "found_by_class": {
+  "deadbolt": {
+   "Injection (SQL, NoSQL, command, code, template, XML)": [
+    80,
+    90
+   ],
+   "Cross-site scripting": [
+    21,
+    24
+   ],
+   "Files, outgoing requests, redirects, deserialization": [
+    52,
+    74
+   ],
+   "Access control": [
+    43,
+    119
+   ],
+   "Login, sessions, request forgery": [
+    59,
+    86
+   ],
+   "Secrets and cryptography": [
+    44,
+    80
+   ],
+   "Data exposure, configuration, other": [
+    49,
+    135
+   ]
+  },
+  "plain-equal": {
+   "Injection (SQL, NoSQL, command, code, template, XML)": [
+    76,
+    90
+   ],
+   "Cross-site scripting": [
+    21,
+    24
+   ],
+   "Files, outgoing requests, redirects, deserialization": [
+    56,
+    74
+   ],
+   "Access control": [
+    31,
+    119
+   ],
+   "Login, sessions, request forgery": [
+    61,
+    86
+   ],
+   "Secrets and cryptography": [
+    41,
+    80
+   ],
+   "Data exposure, configuration, other": [
+    55,
+    135
+   ]
+  },
+  "plain": {
+   "Injection (SQL, NoSQL, command, code, template, XML)": [
+    70,
+    90
+   ],
+   "Cross-site scripting": [
+    19,
+    24
+   ],
+   "Files, outgoing requests, redirects, deserialization": [
+    46,
+    74
+   ],
+   "Access control": [
+    22,
+    119
+   ],
+   "Login, sessions, request forgery": [
+    43,
+    86
+   ],
+   "Secrets and cryptography": [
+    29,
+    80
+   ],
+   "Data exposure, configuration, other": [
+    41,
+    135
+   ]
+  },
+  "old": {
+   "Injection (SQL, NoSQL, command, code, template, XML)": [
+    66,
+    90
+   ],
+   "Cross-site scripting": [
+    18,
+    24
+   ],
+   "Files, outgoing requests, redirects, deserialization": [
+    45,
+    74
+   ],
+   "Access control": [
+    15,
+    119
+   ],
+   "Login, sessions, request forgery": [
+    33,
+    86
+   ],
+   "Secrets and cryptography": [
+    31,
+    80
+   ],
+   "Data exposure, configuration, other": [
+    34,
+    135
+   ]
+  },
+  "close-only": {
+   "Injection (SQL, NoSQL, command, code, template, XML)": [
+    70,
+    90
+   ],
+   "Cross-site scripting": [
+    21,
+    24
+   ],
+   "Files, outgoing requests, redirects, deserialization": [
+    48,
+    74
+   ],
+   "Access control": [
+    36,
+    119
+   ],
+   "Login, sessions, request forgery": [
+    55,
+    86
+   ],
+   "Secrets and cryptography": [
+    39,
+    80
+   ],
+   "Data exposure, configuration, other": [
+    41,
+    135
+   ]
+  },
+  "deadbolt+2": {
+   "Injection (SQL, NoSQL, command, code, template, XML)": [
+    68,
+    90
+   ],
+   "Cross-site scripting": [
+    19,
+    24
+   ],
+   "Files, outgoing requests, redirects, deserialization": [
+    46,
+    74
+   ],
+   "Access control": [
+    13,
+    119
+   ],
+   "Login, sessions, request forgery": [
+    41,
+    86
+   ],
+   "Secrets and cryptography": [
+    26,
+    80
+   ],
+   "Data exposure, configuration, other": [
+    39,
+    135
+   ]
+  },
+  "plain-equal+2": {
+   "Injection (SQL, NoSQL, command, code, template, XML)": [
+    74,
+    90
+   ],
+   "Cross-site scripting": [
+    18,
+    24
+   ],
+   "Files, outgoing requests, redirects, deserialization": [
+    52,
+    74
+   ],
+   "Access control": [
+    22,
+    119
+   ],
+   "Login, sessions, request forgery": [
+    51,
+    86
+   ],
+   "Secrets and cryptography": [
+    40,
+    80
+   ],
+   "Data exposure, configuration, other": [
+    47,
+    135
+   ]
+  },
+  "plain-equal+3": {
+   "Injection (SQL, NoSQL, command, code, template, XML)": [
+    73,
+    90
+   ],
+   "Cross-site scripting": [
+    18,
+    24
+   ],
+   "Files, outgoing requests, redirects, deserialization": [
+    50,
+    74
+   ],
+   "Access control": [
+    18,
+    119
+   ],
+   "Login, sessions, request forgery": [
+    45,
+    86
+   ],
+   "Secrets and cryptography": [
+    33,
+    80
+   ],
+   "Data exposure, configuration, other": [
+    38,
+    135
+   ]
+  },
+  "claude-sonnet-5-cc-agentic-v1": {
+   "Injection (SQL, NoSQL, command, code, template, XML)": [
+    63,
+    90
+   ],
+   "Cross-site scripting": [
+    15,
+    24
+   ],
+   "Files, outgoing requests, redirects, deserialization": [
+    41,
+    74
+   ],
+   "Access control": [
+    7,
+    119
+   ],
+   "Login, sessions, request forgery": [
+    22,
+    86
+   ],
+   "Secrets and cryptography": [
+    20,
+    80
+   ],
+   "Data exposure, configuration, other": [
+    26,
+    135
+   ]
+  },
+  "deepseek-v4.1-flash-agentic-v1": {
+   "Injection (SQL, NoSQL, command, code, template, XML)": [
+    67,
+    90
+   ],
+   "Cross-site scripting": [
+    18,
+    24
+   ],
+   "Files, outgoing requests, redirects, deserialization": [
+    48,
+    74
+   ],
+   "Access control": [
+    15,
+    119
+   ],
+   "Login, sessions, request forgery": [
+    27,
+    86
+   ],
+   "Secrets and cryptography": [
+    33,
+    80
+   ],
+   "Data exposure, configuration, other": [
+    31,
+    135
+   ]
+  },
+  "gpt-daybreak-blue-codex-cli": {
+   "Injection (SQL, NoSQL, command, code, template, XML)": [
+    63,
+    90
+   ],
+   "Cross-site scripting": [
+    18,
+    24
+   ],
+   "Files, outgoing requests, redirects, deserialization": [
+    45,
+    74
+   ],
+   "Access control": [
+    27,
+    119
+   ],
+   "Login, sessions, request forgery": [
+    35,
+    86
+   ],
+   "Secrets and cryptography": [
+    23,
+    80
+   ],
+   "Data exposure, configuration, other": [
+    45,
+    135
+   ]
+  }
+ },
+ "people": {
+  "deadbolt": {
+   "f1": 0.3361144219308701,
+   "f3": 0.5023156394727467,
+   "precision": 0.23777403035413153,
+   "recall": 0.573170731707317,
+   "tp": 141,
+   "fp": 452,
+   "fn": 105,
+   "traps_hit": 0,
+   "traps": 13,
+   "cost": 0.80071
+  },
+  "plain-equal": {
+   "f1": 0.2873303167420815,
+   "f3": 0.4453015427769986,
+   "precision": 0.19905956112852666,
+   "recall": 0.516260162601626,
+   "tp": 127,
+   "fp": 511,
+   "fn": 119,
+   "traps_hit": 1,
+   "traps": 13,
+   "cost": 0.88651
+  },
+  "plain": {
+   "f1": 0.3460317460317461,
+   "f3": 0.41955350269438035,
+   "precision": 0.2838541666666667,
+   "recall": 0.44308943089430897,
+   "tp": 109,
+   "fp": 275,
+   "fn": 137,
+   "traps_hit": 0,
+   "traps": 13,
+   "cost": 0.18444
+  },
+  "old": {
+   "f1": 0.3625,
+   "f3": 0.3553921568627451,
+   "precision": 0.3717948717948718,
+   "recall": 0.35365853658536583,
+   "tp": 87,
+   "fp": 147,
+   "fn": 159,
+   "traps_hit": 0,
+   "traps": 13,
+   "cost": 0.4072
+  },
+  "close-only": {
+   "f1": 0.3631284916201118,
+   "f3": 0.4843517138599106,
+   "precision": 0.2765957446808511,
+   "recall": 0.5284552845528455,
+   "tp": 130,
+   "fp": 340,
+   "fn": 116,
+   "traps_hit": 0,
+   "traps": 13,
+   "cost": 0.6163
+  },
+  "deadbolt+2": {
+   "f1": 0.4140786749482402,
+   "f3": 0.40799673602611175,
+   "precision": 0.4219409282700422,
+   "recall": 0.4065040650406504,
+   "tp": 100,
+   "fp": 137,
+   "fn": 146,
+   "traps_hit": 0,
+   "traps": 13,
+   "cost": 0.80071
+  },
+  "plain-equal+2": {
+   "f1": 0.322962962962963,
+   "f3": 0.4124101399924328,
+   "precision": 0.2540792540792541,
+   "recall": 0.44308943089430897,
+   "tp": 109,
+   "fp": 320,
+   "fn": 137,
+   "traps_hit": 1,
+   "traps": 13,
+   "cost": 0.88651
+  },
+  "plain-equal+3": {
+   "f1": 0.3672014260249555,
+   "f3": 0.4072756030051403,
+   "precision": 0.326984126984127,
+   "recall": 0.4186991869918699,
+   "tp": 103,
+   "fp": 212,
+   "fn": 143,
+   "traps_hit": 0,
+   "traps": 13,
+   "cost": 0.88651
+  },
+  "claude-sonnet-5-cc-agentic-v1": {
+   "f1": 0.36274509803921573,
+   "f3": 0.3114478114478115,
+   "precision": 0.4567901234567901,
+   "recall": 0.3008130081300813,
+   "tp": 74,
+   "fp": 88,
+   "fn": 172,
+   "traps_hit": 1,
+   "traps": 13,
+   "cost": 5.8177246
+  },
+  "deepseek-v4.1-flash-agentic-v1": {
+   "f1": 0.38372093023255816,
+   "f3": 0.3985507246376812,
+   "precision": 0.36666666666666664,
+   "recall": 0.4024390243902439,
+   "tp": 99,
+   "fp": 171,
+   "fn": 147,
+   "traps_hit": 0,
+   "traps": 13,
+   "cost": 0.50279096
+  },
+  "gpt-daybreak-blue-codex-cli": {
+   "f1": 0.38209982788296043,
+   "f3": 0.4354648881914476,
+   "precision": 0.33134328358208953,
+   "recall": 0.45121951219512196,
+   "tp": 111,
+   "fp": 224,
+   "fn": 135,
+   "traps_hit": 0,
+   "traps": 13,
+   "cost": 32.313482
+  }
+ },
+ "generated": {
+  "deadbolt": {
+   "f1": 0.38946378174976487,
+   "f3": 0.522859307906037,
+   "precision": 0.29529243937232524,
+   "recall": 0.5718232044198895,
+   "tp": 207,
+   "fp": 494,
+   "fn": 155,
+   "traps_hit": 0,
+   "traps": 0,
+   "cost": 1.01884
+  },
+  "plain-equal": {
+   "f1": 0.43718079673135846,
+   "f3": 0.552258064516129,
+   "precision": 0.34683954619124796,
+   "recall": 0.5911602209944752,
+   "tp": 214,
+   "fp": 403,
+   "fn": 148,
+   "traps_hit": 0,
+   "traps": 0,
+   "cost": 1.12166
+  },
+  "plain": {
+   "f1": 0.46464646464646464,
+   "f3": 0.44859292281972685,
+   "precision": 0.486404833836858,
+   "recall": 0.4447513812154696,
+   "tp": 161,
+   "fp": 170,
+   "fn": 201,
+   "traps_hit": 0,
+   "traps": 0,
+   "cost": 0.21627000000000002
+  },
+  "old": {
+   "f1": 0.45189504373177847,
+   "f3": 0.4327191513121162,
+   "precision": 0.4783950617283951,
+   "recall": 0.4281767955801105,
+   "tp": 155,
+   "fp": 169,
+   "fn": 207,
+   "traps_hit": 0,
+   "traps": 0,
+   "cost": 0.49241
+  },
+  "close-only": {
+   "f1": 0.37578288100208773,
+   "f3": 0.46704722366372603,
+   "precision": 0.30201342281879195,
+   "recall": 0.4972375690607735,
+   "tp": 180,
+   "fp": 416,
+   "fn": 182,
+   "traps_hit": 0,
+   "traps": 0,
+   "cost": 0.80257
+  },
+  "deadbolt+2": {
+   "f1": 0.4919093851132686,
+   "f3": 0.43255549231644846,
+   "precision": 0.59375,
+   "recall": 0.4198895027624309,
+   "tp": 152,
+   "fp": 104,
+   "fn": 210,
+   "traps_hit": 0,
+   "traps": 0,
+   "cost": 1.01884
+  },
+  "plain-equal+2": {
+   "f1": 0.49429657794676807,
+   "f3": 0.5291723202170965,
+   "precision": 0.4566744730679157,
+   "recall": 0.5386740331491713,
+   "tp": 195,
+   "fp": 232,
+   "fn": 167,
+   "traps_hit": 0,
+   "traps": 0,
+   "cost": 1.12166
+  },
+  "plain-equal+3": {
+   "f1": 0.4992743105950653,
+   "f3": 0.47977684797768483,
+   "precision": 0.5259938837920489,
+   "recall": 0.47513812154696133,
+   "tp": 172,
+   "fp": 155,
+   "fn": 190,
+   "traps_hit": 0,
+   "traps": 0,
+   "cost": 1.12166
+  },
+  "claude-sonnet-5-cc-agentic-v1": {
+   "f1": 0.41308089500860584,
+   "f3": 0.34512510785159617,
+   "precision": 0.547945205479452,
+   "recall": 0.3314917127071823,
+   "tp": 120,
+   "fp": 99,
+   "fn": 242,
+   "traps_hit": 0,
+   "traps": 0,
+   "cost": 7.4206376
+  },
+  "deepseek-v4.1-flash-agentic-v1": {
+   "f1": 0.4605263157894737,
+   "f3": 0.3995433789954338,
+   "precision": 0.5691056910569106,
+   "recall": 0.3867403314917127,
+   "tp": 140,
+   "fp": 106,
+   "fn": 222,
+   "traps_hit": 0,
+   "traps": 0,
+   "cost": 0.45253741999999997
+  },
+  "gpt-daybreak-blue-codex-cli": {
+   "f1": 0.45813586097946285,
+   "f3": 0.4108812694814396,
+   "precision": 0.5350553505535055,
+   "recall": 0.4005524861878453,
+   "tp": 145,
+   "fp": 126,
+   "fn": 217,
+   "traps_hit": 0,
+   "traps": 0,
+   "cost": 36.802342
+  }
+ },
+ "apps_detail": {
+  "deadbolt": {
+   "realvuln-bank-of-anthos": {
+    "tp": 11,
+    "fp": 36,
+    "fn": 17,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.13844
+   },
+   "realvuln-bodgeit": {
+    "tp": 7,
+    "fp": 45,
+    "fn": 8,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.05802
+   },
+   "realvuln-dvja": {
+    "tp": 10,
+    "fp": 33,
+    "fn": 16,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.05017
+   },
+   "realvuln-easybuggy": {
+    "tp": 12,
+    "fp": 69,
+    "fn": 14,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.15952
+   },
+   "realvuln-insecure-web": {
+    "tp": 9,
+    "fp": 9,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 2,
+    "cost": 0.01022
+   },
+   "realvuln-javavulnerablelab": {
+    "tp": 26,
+    "fp": 153,
+    "fn": 17,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.12728
+   },
+   "realvuln-nextjs-vulnerable-app": {
+    "tp": 1,
+    "fp": 7,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00979
+   },
+   "realvuln-node-api-goat": {
+    "tp": 6,
+    "fp": 9,
+    "fn": 1,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00809
+   },
+   "realvuln-owasp-web-playground": {
+    "tp": 24,
+    "fp": 20,
+    "fn": 4,
+    "traps_hit": 0,
+    "traps": 6,
+    "cost": 0.07735
+   },
+   "realvuln-piggymetrics": {
+    "tp": 2,
+    "fp": 30,
+    "fn": 10,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.09701
+   },
+   "realvuln-python-insecure-app": {
+    "tp": 3,
+    "fp": 2,
+    "fn": 5,
+    "traps_hit": 0,
+    "traps": 2,
+    "cost": 0.00944
+   },
+   "realvuln-react-test-bench": {
+    "tp": 1,
+    "fp": 1,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00568
+   },
+   "realvuln-vuln-node-express": {
+    "tp": 3,
+    "fp": 7,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00802
+   },
+   "realvuln-vulnerable-api": {
+    "tp": 12,
+    "fp": 7,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 3,
+    "cost": 0.01087
+   },
+   "realvuln-vulnerable-nodejs": {
+    "tp": 14,
+    "fp": 19,
+    "fn": 5,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.02372
+   },
+   "realvuln-vulnerable-spring-boot-application": {
+    "tp": 0,
+    "fp": 5,
+    "fn": 4,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00709
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-corp-payments-springboot": {
+    "tp": 30,
+    "fp": 55,
+    "fn": 16,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.148
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-onboarding-kyc-jte": {
+    "tp": 30,
+    "fp": 65,
+    "fn": 22,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.12223
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-servicing-console-springboot": {
+    "tp": 22,
+    "fp": 65,
+    "fn": 26,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.11481
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-logistics-dispatch-webflux-thymeleaf": {
+    "tp": 25,
+    "fp": 45,
+    "fn": 21,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.12303
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-hr-payroll-springmvc-jsp": {
+    "tp": 24,
+    "fp": 79,
+    "fn": 18,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.13843
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-legal-case-freemarker": {
+    "tp": 31,
+    "fp": 70,
+    "fn": 14,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.13558
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-support-desk-thymeleaf-htmx": {
+    "tp": 25,
+    "fp": 68,
+    "fn": 17,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.13244
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-property-management-kotlin-thymeleaf": {
+    "tp": 20,
+    "fp": 47,
+    "fn": 21,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.10432
+   }
+  },
+  "plain-equal": {
+   "realvuln-bank-of-anthos": {
+    "tp": 6,
+    "fp": 50,
+    "fn": 22,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.13967
+   },
+   "realvuln-bodgeit": {
+    "tp": 6,
+    "fp": 45,
+    "fn": 9,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.06683
+   },
+   "realvuln-dvja": {
+    "tp": 8,
+    "fp": 40,
+    "fn": 18,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.05999
+   },
+   "realvuln-easybuggy": {
+    "tp": 11,
+    "fp": 77,
+    "fn": 15,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.18507
+   },
+   "realvuln-insecure-web": {
+    "tp": 9,
+    "fp": 11,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 2,
+    "cost": 0.01238
+   },
+   "realvuln-javavulnerablelab": {
+    "tp": 21,
+    "fp": 136,
+    "fn": 22,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.13066
+   },
+   "realvuln-nextjs-vulnerable-app": {
+    "tp": 1,
+    "fp": 12,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.01144
+   },
+   "realvuln-node-api-goat": {
+    "tp": 5,
+    "fp": 3,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00945
+   },
+   "realvuln-owasp-web-playground": {
+    "tp": 24,
+    "fp": 24,
+    "fn": 4,
+    "traps_hit": 1,
+    "traps": 6,
+    "cost": 0.08758
+   },
+   "realvuln-piggymetrics": {
+    "tp": 4,
+    "fp": 48,
+    "fn": 8,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.11238
+   },
+   "realvuln-python-insecure-app": {
+    "tp": 3,
+    "fp": 8,
+    "fn": 5,
+    "traps_hit": 0,
+    "traps": 2,
+    "cost": 0.00967
+   },
+   "realvuln-react-test-bench": {
+    "tp": 1,
+    "fp": 5,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.0075
+   },
+   "realvuln-vuln-node-express": {
+    "tp": 3,
+    "fp": 11,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00966
+   },
+   "realvuln-vulnerable-api": {
+    "tp": 12,
+    "fp": 7,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 3,
+    "cost": 0.01137
+   },
+   "realvuln-vulnerable-nodejs": {
+    "tp": 13,
+    "fp": 26,
+    "fn": 6,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.02407
+   },
+   "realvuln-vulnerable-spring-boot-application": {
+    "tp": 0,
+    "fp": 8,
+    "fn": 4,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00879
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-corp-payments-springboot": {
+    "tp": 26,
+    "fp": 40,
+    "fn": 20,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.1501
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-onboarding-kyc-jte": {
+    "tp": 32,
+    "fp": 56,
+    "fn": 20,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.14715
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-servicing-console-springboot": {
+    "tp": 27,
+    "fp": 48,
+    "fn": 21,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.13653
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-logistics-dispatch-webflux-thymeleaf": {
+    "tp": 24,
+    "fp": 54,
+    "fn": 22,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.13094
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-hr-payroll-springmvc-jsp": {
+    "tp": 27,
+    "fp": 52,
+    "fn": 15,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.13879
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-legal-case-freemarker": {
+    "tp": 29,
+    "fp": 58,
+    "fn": 16,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.13578
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-support-desk-thymeleaf-htmx": {
+    "tp": 29,
+    "fp": 41,
+    "fn": 13,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.15315
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-property-management-kotlin-thymeleaf": {
+    "tp": 20,
+    "fp": 54,
+    "fn": 21,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.12922
+   }
+  },
+  "plain": {
+   "realvuln-bank-of-anthos": {
+    "tp": 5,
+    "fp": 15,
+    "fn": 23,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.02302
+   },
+   "realvuln-bodgeit": {
+    "tp": 4,
+    "fp": 25,
+    "fn": 11,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.01361
+   },
+   "realvuln-dvja": {
+    "tp": 7,
+    "fp": 26,
+    "fn": 19,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.0155
+   },
+   "realvuln-easybuggy": {
+    "tp": 8,
+    "fp": 39,
+    "fn": 18,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03252
+   },
+   "realvuln-insecure-web": {
+    "tp": 9,
+    "fp": 8,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 2,
+    "cost": 0.00317
+   },
+   "realvuln-javavulnerablelab": {
+    "tp": 19,
+    "fp": 91,
+    "fn": 24,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03384
+   },
+   "realvuln-nextjs-vulnerable-app": {
+    "tp": 1,
+    "fp": 6,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00322
+   },
+   "realvuln-node-api-goat": {
+    "tp": 5,
+    "fp": 3,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00231
+   },
+   "realvuln-owasp-web-playground": {
+    "tp": 20,
+    "fp": 6,
+    "fn": 8,
+    "traps_hit": 0,
+    "traps": 6,
+    "cost": 0.01604
+   },
+   "realvuln-piggymetrics": {
+    "tp": 1,
+    "fp": 21,
+    "fn": 11,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.01838
+   },
+   "realvuln-python-insecure-app": {
+    "tp": 3,
+    "fp": 4,
+    "fn": 5,
+    "traps_hit": 0,
+    "traps": 2,
+    "cost": 0.00377
+   },
+   "realvuln-react-test-bench": {
+    "tp": 0,
+    "fp": 3,
+    "fn": 1,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00212
+   },
+   "realvuln-vuln-node-express": {
+    "tp": 3,
+    "fp": 8,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.0031
+   },
+   "realvuln-vulnerable-api": {
+    "tp": 12,
+    "fp": 4,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 3,
+    "cost": 0.00406
+   },
+   "realvuln-vulnerable-nodejs": {
+    "tp": 12,
+    "fp": 13,
+    "fn": 7,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00769
+   },
+   "realvuln-vulnerable-spring-boot-application": {
+    "tp": 0,
+    "fp": 3,
+    "fn": 4,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00209
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-corp-payments-springboot": {
+    "tp": 24,
+    "fp": 20,
+    "fn": 22,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03071
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-onboarding-kyc-jte": {
+    "tp": 26,
+    "fp": 29,
+    "fn": 26,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.02784
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-servicing-console-springboot": {
+    "tp": 17,
+    "fp": 18,
+    "fn": 31,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.02968
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-logistics-dispatch-webflux-thymeleaf": {
+    "tp": 20,
+    "fp": 21,
+    "fn": 26,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.02085
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-hr-payroll-springmvc-jsp": {
+    "tp": 21,
+    "fp": 19,
+    "fn": 21,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.02362
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-legal-case-freemarker": {
+    "tp": 23,
+    "fp": 30,
+    "fn": 22,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.02777
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-support-desk-thymeleaf-htmx": {
+    "tp": 21,
+    "fp": 17,
+    "fn": 21,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.02722
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-property-management-kotlin-thymeleaf": {
+    "tp": 9,
+    "fp": 16,
+    "fn": 32,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.02858
+   }
+  },
+  "old": {
+   "realvuln-bank-of-anthos": {
+    "tp": 4,
+    "fp": 8,
+    "fn": 24,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.04086
+   },
+   "realvuln-bodgeit": {
+    "tp": 2,
+    "fp": 12,
+    "fn": 13,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.02806
+   },
+   "realvuln-dvja": {
+    "tp": 7,
+    "fp": 10,
+    "fn": 19,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.04158
+   },
+   "realvuln-easybuggy": {
+    "tp": 7,
+    "fp": 15,
+    "fn": 19,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03197
+   },
+   "realvuln-insecure-web": {
+    "tp": 8,
+    "fp": 3,
+    "fn": 1,
+    "traps_hit": 0,
+    "traps": 2,
+    "cost": 0.0151
+   },
+   "realvuln-javavulnerablelab": {
+    "tp": 7,
+    "fp": 41,
+    "fn": 36,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03313
+   },
+   "realvuln-nextjs-vulnerable-app": {
+    "tp": 1,
+    "fp": 3,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.01317
+   },
+   "realvuln-node-api-goat": {
+    "tp": 5,
+    "fp": 10,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.02359
+   },
+   "realvuln-owasp-web-playground": {
+    "tp": 17,
+    "fp": 5,
+    "fn": 11,
+    "traps_hit": 0,
+    "traps": 6,
+    "cost": 0.03381
+   },
+   "realvuln-piggymetrics": {
+    "tp": 2,
+    "fp": 11,
+    "fn": 10,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03652
+   },
+   "realvuln-python-insecure-app": {
+    "tp": 5,
+    "fp": 4,
+    "fn": 3,
+    "traps_hit": 0,
+    "traps": 2,
+    "cost": 0.01635
+   },
+   "realvuln-react-test-bench": {
+    "tp": 1,
+    "fp": 2,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.02008
+   },
+   "realvuln-vuln-node-express": {
+    "tp": 4,
+    "fp": 8,
+    "fn": 1,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.01878
+   },
+   "realvuln-vulnerable-api": {
+    "tp": 10,
+    "fp": 1,
+    "fn": 4,
+    "traps_hit": 0,
+    "traps": 3,
+    "cost": 0.01462
+   },
+   "realvuln-vulnerable-nodejs": {
+    "tp": 7,
+    "fp": 10,
+    "fn": 12,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.02473
+   },
+   "realvuln-vulnerable-spring-boot-application": {
+    "tp": 0,
+    "fp": 4,
+    "fn": 4,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.01485
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-corp-payments-springboot": {
+    "tp": 21,
+    "fp": 28,
+    "fn": 25,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.08587
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-onboarding-kyc-jte": {
+    "tp": 23,
+    "fp": 20,
+    "fn": 29,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.0558
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-servicing-console-springboot": {
+    "tp": 17,
+    "fp": 14,
+    "fn": 31,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.0505
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-logistics-dispatch-webflux-thymeleaf": {
+    "tp": 19,
+    "fp": 21,
+    "fn": 27,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.05325
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-hr-payroll-springmvc-jsp": {
+    "tp": 19,
+    "fp": 19,
+    "fn": 23,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.0682
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-legal-case-freemarker": {
+    "tp": 17,
+    "fp": 24,
+    "fn": 28,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.07474
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-support-desk-thymeleaf-htmx": {
+    "tp": 22,
+    "fp": 16,
+    "fn": 20,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.05324
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-property-management-kotlin-thymeleaf": {
+    "tp": 17,
+    "fp": 27,
+    "fn": 24,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.05081
+   }
+  },
+  "close-only": {
+   "realvuln-bank-of-anthos": {
+    "tp": 11,
+    "fp": 31,
+    "fn": 17,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.11542
+   },
+   "realvuln-bodgeit": {
+    "tp": 5,
+    "fp": 38,
+    "fn": 10,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.04441
+   },
+   "realvuln-dvja": {
+    "tp": 10,
+    "fp": 24,
+    "fn": 16,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03467
+   },
+   "realvuln-easybuggy": {
+    "tp": 10,
+    "fp": 52,
+    "fn": 16,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.127
+   },
+   "realvuln-insecure-web": {
+    "tp": 9,
+    "fp": 3,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 2,
+    "cost": 0.00705
+   },
+   "realvuln-javavulnerablelab": {
+    "tp": 23,
+    "fp": 122,
+    "fn": 20,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.09344
+   },
+   "realvuln-nextjs-vulnerable-app": {
+    "tp": 1,
+    "fp": 5,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00657
+   },
+   "realvuln-node-api-goat": {
+    "tp": 6,
+    "fp": 8,
+    "fn": 1,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00579
+   },
+   "realvuln-owasp-web-playground": {
+    "tp": 23,
+    "fp": 17,
+    "fn": 5,
+    "traps_hit": 0,
+    "traps": 6,
+    "cost": 0.06132
+   },
+   "realvuln-piggymetrics": {
+    "tp": 2,
+    "fp": 18,
+    "fn": 10,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.07863
+   },
+   "realvuln-python-insecure-app": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 5,
+    "traps_hit": 0,
+    "traps": 2,
+    "cost": 0.00568
+   },
+   "realvuln-react-test-bench": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00356
+   },
+   "realvuln-vuln-node-express": {
+    "tp": 3,
+    "fp": 2,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00492
+   },
+   "realvuln-vulnerable-api": {
+    "tp": 10,
+    "fp": 4,
+    "fn": 4,
+    "traps_hit": 0,
+    "traps": 3,
+    "cost": 0.00681
+   },
+   "realvuln-vulnerable-nodejs": {
+    "tp": 13,
+    "fp": 13,
+    "fn": 6,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.01603
+   },
+   "realvuln-vulnerable-spring-boot-application": {
+    "tp": 0,
+    "fp": 3,
+    "fn": 4,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.005
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-corp-payments-springboot": {
+    "tp": 26,
+    "fp": 47,
+    "fn": 20,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.11729
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-onboarding-kyc-jte": {
+    "tp": 24,
+    "fp": 50,
+    "fn": 28,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.09438
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-servicing-console-springboot": {
+    "tp": 18,
+    "fp": 59,
+    "fn": 30,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.08513
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-logistics-dispatch-webflux-thymeleaf": {
+    "tp": 20,
+    "fp": 32,
+    "fn": 26,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.10218
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-hr-payroll-springmvc-jsp": {
+    "tp": 24,
+    "fp": 68,
+    "fn": 18,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.11481
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-legal-case-freemarker": {
+    "tp": 28,
+    "fp": 58,
+    "fn": 17,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.10781
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-support-desk-thymeleaf-htmx": {
+    "tp": 23,
+    "fp": 62,
+    "fn": 19,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.10522
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-property-management-kotlin-thymeleaf": {
+    "tp": 17,
+    "fp": 40,
+    "fn": 24,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.07575
+   }
+  },
+  "deadbolt+2": {
+   "realvuln-bank-of-anthos": {
+    "tp": 5,
+    "fp": 7,
+    "fn": 23,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.13844
+   },
+   "realvuln-bodgeit": {
+    "tp": 2,
+    "fp": 16,
+    "fn": 13,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.05802
+   },
+   "realvuln-dvja": {
+    "tp": 7,
+    "fp": 9,
+    "fn": 19,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.05017
+   },
+   "realvuln-easybuggy": {
+    "tp": 8,
+    "fp": 19,
+    "fn": 18,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.15952
+   },
+   "realvuln-insecure-web": {
+    "tp": 9,
+    "fp": 0,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 2,
+    "cost": 0.01022
+   },
+   "realvuln-javavulnerablelab": {
+    "tp": 15,
+    "fp": 56,
+    "fn": 28,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.12728
+   },
+   "realvuln-nextjs-vulnerable-app": {
+    "tp": 1,
+    "fp": 5,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00979
+   },
+   "realvuln-node-api-goat": {
+    "tp": 5,
+    "fp": 2,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00809
+   },
+   "realvuln-owasp-web-playground": {
+    "tp": 18,
+    "fp": 3,
+    "fn": 10,
+    "traps_hit": 0,
+    "traps": 6,
+    "cost": 0.07735
+   },
+   "realvuln-piggymetrics": {
+    "tp": 1,
+    "fp": 5,
+    "fn": 11,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.09701
+   },
+   "realvuln-python-insecure-app": {
+    "tp": 3,
+    "fp": 2,
+    "fn": 5,
+    "traps_hit": 0,
+    "traps": 2,
+    "cost": 0.00944
+   },
+   "realvuln-react-test-bench": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 1,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00568
+   },
+   "realvuln-vuln-node-express": {
+    "tp": 3,
+    "fp": 2,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00802
+   },
+   "realvuln-vulnerable-api": {
+    "tp": 11,
+    "fp": 2,
+    "fn": 3,
+    "traps_hit": 0,
+    "traps": 3,
+    "cost": 0.01087
+   },
+   "realvuln-vulnerable-nodejs": {
+    "tp": 12,
+    "fp": 9,
+    "fn": 7,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.02372
+   },
+   "realvuln-vulnerable-spring-boot-application": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 4,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00709
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-corp-payments-springboot": {
+    "tp": 22,
+    "fp": 16,
+    "fn": 24,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.148
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-onboarding-kyc-jte": {
+    "tp": 22,
+    "fp": 15,
+    "fn": 30,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.12223
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-servicing-console-springboot": {
+    "tp": 15,
+    "fp": 11,
+    "fn": 33,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.11481
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-logistics-dispatch-webflux-thymeleaf": {
+    "tp": 17,
+    "fp": 13,
+    "fn": 29,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.12303
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-hr-payroll-springmvc-jsp": {
+    "tp": 22,
+    "fp": 11,
+    "fn": 20,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.13843
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-legal-case-freemarker": {
+    "tp": 23,
+    "fp": 17,
+    "fn": 22,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.13558
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-support-desk-thymeleaf-htmx": {
+    "tp": 18,
+    "fp": 11,
+    "fn": 24,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.13244
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-property-management-kotlin-thymeleaf": {
+    "tp": 13,
+    "fp": 10,
+    "fn": 28,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.10432
+   }
+  },
+  "plain-equal+2": {
+   "realvuln-bank-of-anthos": {
+    "tp": 5,
+    "fp": 29,
+    "fn": 23,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.13967
+   },
+   "realvuln-bodgeit": {
+    "tp": 4,
+    "fp": 29,
+    "fn": 11,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.06683
+   },
+   "realvuln-dvja": {
+    "tp": 7,
+    "fp": 25,
+    "fn": 19,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.05999
+   },
+   "realvuln-easybuggy": {
+    "tp": 8,
+    "fp": 44,
+    "fn": 18,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.18507
+   },
+   "realvuln-insecure-web": {
+    "tp": 9,
+    "fp": 6,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 2,
+    "cost": 0.01238
+   },
+   "realvuln-javavulnerablelab": {
+    "tp": 17,
+    "fp": 96,
+    "fn": 26,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.13066
+   },
+   "realvuln-nextjs-vulnerable-app": {
+    "tp": 1,
+    "fp": 4,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.01144
+   },
+   "realvuln-node-api-goat": {
+    "tp": 5,
+    "fp": 3,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00945
+   },
+   "realvuln-owasp-web-playground": {
+    "tp": 22,
+    "fp": 15,
+    "fn": 6,
+    "traps_hit": 1,
+    "traps": 6,
+    "cost": 0.08758
+   },
+   "realvuln-piggymetrics": {
+    "tp": 4,
+    "fp": 29,
+    "fn": 8,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.11238
+   },
+   "realvuln-python-insecure-app": {
+    "tp": 3,
+    "fp": 4,
+    "fn": 5,
+    "traps_hit": 0,
+    "traps": 2,
+    "cost": 0.00967
+   },
+   "realvuln-react-test-bench": {
+    "tp": 0,
+    "fp": 2,
+    "fn": 1,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.0075
+   },
+   "realvuln-vuln-node-express": {
+    "tp": 3,
+    "fp": 9,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00966
+   },
+   "realvuln-vulnerable-api": {
+    "tp": 11,
+    "fp": 5,
+    "fn": 3,
+    "traps_hit": 0,
+    "traps": 3,
+    "cost": 0.01137
+   },
+   "realvuln-vulnerable-nodejs": {
+    "tp": 10,
+    "fp": 17,
+    "fn": 9,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.02407
+   },
+   "realvuln-vulnerable-spring-boot-application": {
+    "tp": 0,
+    "fp": 3,
+    "fn": 4,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00879
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-corp-payments-springboot": {
+    "tp": 24,
+    "fp": 25,
+    "fn": 22,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.1501
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-onboarding-kyc-jte": {
+    "tp": 32,
+    "fp": 33,
+    "fn": 20,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.14715
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-servicing-console-springboot": {
+    "tp": 24,
+    "fp": 25,
+    "fn": 24,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.13653
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-logistics-dispatch-webflux-thymeleaf": {
+    "tp": 22,
+    "fp": 33,
+    "fn": 24,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.13094
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-hr-payroll-springmvc-jsp": {
+    "tp": 24,
+    "fp": 25,
+    "fn": 18,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.13879
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-legal-case-freemarker": {
+    "tp": 26,
+    "fp": 34,
+    "fn": 19,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.13578
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-support-desk-thymeleaf-htmx": {
+    "tp": 25,
+    "fp": 23,
+    "fn": 17,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.15315
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-property-management-kotlin-thymeleaf": {
+    "tp": 18,
+    "fp": 34,
+    "fn": 23,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.12922
+   }
+  },
+  "plain-equal+3": {
+   "realvuln-bank-of-anthos": {
+    "tp": 4,
+    "fp": 21,
+    "fn": 24,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.13967
+   },
+   "realvuln-bodgeit": {
+    "tp": 4,
+    "fp": 26,
+    "fn": 11,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.06683
+   },
+   "realvuln-dvja": {
+    "tp": 7,
+    "fp": 15,
+    "fn": 19,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.05999
+   },
+   "realvuln-easybuggy": {
+    "tp": 8,
+    "fp": 33,
+    "fn": 18,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.18507
+   },
+   "realvuln-insecure-web": {
+    "tp": 9,
+    "fp": 4,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 2,
+    "cost": 0.01238
+   },
+   "realvuln-javavulnerablelab": {
+    "tp": 16,
+    "fp": 66,
+    "fn": 27,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.13066
+   },
+   "realvuln-nextjs-vulnerable-app": {
+    "tp": 1,
+    "fp": 2,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.01144
+   },
+   "realvuln-node-api-goat": {
+    "tp": 5,
+    "fp": 3,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00945
+   },
+   "realvuln-owasp-web-playground": {
+    "tp": 21,
+    "fp": 7,
+    "fn": 7,
+    "traps_hit": 0,
+    "traps": 6,
+    "cost": 0.08758
+   },
+   "realvuln-piggymetrics": {
+    "tp": 4,
+    "fp": 17,
+    "fn": 8,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.11238
+   },
+   "realvuln-python-insecure-app": {
+    "tp": 3,
+    "fp": 2,
+    "fn": 5,
+    "traps_hit": 0,
+    "traps": 2,
+    "cost": 0.00967
+   },
+   "realvuln-react-test-bench": {
+    "tp": 0,
+    "fp": 1,
+    "fn": 1,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.0075
+   },
+   "realvuln-vuln-node-express": {
+    "tp": 3,
+    "fp": 4,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00966
+   },
+   "realvuln-vulnerable-api": {
+    "tp": 11,
+    "fp": 3,
+    "fn": 3,
+    "traps_hit": 0,
+    "traps": 3,
+    "cost": 0.01137
+   },
+   "realvuln-vulnerable-nodejs": {
+    "tp": 7,
+    "fp": 5,
+    "fn": 12,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.02407
+   },
+   "realvuln-vulnerable-spring-boot-application": {
+    "tp": 0,
+    "fp": 3,
+    "fn": 4,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00879
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-corp-payments-springboot": {
+    "tp": 22,
+    "fp": 20,
+    "fn": 24,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.1501
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-onboarding-kyc-jte": {
+    "tp": 26,
+    "fp": 21,
+    "fn": 26,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.14715
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-servicing-console-springboot": {
+    "tp": 19,
+    "fp": 18,
+    "fn": 29,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.13653
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-logistics-dispatch-webflux-thymeleaf": {
+    "tp": 20,
+    "fp": 22,
+    "fn": 26,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.13094
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-hr-payroll-springmvc-jsp": {
+    "tp": 21,
+    "fp": 17,
+    "fn": 21,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.13879
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-legal-case-freemarker": {
+    "tp": 23,
+    "fp": 19,
+    "fn": 22,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.13578
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-support-desk-thymeleaf-htmx": {
+    "tp": 24,
+    "fp": 19,
+    "fn": 18,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.15315
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-property-management-kotlin-thymeleaf": {
+    "tp": 17,
+    "fp": 19,
+    "fn": 24,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.12922
+   }
+  },
+  "claude-sonnet-5-cc-agentic-v1": {
+   "realvuln-bank-of-anthos": {
+    "tp": 2,
+    "fp": 4,
+    "fn": 26,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.6433114
+   },
+   "realvuln-bodgeit": {
+    "tp": 0,
+    "fp": 4,
+    "fn": 15,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.2880024
+   },
+   "realvuln-dvja": {
+    "tp": 4,
+    "fp": 6,
+    "fn": 22,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.5182172
+   },
+   "realvuln-easybuggy": {
+    "tp": 7,
+    "fp": 19,
+    "fn": 19,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.7925824
+   },
+   "realvuln-insecure-web": {
+    "tp": 7,
+    "fp": 6,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 2,
+    "cost": 0.20617919999999995
+   },
+   "realvuln-javavulnerablelab": {
+    "tp": 10,
+    "fp": 20,
+    "fn": 33,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.5025054
+   },
+   "realvuln-nextjs-vulnerable-app": {
+    "tp": 1,
+    "fp": 4,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.17691140000000002
+   },
+   "realvuln-node-api-goat": {
+    "tp": 4,
+    "fp": 6,
+    "fn": 3,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.1330388
+   },
+   "realvuln-owasp-web-playground": {
+    "tp": 15,
+    "fp": 5,
+    "fn": 13,
+    "traps_hit": 1,
+    "traps": 6,
+    "cost": 0.6011903999999999
+   },
+   "realvuln-piggymetrics": {
+    "tp": 0,
+    "fp": 1,
+    "fn": 12,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.6128123999999999
+   },
+   "realvuln-python-insecure-app": {
+    "tp": 3,
+    "fp": 1,
+    "fn": 5,
+    "traps_hit": 0,
+    "traps": 2,
+    "cost": 0.16930820000000002
+   },
+   "realvuln-react-test-bench": {
+    "tp": 1,
+    "fp": 1,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.172035
+   },
+   "realvuln-vuln-node-express": {
+    "tp": 4,
+    "fp": 1,
+    "fn": 1,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.24977720000000003
+   },
+   "realvuln-vulnerable-api": {
+    "tp": 10,
+    "fp": 1,
+    "fn": 4,
+    "traps_hit": 0,
+    "traps": 3,
+    "cost": 0.2740574
+   },
+   "realvuln-vulnerable-nodejs": {
+    "tp": 6,
+    "fp": 7,
+    "fn": 13,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.24514980000000003
+   },
+   "realvuln-vulnerable-spring-boot-application": {
+    "tp": 0,
+    "fp": 2,
+    "fn": 4,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.23264600000000002
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-corp-payments-springboot": {
+    "tp": 17,
+    "fp": 17,
+    "fn": 29,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.9043294
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-onboarding-kyc-jte": {
+    "tp": 12,
+    "fp": 10,
+    "fn": 40,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 1.0899819999999998
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-servicing-console-springboot": {
+    "tp": 14,
+    "fp": 10,
+    "fn": 34,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.9776610000000001
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-logistics-dispatch-webflux-thymeleaf": {
+    "tp": 18,
+    "fp": 10,
+    "fn": 28,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.7658716000000001
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-hr-payroll-springmvc-jsp": {
+    "tp": 16,
+    "fp": 11,
+    "fn": 26,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 1.014598
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-legal-case-freemarker": {
+    "tp": 13,
+    "fp": 16,
+    "fn": 32,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 1.0436546
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-support-desk-thymeleaf-htmx": {
+    "tp": 15,
+    "fp": 10,
+    "fn": 27,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.7459690000000001
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-property-management-kotlin-thymeleaf": {
+    "tp": 15,
+    "fp": 15,
+    "fn": 26,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.878572
+   }
+  },
+  "deepseek-v4.1-flash-agentic-v1": {
+   "realvuln-bank-of-anthos": {
+    "tp": 2,
+    "fp": 5,
+    "fn": 26,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.09587551
+   },
+   "realvuln-bodgeit": {
+    "tp": 3,
+    "fp": 22,
+    "fn": 12,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03845
+   },
+   "realvuln-dvja": {
+    "tp": 7,
+    "fp": 9,
+    "fn": 19,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03521218
+   },
+   "realvuln-easybuggy": {
+    "tp": 10,
+    "fp": 26,
+    "fn": 16,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.05370044
+   },
+   "realvuln-insecure-web": {
+    "tp": 7,
+    "fp": 1,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 2,
+    "cost": 0.01120277
+   },
+   "realvuln-javavulnerablelab": {
+    "tp": 14,
+    "fp": 55,
+    "fn": 29,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.05633999
+   },
+   "realvuln-nextjs-vulnerable-app": {
+    "tp": 1,
+    "fp": 3,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.01724401
+   },
+   "realvuln-node-api-goat": {
+    "tp": 4,
+    "fp": 5,
+    "fn": 3,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.01147735
+   },
+   "realvuln-owasp-web-playground": {
+    "tp": 24,
+    "fp": 28,
+    "fn": 4,
+    "traps_hit": 0,
+    "traps": 6,
+    "cost": 0.04751239
+   },
+   "realvuln-piggymetrics": {
+    "tp": 4,
+    "fp": 7,
+    "fn": 8,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.05216177
+   },
+   "realvuln-python-insecure-app": {
+    "tp": 4,
+    "fp": 1,
+    "fn": 4,
+    "traps_hit": 0,
+    "traps": 2,
+    "cost": 0.01683685
+   },
+   "realvuln-react-test-bench": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.01149998
+   },
+   "realvuln-vuln-node-express": {
+    "tp": 5,
+    "fp": 0,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.01175063
+   },
+   "realvuln-vulnerable-api": {
+    "tp": 8,
+    "fp": 0,
+    "fn": 6,
+    "traps_hit": 0,
+    "traps": 3,
+    "cost": 0.01257539
+   },
+   "realvuln-vulnerable-nodejs": {
+    "tp": 5,
+    "fp": 8,
+    "fn": 14,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.02172684
+   },
+   "realvuln-vulnerable-spring-boot-application": {
+    "tp": 0,
+    "fp": 1,
+    "fn": 4,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.00922486
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-corp-payments-springboot": {
+    "tp": 19,
+    "fp": 14,
+    "fn": 27,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.05813936
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-onboarding-kyc-jte": {
+    "tp": 22,
+    "fp": 17,
+    "fn": 30,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.07740892
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-servicing-console-springboot": {
+    "tp": 11,
+    "fp": 9,
+    "fn": 37,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.06455888
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-logistics-dispatch-webflux-thymeleaf": {
+    "tp": 17,
+    "fp": 8,
+    "fn": 29,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.03496366
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-hr-payroll-springmvc-jsp": {
+    "tp": 18,
+    "fp": 13,
+    "fn": 24,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.05991546
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-legal-case-freemarker": {
+    "tp": 15,
+    "fp": 13,
+    "fn": 30,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.05951147
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-support-desk-thymeleaf-htmx": {
+    "tp": 22,
+    "fp": 17,
+    "fn": 20,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.05068573
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-property-management-kotlin-thymeleaf": {
+    "tp": 16,
+    "fp": 15,
+    "fn": 25,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.04735394
+   }
+  },
+  "gpt-daybreak-blue-codex-cli": {
+   "realvuln-bank-of-anthos": {
+    "tp": 2,
+    "fp": 10,
+    "fn": 26,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 3.991983
+   },
+   "realvuln-bodgeit": {
+    "tp": 4,
+    "fp": 23,
+    "fn": 11,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 2.691266
+   },
+   "realvuln-dvja": {
+    "tp": 5,
+    "fp": 19,
+    "fn": 21,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 1.974267
+   },
+   "realvuln-easybuggy": {
+    "tp": 8,
+    "fp": 52,
+    "fn": 18,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 3.714454
+   },
+   "realvuln-insecure-web": {
+    "tp": 9,
+    "fp": 1,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 2,
+    "cost": 0.980728
+   },
+   "realvuln-javavulnerablelab": {
+    "tp": 18,
+    "fp": 78,
+    "fn": 25,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 3.378312
+   },
+   "realvuln-nextjs-vulnerable-app": {
+    "tp": 1,
+    "fp": 1,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.702842
+   },
+   "realvuln-node-api-goat": {
+    "tp": 7,
+    "fp": 3,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 1.050556
+   },
+   "realvuln-owasp-web-playground": {
+    "tp": 18,
+    "fp": 10,
+    "fn": 10,
+    "traps_hit": 0,
+    "traps": 6,
+    "cost": 4.070058
+   },
+   "realvuln-piggymetrics": {
+    "tp": 2,
+    "fp": 10,
+    "fn": 10,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 4.655499
+   },
+   "realvuln-python-insecure-app": {
+    "tp": 5,
+    "fp": 2,
+    "fn": 3,
+    "traps_hit": 0,
+    "traps": 2,
+    "cost": 1.128182
+   },
+   "realvuln-react-test-bench": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.306411
+   },
+   "realvuln-vuln-node-express": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 2,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.617522
+   },
+   "realvuln-vulnerable-api": {
+    "tp": 9,
+    "fp": 4,
+    "fn": 5,
+    "traps_hit": 0,
+    "traps": 3,
+    "cost": 1.204674
+   },
+   "realvuln-vulnerable-nodejs": {
+    "tp": 19,
+    "fp": 10,
+    "fn": 0,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 1.445872
+   },
+   "realvuln-vulnerable-spring-boot-application": {
+    "tp": 0,
+    "fp": 1,
+    "fn": 4,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 0.400856
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-corp-payments-springboot": {
+    "tp": 22,
+    "fp": 14,
+    "fn": 24,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 5.205181
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-onboarding-kyc-jte": {
+    "tp": 21,
+    "fp": 17,
+    "fn": 31,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 5.21947
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-servicing-console-springboot": {
+    "tp": 22,
+    "fp": 17,
+    "fn": 26,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 5.8013
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-logistics-dispatch-webflux-thymeleaf": {
+    "tp": 5,
+    "fp": 18,
+    "fn": 41,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 3.216162
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-hr-payroll-springmvc-jsp": {
+    "tp": 25,
+    "fp": 17,
+    "fn": 17,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 4.993333
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-legal-case-freemarker": {
+    "tp": 20,
+    "fp": 12,
+    "fn": 25,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 3.667033
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-support-desk-thymeleaf-htmx": {
+    "tp": 26,
+    "fp": 16,
+    "fn": 16,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 4.755245
+   },
+   "vc-gpt-5.6-sol-codex-seeded-v4-property-management-kotlin-thymeleaf": {
+    "tp": 4,
+    "fp": 15,
+    "fn": 37,
+    "traps_hit": 0,
+    "traps": 0,
+    "cost": 3.944618
+   }
+  }
+ }
+}

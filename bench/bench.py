@@ -4,6 +4,9 @@
   bench.py fetch                         download the benchmark and the apps at their pinned commits
   bench.py run   --part dev --arm deadbolt
   bench.py score --part dev --arms deadbolt,plain,semgrep
+  bench.py unpack                        put the saved findings of the final test in place, so scoring needs no model
+
+In `score`, an arm followed by +2 keeps only findings that at least 2 readings made.
 
 Nothing from an app is ever executed. Files are read as text only.
 """
@@ -215,12 +218,13 @@ def matched(data, name, arm):
     from scorer.matcher import load_ground_truth, match_findings
 
     truth = load_ground_truth(str(data / "rvb/ground-truth" / name / "ground-truth.json"))
+    arm, _, votes = arm.partition("+")
     own = data / "results" / arm / f"{name}.json"
     cost = 0.0
     if own.exists():
         saved = json.loads(own.read_text())
         cost = saved["cost_usd"]
-        findings = [NormalisedFinding(normalise_path(f["file"]), f["cwe"], f["line"], None, None, None, f.get("title"), arm) for f in saved["findings"]]
+        findings = [NormalisedFinding(normalise_path(f["file"]), f["cwe"], f["line"], None, None, None, f.get("title"), arm) for f in saved["findings"] if f["votes"] >= int(votes or 1)]
     else:
         files = sorted(p for p in (data / "rvb/scan-results" / name / arm).glob("*.json") if not p.name.endswith("metrics.json"))
         if not files:
@@ -310,9 +314,19 @@ def score(args):
         Path(args.output).write_text(json.dumps(result, indent=1) + "\n")
 
 
+def unpack(args):
+    """Copy bench/saved-final.json into the results folder, one file per app and method."""
+    for arm, apps in json.loads((HERE / "saved-final.json").read_text()).items():
+        (args.data / "results" / arm).mkdir(parents=True, exist_ok=True)
+        for name, saved in apps.items():
+            path = args.data / "results" / arm / f"{name}.json"
+            if not path.exists():
+                path.write_text(json.dumps(saved))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("action", choices=("fetch", "run", "score"))
+    parser.add_argument("action", choices=("fetch", "run", "score", "unpack"))
     parser.add_argument("--data", type=Path, default=HERE / "data", help="download folder (default: bench/data)")
     parser.add_argument("--part", choices=("dev", "round1", "test"), default="dev")
     parser.add_argument("--arm", default="deadbolt")
@@ -328,7 +342,7 @@ def main():
     parser.add_argument("--output")
     args = parser.parse_args()
     args.data = args.data.resolve()
-    {"fetch": lambda a: fetch(a.data), "run": run, "score": score}[args.action](args)
+    {"fetch": lambda a: fetch(a.data), "run": run, "score": score, "unpack": unpack}[args.action](args)
 
 
 if __name__ == "__main__":

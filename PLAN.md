@@ -76,3 +76,8 @@ The 95% interval of the F3 difference is above zero against `plain-equal` and ag
 One part is removed at a time: only the wide reading (that is `plain`) and only the close readings. Both reuse the same answers.
 
 Then the blind check from the first plan, made smaller to stay under the cap: 50 findings without a label, 20 with one, and up to 20 safe places.
+
+## Result, added after the final test
+Not a win by the rule above. F3 against `old`: +0.113 (0.070 to 0.157). Against `plain-equal`: +0.007 (-0.028 to 0.044), a tie. F1 is lower than `old` by 0.049 (0.014 to 0.085). The method was not changed after this. No third round was run, because a fair one did not fit under the spend cap.
+Correction: 608 of the 657 labels are scored. The benchmark marks the other 49 as not settled.
+Looked at only afterwards: findings made by at least two readings (`deadbolt+2`, `plain-equal+2`).

@@ -8,6 +8,8 @@ A finding survives only when the code it quotes is really in the file. A finding
 than one reading made on its own is marked confirmed and listed first. Anything unread,
 failed or over budget is listed and makes the result INCOMPLETE.
 
+Exit 1: findings (the status can still be INCOMPLETE). Exit 2: INCOMPLETE and no findings. Exit 0: all read, no findings.
+
 The code is sent to the model behind the logged-in `claude` command.
 """
 
