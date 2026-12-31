@@ -39,12 +39,12 @@ Gate: working tree, all Git refs, and built browser artifacts were scanned. A mi
 
 1. Read [references/code-and-deps.md](references/code-and-deps.md).
 2. Run the code review that reads every source file: `python3 scripts/code_review.py --path REPO --max-usd 1 --output review.json`. It sends the source to the model behind the logged-in `claude` command, so say that first and get a yes. Exit 1 means it found something, 2 means INCOMPLETE. Each finding has a chance: how likely it is to match what reviewers reported in the training apps. Work from the top and check each one in the code before you report it. Without that command or that yes, do the same review yourself: read every source file with the `FIND` text from the script.
-3. Report `findings` after checking each one against the code. Look through `less_likely` too: the triage follows what reviewers tend to report, and in a blind check 14 of 20 of those claims were accepted as real. Copy `not_read`, `left_out`, `not_source` and `problems` into the report: a file that was not read is not clear.
+3. Report `findings` after checking each one against the code. Look through `less_likely` too: the triage follows what reviewers tend to report, and in a blind check 14 of 20 of those claims were accepted as real. Claims about tests, migrations and docs are in `in_support_files`: check whether that code also runs in the live app. Copy `not_read`, `left_out`, `not_source` and `problems` into the report: a file that was not read is not clear. Look at `left_out` yourself: it should hold only installed or generated code.
 4. Run the smallest applicable default stack already installed: Semgrep, CodeQL when deep dataflow is justified, Bandit for Python, OSV-Scanner for known vulnerabilities, and GuardDog for malicious or typosquatted npm/PyPI packages. Use Trivy for repositories with IaC or container config.
 5. Review lockfiles, install scripts, mutable Git dependencies, package-name lookalikes, and unexpected registry sources. Known-CVE scanning alone cannot clear supply-chain risk.
 6. Confirm each reported path manually and attach file and line evidence.
 
-Gate: every source file was read, and applicable source languages and every dependency manifest and lockfile were covered, or the phase is INCOMPLETE.
+Gate: every source file except installed or generated code was read, and applicable source languages and every dependency manifest and lockfile were covered, or the phase is INCOMPLETE.
 
 ## Phase 3: Access control
 
