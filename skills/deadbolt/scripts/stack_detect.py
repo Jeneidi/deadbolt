@@ -36,7 +36,7 @@ def python_names(root):
 
 def source_hint(root, needles, limit=400):
     checked = 0
-    for path in own_files(root):
+    for path in own_files(root, []):
         if checked >= limit:
             break
         if path.suffix.lower() not in {".js", ".jsx", ".ts", ".tsx", ".py", ".json", ".toml"}:

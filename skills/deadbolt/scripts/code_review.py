@@ -15,7 +15,9 @@ listed too. Files that are not source are counted by type.
 Exit 1: something to look at (the status can still be INCOMPLETE). Exit 2: INCOMPLETE and nothing found.
 Exit 0: all source read except installed or generated code, nothing found.
 
-The code is sent to the model behind the logged-in `claude` command.
+The code is sent to the model behind the logged-in `claude` command. Files made to hold secrets (.env, *.pem, *.key, credentials
+and the like) are sent with their names only: each value is replaced by its length. Private key blocks are hidden in every file.
+Other secrets written into source or settings are sent as they are. secret_scan.py looks for secrets without sending anything.
 """
 
 import argparse
@@ -56,6 +58,12 @@ PACKED = re.compile(r"[.-](min|bundle)\.", re.I)
 LIBRARY = re.compile(r"^(jquery|bootstrap|angular|react|vue|lodash|underscore|backbone|ember|moment|d3|three|chart|popper|select2|datatables|tinymce|ckeditor|codemirror|swagger-ui|require|modernizr|knockout|handlebars|mustache|axios|socket\.io)\b", re.I)
 MAX_FILE = 400_000
 ENCODED = re.compile(r"[A-Za-z0-9+/=_-]{1000,}")  # one unbroken run this long is data, not code
+# Files made to hold secrets. The model sees the names in them, never the values.
+SECRET_FILE = re.compile(r"^(\.env(\..*)?|.*\.env|\.envrc|\.npmrc|\.netrc|\.pgpass|\.htpasswd|\.pypirc|\.git-credentials|id_(rsa|dsa|ecdsa|ed25519)|.*\.(pem|key|ppk|p8|asc)"
+                         r"|(.*[._-])?(secrets?|credentials?)(\.(json|ya?ml|toml|ini|properties|conf|cfg|env))?)$", re.I)
+ASSIGNED = re.compile(r"""^([ \t#;{]*(?:-[ \t]+)?(?:export[ \t]+)?["']?[A-Za-z_][\w.-]{0,60}["']?[ \t]*[=:][ \t]*)("[^"]*"[^\n]*|'[^']*'[^\n]*|[^\n]*)$|^[^\n]+$""", re.M)
+HARMLESS = re.compile(r"[\s{}\[\](),]*|-----(BEGIN|END) [A-Z ]+-----(\[value hidden, \d+ characters\])?|(true|false|on|off|0|1|\*|debug|development|production)", re.I)
+KEY_BLOCK = re.compile(r"""(-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----)([\w+/=\s\\"',:.-]{64,}?)(-----END )""")
 SEVERITIES = ("CRITICAL", "HIGH", "MEDIUM", "LOW")
 
 SYSTEM = """You are a careful application security reviewer. The owner asked for this review of their own code.
@@ -96,9 +104,13 @@ def is_packed(text):
 
 
 def is_library(name, text):
-    """A copy of a well-known library: long, named after it, and its banner gives the same name and a version."""
-    known = LIBRARY.match(name)
-    return bool(known) and len(text) > 20_000 and bool(re.search(re.escape(known[1]) + r"[^\n]{0,80}\bv?\d+\.\d+", text[:1500], re.I))
+    """A copy of a well-known library: long, named after it, and it opens with the library's own banner: a block comment with the bare name, a version and a licence.
+
+    Plugins and wrappers of a library are read: their banner has more words between the name and the version.
+    """
+    known, banner = LIBRARY.match(name), re.match(r"\ufeff?\s*/\*.{0,1500}?\*/", text, re.S)
+    return (bool(known and banner) and len(text) > 20_000 and bool(re.search(r"licen[sc]|copyright|\(c\)", banner[0], re.I))
+            and bool(re.search(r"(?<![\w.-])" + re.escape(known[1]) + r"(\.?js)?( JavaScript Library| UI)?( -)? v?\d+\.\d+", banner[0], re.I)))
 
 
 def decode(raw):
@@ -111,6 +123,27 @@ def decode(raw):
         return raw.decode("utf-8").replace("\0", "\\0")
     except UnicodeDecodeError:
         return None
+
+
+def hidden(value):
+    """What the model sees in place of a secret. The length stays, because a short password is a finding, and so do the line numbers."""
+    bare = value.strip("\"', \t\r\n")
+    return f"[value hidden, {len(bare)} characters]" + "\n" * value.count("\n")
+
+
+def hide_secrets(name, text):
+    """The text without private keys and, in a file made to hold secrets, without any value."""
+    text = KEY_BLOCK.sub(lambda m: m[1] + hidden(m[2]) + m[3], text)
+    if not SECRET_FILE.match(name) or Path(name).suffix.lower() in CODE:
+        return text
+
+    def value(match):
+        kept, secret = match[1] or "", match[2] or ""
+        # A line of a key can end in "=" and look like a name without a value. A name in the usual sense has no capitals, small letters and digits at once.
+        if not kept or not secret.strip("= \t\r") and secret or all(re.search(kind, kept) for kind in ("[a-z]", "[A-Z]", "[0-9]")):
+            kept, secret = "", match[0]
+        return match[0] if HARMLESS.fullmatch(secret.strip().strip("\"',")) else kept + hidden(secret)
+    return ASSIGNED.sub(value, text)
 
 
 def installed(folder):
@@ -127,11 +160,20 @@ def in_support(claim):
     return bool(SUPPORT.search(claim["file"]))
 
 
-def own_files(root, enter=()):
-    """Every file outside installed and generated folders. Folders named in `enter` are searched anyway."""
-    for folder, dirs, names in os.walk(root):
-        dirs[:] = sorted(d for d in dirs if d in enter or not installed(Path(folder, d)))
-        yield from (path for path in (Path(folder, name) for name in sorted(names)) if path.is_file())
+def own_files(root, left_out, enter=(), failed=None):
+    """Every file outside installed and generated folders. Folders named in `enter` are searched anyway.
+
+    Folders that are not searched, linked ones too, are added to the list `left_out`. A folder that cannot be read goes to `failed`, or raises.
+    """
+    def stop(error):
+        raise error
+
+    for folder, dirs, names in os.walk(root, onerror=failed or stop):
+        skipped = {d for d in dirs if d not in enter and installed(Path(folder, d)) or Path(folder, d).is_symlink()}
+        left_out += [str(Path(folder, d)) for d in sorted(skipped - {".git"})]
+        dirs[:] = sorted(set(dirs) - skipped)
+        # A name that cannot even be looked up is passed on, so that reading it fails where the caller can see it.
+        yield from (path for path in (Path(folder, name) for name in sorted(names)) if os.path.isfile(path) or not os.path.lexists(path))
 
 
 def collect(root):
@@ -182,6 +224,10 @@ def collect(root):
                 unread.append((clean(rel), f"larger than {MAX_FILE} bytes"))
                 continue
             if text.strip():
+                shown = hide_secrets(name, text)
+                if shown != text:
+                    text = shown
+                    other[f"values hidden from the model, {clean(rel)}"] = 1
                 files[rel] = [ENCODED.sub(lambda run: f"{run[0][:60]}[{len(run[0]) - 60} more characters of encoded data]", line) for line in text.splitlines()]
                 other |= {f"encoded data after its start, {clean(rel)}:{number}": 1 for number, line in enumerate(text.splitlines(), 1) if ENCODED.search(line)}
     # Tests, migrations and docs are read last, so that they do not push parts of the app away from each other.

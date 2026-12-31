@@ -96,9 +96,9 @@ def edge_routes(root, path, routes):
         add(routes, f"/.netlify/functions/{path.stem}", "ANY", "edge-function", path, root)
 
 
-def inventory(root):
+def inventory(root, left_out):
     routes = []
-    for path in own_files(root):
+    for path in own_files(root, left_out):
         if path.suffix.lower() not in EXTENSIONS:
             continue
         text = path.read_text(encoding="utf-8")
@@ -123,7 +123,8 @@ def main():
     if not root.is_dir():
         parser.error("--path must be a directory")
     try:
-        data = {"root": str(root), "routes": inventory(root)}
+        left_out = []
+        data = {"root": str(root), "routes": inventory(root, left_out), "folders_left_out": left_out}
     except (OSError, UnicodeError) as error:
         parser.error(f"INCOMPLETE: cannot read route source: {error}")
     output = json.dumps(data, indent=2) + "\n"

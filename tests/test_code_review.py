@@ -138,6 +138,45 @@ class Review(unittest.TestCase):
             self.assertIn(f"=== {name} ===", seen[0])
         self.assertEqual(seen[0].count("req.query.host"), len(names) + 4)
 
+    def test_own_code_is_read_under_a_banner_that_only_names_a_library(self):
+        """Each of these once gave COMPLETE with nothing found."""
+        body = "var a;\n" * 4000 + "app.get('/ping', (req, res) => exec('ping ' + req.query.host));\n"
+        for banner in ("// Chart 4.4 wrapper for our dashboard, MIT licence\n", "/* Chart 4.4 */\n", "/* Our charts, licence MIT, made with Chart wrapper v4.4 */\n", "var x = 1; /* Chart.js v4.4, MIT license */\n"):
+            self.assertFalse(cr.is_library("chart.js", banner + body), banner)
+        for banner in ("/*!\n * Chart.js v2.9.2\n * Released under the MIT License\n */\n", "/*! chart v4.4.0 (c) Chart.js Contributors */\n"):
+            self.assertTrue(cr.is_library("chart.js", banner + body), banner)
+
+    def test_values_in_secret_files_never_reach_the_model(self):
+        body = "MIIEabcD1+/xHUSH5\n" * 20 + "SFVTSAHUSHx1==\n"
+        key = "-----BEGIN RSA PRI" "VATE KEY-----\n" + body + "-----END RSA PRI" "VATE KEY-----\n"
+        for name, text in {
+            ".env": f"# OLD_KEY=HUSH1\nexport STRIPE_KEY=\"HUSH2\" # HUSH\nDEBUG=true\nEMPTY=\nPIN=9471\nTWO='HUSH3\nHUSH4=HUSH'\nPEM=\"{key}\"\nLAST_NAME=HUSH6\r\nHUSH\n",
+            ".env.example": "API_TOKEN=HUSH", "db.env": "DB_PASSWORD: HUSH", "tls/key.pem": key, "tls/app.key": body, "id_rsa": key, ".pgpass": "host:5432:db:user:HUSH",
+            ".git-credentials": "https://user:HUSH@host", ".netrc": "machine host login user password HUSH", ".npmrc": "//registry/:_authToken=HUSH",
+            "secrets.json": '{"a": "HUSH",\n"b": {\n"c": "HUSH"},\n"d": [\n"HUSH"]}', "k8s/db-secret.yaml": "data:\n  - token: HUSH\n  note: |\n    HUSH\n",
+            "account.json": json.dumps({"private_key": key}), "server.js": f"const key = `{key}`;\nexec(req.query.host);\n",
+        }.items():
+            (self.root / name).parent.mkdir(exist_ok=True)
+            (self.root / name).write_text(text)
+            self.assertEqual(text.count("\n"), cr.hide_secrets(Path(name).name, text).count("\n"), name)  # line numbers stay true
+        seen = []
+
+        def ask(system, prompt):
+            seen.append(prompt)
+            return claim(file=".env", line=2, quote="export STRIPE_KEY=[value hidden, 12 characters]", cwe="CWE-798") + DONE, 0.001
+        report = cr.review(self.root, ask, model=ALL)
+        self.assertNotIn("HUSH", seen[0])
+        self.assertNotIn("9471", seen[0])
+        for kept in ("STRIPE_KEY=[value hidden, ", "DEBUG=true", "LAST_NAME=[value hidden, 5 characters]", "BEGIN RSA PRI" "VATE KEY", "DB_PASSWORD", "exec(req.query.host)", "=== tls/app.key ==="):
+            self.assertIn(kept, seen[0])
+        self.assertEqual(sum(note.startswith("values hidden from the model, ") for note in report["coverage"]["not_source"]), 14)
+
+    def test_code_is_never_hidden(self):
+        """A check for a private key is not a private key, and a script about secrets is code."""
+        code = "if (k.startsWith('-----BEGIN PRI" "VATE KEY-----')) {\n  exec(req.query.host); // " + "x" * 80 + "\n}\nreturn k.endsWith('-----END PRI" "VATE KEY-----');\n"
+        self.assertEqual(cr.hide_secrets("a.js", code), code)
+        self.assertEqual(cr.hide_secrets("secrets.py", "KEY = load()\n"), "KEY = load()\n")
+
     def test_source_that_was_not_read_is_never_complete(self):
         packed = "var a=1;" * 2000 + "\n"
         for name, content in (("main.js", packed.encode()), ("huge.py", b"a = 1\n" * 80_000), ("odd.js", b"exec(host)\0\x80\n")):
@@ -151,7 +190,7 @@ class Review(unittest.TestCase):
         packed = "var a=1;" * 2000 + "\n"
         for name, content in {
             "node_modules/x/index.js": "x", "venv/pyvenv.cfg": "home = /usr", "venv/bin/activate_this.py": "x", "vendor/autoload.php": "<?php", "coverage/lcov.info": "x",
-            "coverage/prettify.js": "x", "public/app.min.js": packed, "public/raphael-min.js": packed, "public/jquery.js": "/*! jQuery JavaScript Library v3.7.1 */\n" + "var a;\n" * 4000,
+            "coverage/prettify.js": "x", "public/app.min.js": packed, "public/raphael-min.js": packed, "public/jquery.js": "/*! jQuery JavaScript Library v3.7.1\n * Released under the MIT license */\n" + "var a;\n" * 4000,
         }.items():
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             (self.root / name).write_text(content)

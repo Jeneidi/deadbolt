@@ -257,3 +257,11 @@ Two of the 17 apps came out INCOMPLETE for one source file each that holds a str
 - On the 4 apps written by people only the lead over the plain prompt is clear. The repeated old skill is as good there (0.194 against 0.197).
 - `reading+domain` reached 0.434, so the business domain does not matter.
 - Changed after scoring: paths that lack the first folder are now completed for every method. The old skill had left it out for a whole app, and DeepSeek for two. Before that the old skill had F1 0.270 (repeated: 0.301) and DeepSeek 0.342. Deadbolt's own score is the same either way.
+
+# After round 5: secret values are hidden from the model
+A review of the finished branch found that the code review sent `.env` and key files whole. Now the model sees the names in such files and the length of each value, never the value. Private key blocks are hidden in every file. This was done for safety. No score was looked at to choose it.
+
+- It changes what the model reads in 6 of the 17 test apps, by one file each: `.env` in SecurityShepherd, `.env.example` in 5 generated apps. No label is in these files.
+- A library copy is now left out only if it opens with the library's own banner. That changes nothing in the 17 apps.
+
+The headline stays the first run, which was made before this change. To see whether hiding the values costs anything, and how much one run differs from the next, the shipped code reads the same 17 apps once more. The triage and its cut stay as they are. This test is spent, so the second run is a check and not a new proof. It is reported whatever it shows, and nothing will be changed because of it. Cost about $1.70.

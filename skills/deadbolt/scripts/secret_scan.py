@@ -200,9 +200,9 @@ def scan_text(text, source, findings, seen, vendored_rules, global_allowlists):
         scan_line(line, source, number, findings, seen, vendored_rules, global_allowlists)
 
 
-def scan_tree(root, label, findings, seen, incomplete, vendored_rules, global_allowlists):
-    scanned = 0
-    for path in own_files(root, enter={".next", ".nuxt", "vendor", "coverage"}):
+def scan_tree(root, label, findings, seen, incomplete, vendored_rules, global_allowlists, left_out=None):
+    scanned, folders = 0, []
+    for path in own_files(root, folders, enter={".next", ".nuxt", "vendor", "coverage"}, failed=lambda error: incomplete.append(f"unreadable folder: {error.filename}: {error.strerror}")):
         try:
             size = path.stat().st_size
             if size > MAX_FILE:
@@ -217,6 +217,9 @@ def scan_tree(root, label, findings, seen, incomplete, vendored_rules, global_al
             continue
         scanned += 1
         scan_text(text, f"{label}:{path}", findings, seen, vendored_rules, global_allowlists)
+    incomplete += [f"symbolic link to a folder: {folder}" for folder in folders if Path(folder).is_symlink()]
+    if left_out is not None:
+        left_out += [folder for folder in folders if not Path(folder).is_symlink()]
     if not scanned:
         incomplete.append(f"no readable files in {root}")
     return scanned
@@ -292,7 +295,8 @@ def main():
         incomplete.append(rules_error)
     findings = []
     seen = set()
-    coverage = {"working_tree_files": scan_tree(root, "tree", findings, seen, incomplete, vendored_rules, global_allowlists)}
+    left_out = []
+    coverage = {"working_tree_files": scan_tree(root, "tree", findings, seen, incomplete, vendored_rules, global_allowlists, left_out), "installed_folders_left_out": left_out}
 
     if args.history:
         ok, detail = scan_history(root, findings, seen, vendored_rules, global_allowlists)
@@ -308,7 +312,7 @@ def main():
         if not bundle_path.is_dir():
             incomplete.append(f"bundle missing: {bundle_path}")
             continue
-        bundle_files += scan_tree(bundle_path.resolve(), "bundle", findings, seen, incomplete, vendored_rules, global_allowlists)
+        bundle_files += scan_tree(bundle_path.resolve(), "bundle", findings, seen, incomplete, vendored_rules, global_allowlists, left_out)
     if args.bundle:
         coverage["bundle_files"] = bundle_files
 

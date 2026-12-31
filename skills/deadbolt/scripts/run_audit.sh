@@ -26,7 +26,8 @@ usage() {
     '  --json-path PATH     request message field (default: message)' \
     '  --wordlist FILE      small ffuf wordlist, aggressive mode only' \
     '  --report FILE        output Markdown report' \
-    '  --code-review        send the source to the model behind the claude command for review' \
+    '  --code-review        send the source to the model behind the claude command for review;' \
+    '                       values in .env and key files are hidden, other passwords in source are not' \
     '  --max-usd N          spend cap for --code-review at list price (default: 1)' \
     '  --setup [ARGS]       run setup.sh with the remaining arguments and exit' \
     '  --aggressive         allow explicitly gated live checks' \

@@ -1,5 +1,6 @@
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -181,7 +182,34 @@ class AuditTests(unittest.TestCase):
                 (Path(folder) / name / "server.js").write_text(f"const key = '{key}';\napp.get('/{name}', send);\n")
             code, report = run(secret_scan, "--path", folder)
             self.assertEqual((code, len({f["source"].split(":")[1] for f in report["findings"]})), (1, 4))
-            self.assertEqual([r["route"] for r in route_inventory.inventory(Path(folder))], ["/build", "/dist", "/env", "/venv"])
+            self.assertEqual([r["route"] for r in route_inventory.inventory(Path(folder), [])], ["/build", "/dist", "/env", "/venv"])
+
+    @unittest.skipIf(os.geteuid() == 0, "root can read everything")
+    def test_unreadable_folder_is_incomplete_and_left_out_folders_are_listed(self):
+        """An unreadable folder once gave PASS with nothing skipped."""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            for name in ("app.py", "node_modules/x.js", "closed/key.py"):
+                (root / name).parent.mkdir(exist_ok=True)
+                (root / name).write_text("a = 1\n")
+            code, report = run(secret_scan, "--path", folder)
+            self.assertEqual((code, report["status"], report["coverage"]["installed_folders_left_out"]), (0, "PASS", [str(root / "node_modules")]))
+            route_inventory.inventory(root, left_out := [])
+            self.assertEqual(left_out, [str(root / "node_modules")])
+            for mode in (0o000, 0o400):  # closed, and readable names of files that cannot be opened
+                (root / "closed").chmod(mode)
+                code, report = run(secret_scan, "--path", folder)
+                (root / "closed").chmod(0o700)
+                self.assertEqual((code, report["status"], len(report["skipped"])), (2, "INCOMPLETE", 1), oct(mode))
+            (root / "closed").chmod(0o000)
+            for script in (route_inventory, stack_detect):
+                with patch.object(sys, "argv", ["check", "--path", folder]), redirect_stderr(io.StringIO()) as err, redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as stop:
+                    script.main()
+                self.assertEqual((stop.exception.code, "INCOMPLETE" in err.getvalue()), (2, True), script.__name__)
+            (root / "closed").chmod(0o700)
+            (root / "linked").symlink_to(root.parent)
+            code, report = run(secret_scan, "--path", folder)
+            self.assertEqual((code, report["skipped"]), (2, [f"symbolic link to a folder: {root / 'linked'}"]))
 
     def test_secret_scan_reports_unread_files(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -5,12 +5,11 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.14'
-      - run: python3 -B -m unittest discover -s tests
+      # No third-party actions: the runner already has git and Python 3.14, and the tests need nothing else.
+      - run: |
+          git init -q .
+          git fetch -q --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+      - run: '"$RUNNER_TOOL_CACHE"/Python/3.14.*/x64/bin/python3 -B -m unittest discover -s tests'
