@@ -151,14 +151,14 @@ class Review(unittest.TestCase):
         packed = "var a=1;" * 2000 + "\n"
         for name, content in {
             "node_modules/x/index.js": "x", "venv/pyvenv.cfg": "home = /usr", "venv/bin/activate_this.py": "x", "vendor/autoload.php": "<?php", "coverage/lcov.info": "x",
-            "coverage/prettify.js": "x", "public/app.min.js": packed, "public/jquery.js": "/*! jQuery JavaScript Library v3.7.1 */\n" + "var a;\n" * 4000,
+            "coverage/prettify.js": "x", "public/app.min.js": packed, "public/raphael-min.js": packed, "public/jquery.js": "/*! jQuery JavaScript Library v3.7.1 */\n" + "var a;\n" * 4000,
         }.items():
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             (self.root / name).write_text(content)
         report = self.run_with('{"done":true}')
         self.assertEqual((report["status"], report["coverage"]["files_read"]), ("COMPLETE", 1))
-        self.assertEqual(report["coverage"]["left_out"], ["coverage/", "node_modules/", "vendor/", "venv/", "public/app.min.js", "public/jquery.js"])
-        self.assertIn("6 installed or generated", cr.as_text(report).splitlines()[0])
+        self.assertEqual(report["coverage"]["left_out"], ["coverage/", "node_modules/", "vendor/", "venv/", "public/app.min.js", "public/jquery.js", "public/raphael-min.js"])
+        self.assertIn("7 installed or generated", cr.as_text(report).splitlines()[0])
 
     def test_claims_about_tests_get_their_own_list(self):
         (self.root / "tests").mkdir()

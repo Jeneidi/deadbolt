@@ -52,7 +52,7 @@ MARKED_DIRS = {
     "coverage": ("lcov.info", "lcov-report", "coverage-final.json"),
 }
 LOCK_FILE = re.compile(r"^(package-lock|npm-shrinkwrap|pnpm-lock)\.(json|yaml)$", re.I)
-PACKED = re.compile(r"\.(min|bundle)\.", re.I)
+PACKED = re.compile(r"[.-](min|bundle)\.", re.I)
 LIBRARY = re.compile(r"^(jquery|bootstrap|angular|react|vue|lodash|underscore|backbone|ember|moment|d3|three|chart|popper|select2|datatables|tinymce|ckeditor|codemirror|swagger-ui|require|modernizr|knockout|handlebars|mustache|axios|socket\.io)\b", re.I)
 MAX_FILE = 400_000
 ENCODED = re.compile(r"[A-Za-z0-9+/=_-]{1000,}")  # one unbroken run this long is data, not code
