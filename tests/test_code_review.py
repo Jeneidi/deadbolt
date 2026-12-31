@@ -171,6 +171,24 @@ class Review(unittest.TestCase):
             self.assertIn(kept, seen[0])
         self.assertEqual(sum(note.startswith("values hidden from the model, ") for note in report["coverage"]["not_source"]), 14)
 
+    def test_other_names_of_secret_files_are_hidden_too(self):
+        for name in (".env.sh", ".env.php", ".env-production", ".env_local", "client_secret_123.json", "my-service-account.json"):
+            self.assertNotIn("HUSH", cr.hide_secrets(name, '"client_secret": "HUSH1"\n' if name.endswith("json") else "export STRIPE_KEY=HUSH1\n"), name)
+
+    def test_a_secret_the_model_quotes_is_not_in_any_output(self):
+        (self.root / "database.json").write_text('{"password": "S3cr3t-prod", "secret": "letters"}\n')
+        (self.root / "db.js").write_text('const password = request.body.password;\nconnect("mysql://root:Hunter22@db");\n')
+        row = claim(file="database.json", line=1, quote='{"password": "S3cr3t-prod", "secret": "letters"}', cwe="CWE-798", title="Password S3cr3t-prod in letters",
+                    why="'letters' and Hunter22 are readable", fix="Use request.body.password, not S3cr3t-prod")
+        report = cr.review(self.root, lambda system, prompt: (row + DONE, 0.001), model=ALL)
+        report.pop("claims")
+        for text in (json.dumps(report), cr.as_text(report), json.dumps(cr.sarif(report))):
+            self.assertNotIn("S3cr3t", text)
+            self.assertNotIn("Hunter22", text)
+            self.assertNotIn("'letters'", text)
+        self.assertIn("in letters", report["findings"][0]["title"])
+        self.assertIn("request.body.password", report["findings"][0]["fix"])
+
     def test_code_is_never_hidden(self):
         """A check for a private key is not a private key, and a script about secrets is code."""
         code = "if (k.startsWith('-----BEGIN PRI" "VATE KEY-----')) {\n  exec(req.query.host); // " + "x" * 80 + "\n}\nreturn k.endsWith('-----END PRI" "VATE KEY-----');\n"

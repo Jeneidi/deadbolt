@@ -85,7 +85,7 @@ ROUTES="$WORK/routes.json"
   printf '**Phase coverage:** deterministic local and bounded live helpers only. Manual route classification, database proof, impact triage, and side-effect log review remain required.\n\n'
   printf '**Repository:** `%s`\n\n' "$ROOT"
   if [ -n "$URL" ]; then printf '**Owned live URL:** `%s`\n\n' "$URL"; fi
-  printf 'A zero exit from one command proves only the check named beside it. Secret-bearing output is never copied into this report.\n'
+  printf 'A zero exit from one command proves only the check named beside it. Output of the secret scanners is never copied into this report. The code review hides values that look like secrets, but read this report before you share it.\n'
   printf '\n## Dependency coverage\n\n```text\n%s\n```\n' "$TOOL_BRIEF"
 } > "$REPORT"
 

@@ -59,11 +59,16 @@ LIBRARY = re.compile(r"^(jquery|bootstrap|angular|react|vue|lodash|underscore|ba
 MAX_FILE = 400_000
 ENCODED = re.compile(r"[A-Za-z0-9+/=_-]{1000,}")  # one unbroken run this long is data, not code
 # Files made to hold secrets. The model sees the names in them, never the values.
-SECRET_FILE = re.compile(r"^(\.env(\..*)?|.*\.env|\.envrc|\.npmrc|\.netrc|\.pgpass|\.htpasswd|\.pypirc|\.git-credentials|id_(rsa|dsa|ecdsa|ed25519)|.*\.(pem|key|ppk|p8|asc)"
+SECRET_FILE = re.compile(r"^(\.env([._-].*)?|.*\.env|client_secret.*\.json|.*service[-_]?account.*\.json|\.envrc|\.npmrc|\.netrc|\.pgpass|\.htpasswd|\.pypirc|\.git-credentials|id_(rsa|dsa|ecdsa|ed25519)|.*\.(pem|key|ppk|p8|asc)"
                          r"|(.*[._-])?(secrets?|credentials?)(\.(json|ya?ml|toml|ini|properties|conf|cfg|env))?)$", re.I)
 ASSIGNED = re.compile(r"""^([ \t#;{]*(?:-[ \t]+)?(?:export[ \t]+)?["']?[A-Za-z_][\w.-]{0,60}["']?[ \t]*[=:][ \t]*)("[^"]*"[^\n]*|'[^']*'[^\n]*|[^\n]*)$|^[^\n]+$""", re.M)
 HARMLESS = re.compile(r"[\s{}\[\](),]*|-----(BEGIN|END) [A-Z ]+-----(\[value hidden, \d+ characters\])?|(true|false|on|off|0|1|\*|debug|development|production)", re.I)
 KEY_BLOCK = re.compile(r"""(-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----)([\w+/=\s\\"',:.-]{64,}?)(-----END )""")
+# Values that look like secrets in the files that were sent. The model may quote them, and the report must not.
+SECRET_NAME = r"(?:pass(?:wd|word|phrase)?|pwd|secret|token|credential|(?:api|access|private|signing|encryption)[_-]?key)[\w.-]*"
+QUOTED_SECRET = re.compile(SECRET_NAME + r"""["'`\])]*\s*(?:=>|:=|[=:,])\s*(["'`])([^"'`\n]{4,200})\1""", re.I)
+PLAIN_SECRET = re.compile(SECRET_NAME + r"""[ \t]*[=:][ \t]*([^\s"'`,;{}\[\]]{4,200})""", re.I)
+URL_SECRET = re.compile(r"://[^\s:/@\"']*:([^\s/@\"']{4,200})@")
 SEVERITIES = ("CRITICAL", "HIGH", "MEDIUM", "LOW")
 
 SYSTEM = """You are a careful application security reviewer. The owner asked for this review of their own code.
@@ -134,7 +139,7 @@ def hidden(value):
 def hide_secrets(name, text):
     """The text without private keys and, in a file made to hold secrets, without any value."""
     text = KEY_BLOCK.sub(lambda m: m[1] + hidden(m[2]) + m[3], text)
-    if not SECRET_FILE.match(name) or Path(name).suffix.lower() in CODE:
+    if not SECRET_FILE.match(name) or Path(name).suffix.lower() in CODE and not name.lower().startswith(".env"):
         return text
 
     def value(match):
@@ -144,6 +149,22 @@ def hide_secrets(name, text):
             kept, secret = "", match[0]
         return match[0] if HARMLESS.fullmatch(secret.strip().strip("\"',")) else kept + hidden(secret)
     return ASSIGNED.sub(value, text)
+
+
+def redactor(files):
+    """A function that takes the secret-looking values of these files out of a text. A value of letters only is an ordinary word unless it is quoted."""
+    values = set()
+    for name, lines in files.items():
+        text = "\n".join(lines)
+        values |= {m[2] for m in QUOTED_SECRET.finditer(text)} | set(URL_SECRET.findall(text))
+        if Path(name).suffix.lower() not in CODE:
+            values |= set(PLAIN_SECRET.findall(text))
+    values = sorted((v for v in values if not v.startswith("[value hidden")), key=len, reverse=True)
+    if not values:
+        return lambda text: text
+    parts = [r"(?<=[\"'`])" + re.escape(v) + r"(?=[\"'`])" if v.isalpha() else re.escape(v) for v in values]
+    pattern = re.compile("|".join(parts))
+    return lambda text: pattern.sub("[value hidden]", text)
 
 
 def installed(folder):
@@ -468,6 +489,11 @@ def review(root, ask, *, max_usd=1.0, jobs=2, part_chars=500_000, worst=(0.1, 0.
         found += items
     claims = merge(found)
     listed = triage(claims, model)
+    redact = redactor(files)
+    for item in listed:  # after the triage, which was trained on the full words
+        item |= {key: redact(item[key]) for key in ("title", "why", "fix")}
+        if item.get("also"):
+            item["also"] = [redact(text) for text in item["also"]]
     if not files:
         problems.append("no source files found")
     return {

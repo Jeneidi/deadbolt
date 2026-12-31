@@ -102,7 +102,7 @@ End with the line {"done":true}."""
 def agent(root, prompt, extra=()):
     """One agent session of Claude Code that can read the app and nothing else."""
     env = {**os.environ, "CLAUDE_CODE_DISABLE_TERMINAL_TITLE": "1"}
-    command = ["claude", "-p", "--model", MODEL, "--tools", "Read,Grep,Glob", "--allowedTools", "Read,Grep,Glob", "--setting-sources", "",
+    command = ["claude", "-p", "--model", MODEL, "--tools", "Read,Grep,Glob", "--setting-sources", "",
                "--strict-mcp-config", "--no-session-persistence", "--output-format", "json", *extra]
     done = subprocess.run(command, input=prompt, capture_output=True, text=True, timeout=1500, cwd=root, env=env, check=False)
     data = json.loads(done.stdout)
